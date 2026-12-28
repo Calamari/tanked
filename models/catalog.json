@@ -1,0 +1,2142 @@
+{
+ "unitsPerStudMetres": 0.28,
+ "axes": "Roblox: +X right, +Y up, -Z forward. Positions in studs, yaw in degrees about +Y.",
+ "parts": {
+  "Base_RenaultFT": {
+   "slot": "Base",
+   "file": "parts/Base/Base_RenaultFT",
+   "texture": "Base_RenaultFT",
+   "size": [
+    6.29,
+    4.66,
+    14.44
+   ],
+   "tris": 14588,
+   "meshes": {
+    "Base_RenaultFT_Body": {
+     "tris": 4476,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "Base_RenaultFT_Track_L": {
+     "tris": 3864,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "Base_RenaultFT_Track_R": {
+     "tris": 3864,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "Base_RenaultFT_TrackLink": {
+     "tris": 92,
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "Base_RenaultFT_Idler_L": {
+     "tris": 536,
+     "pivot": [
+      -2.5,
+      2.571,
+      -5.071
+     ]
+    },
+    "Base_RenaultFT_Idler_R": {
+     "tris": 536,
+     "pivot": [
+      2.5,
+      2.571,
+      -5.071
+     ]
+    },
+    "Base_RenaultFT_Sprocket_L": {
+     "tris": 656,
+     "pivot": [
+      -2.5,
+      2.0,
+      5.786
+     ]
+    },
+    "Base_RenaultFT_Sprocket_R": {
+     "tris": 656,
+     "pivot": [
+      2.5,
+      2.0,
+      5.786
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "Hull_Low",
+     "type": "Hull",
+     "pos": [
+      0.0,
+      1.607,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Hull_High",
+     "type": "Hull",
+     "pos": [
+      0.0,
+      4.75,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Sponson_L",
+     "type": "SponsonL",
+     "pos": [
+      -3.143,
+      2.857,
+      0.357
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Sponson_R",
+     "type": "SponsonR",
+     "pos": [
+      3.143,
+      2.857,
+      0.357
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Tail",
+     "type": "Tail",
+     "pos": [
+      0.0,
+      2.214,
+      6.714
+     ],
+     "yaw": 0
+    }
+   ],
+   "wellWidth": 3.643,
+   "riser": "Riser_RenaultFT",
+   "trackPath": {
+    "x": 2.5,
+    "linkMesh": "Base_RenaultFT_TrackLink",
+    "points": [
+     [
+      2.0,
+      7.071
+     ],
+     [
+      1.285,
+      6.854
+     ],
+     [
+      0.811,
+      6.275
+     ],
+     [
+      0.626,
+      5.54
+     ],
+     [
+      0.457,
+      4.801
+     ],
+     [
+      0.287,
+      4.061
+     ],
+     [
+      0.232,
+      3.308
+     ],
+     [
+      0.232,
+      2.55
+     ],
+     [
+      0.232,
+      1.791
+     ],
+     [
+      0.232,
+      1.033
+     ],
+     [
+      0.232,
+      0.274
+     ],
+     [
+      0.232,
+      -0.484
+     ],
+     [
+      0.232,
+      -1.243
+     ],
+     [
+      0.232,
+      -2.002
+     ],
+     [
+      0.232,
+      -2.76
+     ],
+     [
+      0.345,
+      -3.508
+     ],
+     [
+      0.488,
+      -4.253
+     ],
+     [
+      0.63,
+      -4.999
+     ],
+     [
+      0.8,
+      -5.737
+     ],
+     [
+      1.2,
+      -6.375
+     ],
+     [
+      1.818,
+      -6.807
+     ],
+     [
+      2.554,
+      -6.964
+     ],
+     [
+      3.294,
+      -6.821
+     ],
+     [
+      3.919,
+      -6.4
+     ],
+     [
+      4.33,
+      -5.769
+     ],
+     [
+      4.463,
+      -5.027
+     ],
+     [
+      4.391,
+      -4.272
+     ],
+     [
+      4.313,
+      -3.517
+     ],
+     [
+      4.236,
+      -2.763
+     ],
+     [
+      4.158,
+      -2.008
+     ],
+     [
+      4.08,
+      -1.254
+     ],
+     [
+      4.002,
+      -0.499
+     ],
+     [
+      3.924,
+      0.256
+     ],
+     [
+      3.84,
+      1.009
+     ],
+     [
+      3.754,
+      1.763
+     ],
+     [
+      3.668,
+      2.517
+     ],
+     [
+      3.582,
+      3.27
+     ],
+     [
+      3.495,
+      4.024
+     ],
+     [
+      3.409,
+      4.778
+     ],
+     [
+      3.323,
+      5.531
+     ],
+     [
+      3.189,
+      6.275
+     ],
+     [
+      2.715,
+      6.854
+     ]
+    ],
+    "pointAxes": "[Y, Z]"
+   }
+  },
+  "Base_MarkIV": {
+   "slot": "Base",
+   "file": "parts/Base/Base_MarkIV",
+   "texture": "Base_MarkIV",
+   "size": [
+    12.18,
+    8.39,
+    28.56
+   ],
+   "tris": 32318,
+   "meshes": {
+    "Base_MarkIV_Body": {
+     "tris": 11198,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "Base_MarkIV_Track_L": {
+     "tris": 10560,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "Base_MarkIV_Track_R": {
+     "tris": 10560,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "Base_MarkIV_TrackLink": {
+     "tris": 120,
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "Hull_Low",
+     "type": "Hull",
+     "pos": [
+      0.0,
+      4.643,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Hull_High",
+     "type": "Hull",
+     "pos": [
+      0.0,
+      8.643,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Sponson_L",
+     "type": "SponsonL",
+     "pos": [
+      -5.786,
+      4.714,
+      -1.25
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Sponson_R",
+     "type": "SponsonR",
+     "pos": [
+      5.786,
+      4.714,
+      -1.25
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Tail",
+     "type": "Tail",
+     "pos": [
+      0.0,
+      3.036,
+      11.429
+     ],
+     "yaw": 0
+    }
+   ],
+   "wellWidth": 7.0,
+   "riser": "Riser_MarkIV",
+   "trackPath": {
+    "x": 4.643,
+    "linkMesh": "Base_MarkIV_TrackLink",
+    "points": [
+     [
+      3.5,
+      14.214
+     ],
+     [
+      2.802,
+      14.097
+     ],
+     [
+      2.181,
+      13.76
+     ],
+     [
+      1.704,
+      13.238
+     ],
+     [
+      1.422,
+      12.59
+     ],
+     [
+      1.287,
+      11.892
+     ],
+     [
+      1.157,
+      11.194
+     ],
+     [
+      1.026,
+      10.495
+     ],
+     [
+      0.896,
+      9.797
+     ],
+     [
+      0.766,
+      9.099
+     ],
+     [
+      0.635,
+      8.4
+     ],
+     [
+      0.505,
+      7.702
+     ],
+     [
+      0.375,
+      7.003
+     ],
+     [
+      0.26,
+      6.303
+     ],
+     [
+      0.25,
+      5.593
+     ],
+     [
+      0.25,
+      4.882
+     ],
+     [
+      0.25,
+      4.172
+     ],
+     [
+      0.25,
+      3.461
+     ],
+     [
+      0.25,
+      2.751
+     ],
+     [
+      0.25,
+      2.04
+     ],
+     [
+      0.25,
+      1.33
+     ],
+     [
+      0.25,
+      0.619
+     ],
+     [
+      0.25,
+      -0.091
+     ],
+     [
+      0.25,
+      -0.802
+     ],
+     [
+      0.25,
+      -1.512
+     ],
+     [
+      0.25,
+      -2.222
+     ],
+     [
+      0.25,
+      -2.933
+     ],
+     [
+      0.283,
+      -3.642
+     ],
+     [
+      0.469,
+      -4.326
+     ],
+     [
+      0.704,
+      -4.996
+     ],
+     [
+      0.939,
+      -5.667
+     ],
+     [
+      1.174,
+      -6.337
+     ],
+     [
+      1.409,
+      -7.008
+     ],
+     [
+      1.644,
+      -7.678
+     ],
+     [
+      1.879,
+      -8.349
+     ],
+     [
+      2.113,
+      -9.019
+     ],
+     [
+      2.348,
+      -9.69
+     ],
+     [
+      2.583,
+      -10.36
+     ],
+     [
+      2.818,
+      -11.031
+     ],
+     [
+      3.053,
+      -11.701
+     ],
+     [
+      3.288,
+      -12.372
+     ],
+     [
+      3.586,
+      -13.014
+     ],
+     [
+      4.068,
+      -13.532
+     ],
+     [
+      4.688,
+      -13.872
+     ],
+     [
+      5.384,
+      -13.999
+     ],
+     [
+      6.084,
+      -13.899
+     ],
+     [
+      6.718,
+      -13.585
+     ],
+     [
+      7.219,
+      -13.086
+     ],
+     [
+      7.538,
+      -12.455
+     ],
+     [
+      7.673,
+      -11.758
+     ],
+     [
+      7.781,
+      -11.056
+     ],
+     [
+      7.89,
+      -10.354
+     ],
+     [
+      7.998,
+      -9.652
+     ],
+     [
+      8.107,
+      -8.95
+     ],
+     [
+      8.215,
+      -8.248
+     ],
+     [
+      8.281,
+      -7.542
+     ],
+     [
+      8.249,
+      -6.833
+     ],
+     [
+      8.217,
+      -6.123
+     ],
+     [
+      8.185,
+      -5.413
+     ],
+     [
+      8.153,
+      -4.704
+     ],
+     [
+      8.121,
+      -3.994
+     ],
+     [
+      8.089,
+      -3.284
+     ],
+     [
+      8.058,
+      -2.574
+     ],
+     [
+      8.026,
+      -1.865
+     ],
+     [
+      7.994,
+      -1.155
+     ],
+     [
+      7.962,
+      -0.445
+     ],
+     [
+      7.93,
+      0.265
+     ],
+     [
+      7.898,
+      0.974
+     ],
+     [
+      7.866,
+      1.684
+     ],
+     [
+      7.834,
+      2.394
+     ],
+     [
+      7.802,
+      3.104
+     ],
+     [
+      7.771,
+      3.813
+     ],
+     [
+      7.739,
+      4.523
+     ],
+     [
+      7.707,
+      5.233
+     ],
+     [
+      7.675,
+      5.942
+     ],
+     [
+      7.643,
+      6.652
+     ],
+     [
+      7.611,
+      7.362
+     ],
+     [
+      7.579,
+      8.072
+     ],
+     [
+      7.482,
+      8.772
+     ],
+     [
+      7.185,
+      9.417
+     ],
+     [
+      6.873,
+      10.055
+     ],
+     [
+      6.56,
+      10.694
+     ],
+     [
+      6.248,
+      11.332
+     ],
+     [
+      5.936,
+      11.97
+     ],
+     [
+      5.623,
+      12.608
+     ],
+     [
+      5.296,
+      13.238
+     ],
+     [
+      4.819,
+      13.76
+     ],
+     [
+      4.198,
+      14.097
+     ]
+    ],
+    "pointAxes": "[Y, Z]"
+   }
+  },
+  "Base_A7V": {
+   "slot": "Base",
+   "file": "parts/Base/Base_A7V",
+   "texture": "Base_A7V",
+   "size": [
+    11.0,
+    3.95,
+    25.86
+   ],
+   "tris": 19124,
+   "meshes": {
+    "Base_A7V_Body": {
+     "tris": 7956,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "Base_A7V_Track_L": {
+     "tris": 4416,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "Base_A7V_Track_R": {
+     "tris": 4416,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "Base_A7V_TrackLink": {
+     "tris": 92,
+     "pivot": [
+      0,
+      0,
+      0
+     ]
+    },
+    "Base_A7V_Idler_L": {
+     "tris": 512,
+     "pivot": [
+      -3.571,
+      2.0,
+      -8.143
+     ]
+    },
+    "Base_A7V_Idler_R": {
+     "tris": 512,
+     "pivot": [
+      3.571,
+      2.0,
+      -8.143
+     ]
+    },
+    "Base_A7V_Sprocket_L": {
+     "tris": 656,
+     "pivot": [
+      -3.571,
+      2.0,
+      8.286
+     ]
+    },
+    "Base_A7V_Sprocket_R": {
+     "tris": 656,
+     "pivot": [
+      3.571,
+      2.0,
+      8.286
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "Hull_High",
+     "type": "Hull",
+     "pos": [
+      0.0,
+      3.929,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Sponson_L",
+     "type": "SponsonL",
+     "pos": [
+      -5.429,
+      4.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Sponson_R",
+     "type": "SponsonR",
+     "pos": [
+      5.429,
+      4.0,
+      0.0
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Tail",
+     "type": "Tail",
+     "pos": [
+      0.0,
+      2.929,
+      11.786
+     ],
+     "yaw": 0
+    }
+   ],
+   "wellWidth": 0.0,
+   "riser": null,
+   "trackPath": {
+    "x": 3.571,
+    "linkMesh": "Base_A7V_TrackLink",
+    "points": [
+     [
+      2.0,
+      9.821
+     ],
+     [
+      1.162,
+      9.572
+     ],
+     [
+      0.596,
+      8.907
+     ],
+     [
+      0.427,
+      8.042
+     ],
+     [
+      0.328,
+      7.161
+     ],
+     [
+      0.25,
+      6.28
+     ],
+     [
+      0.25,
+      5.394
+     ],
+     [
+      0.25,
+      4.508
+     ],
+     [
+      0.25,
+      3.622
+     ],
+     [
+      0.25,
+      2.736
+     ],
+     [
+      0.25,
+      1.85
+     ],
+     [
+      0.25,
+      0.964
+     ],
+     [
+      0.25,
+      0.078
+     ],
+     [
+      0.25,
+      -0.808
+     ],
+     [
+      0.25,
+      -1.694
+     ],
+     [
+      0.25,
+      -2.58
+     ],
+     [
+      0.25,
+      -3.467
+     ],
+     [
+      0.25,
+      -4.353
+     ],
+     [
+      0.25,
+      -5.239
+     ],
+     [
+      0.25,
+      -6.125
+     ],
+     [
+      0.33,
+      -7.006
+     ],
+     [
+      0.427,
+      -7.887
+     ],
+     [
+      0.591,
+      -8.753
+     ],
+     [
+      1.152,
+      -9.423
+     ],
+     [
+      1.988,
+      -9.678
+     ],
+     [
+      2.827,
+      -9.436
+     ],
+     [
+      3.399,
+      -8.775
+     ],
+     [
+      3.536,
+      -7.909
+     ],
+     [
+      3.536,
+      -7.023
+     ],
+     [
+      3.536,
+      -6.137
+     ],
+     [
+      3.536,
+      -5.251
+     ],
+     [
+      3.536,
+      -4.365
+     ],
+     [
+      3.536,
+      -3.479
+     ],
+     [
+      3.536,
+      -2.593
+     ],
+     [
+      3.536,
+      -1.707
+     ],
+     [
+      3.536,
+      -0.821
+     ],
+     [
+      3.536,
+      0.065
+     ],
+     [
+      3.536,
+      0.951
+     ],
+     [
+      3.536,
+      1.837
+     ],
+     [
+      3.536,
+      2.723
+     ],
+     [
+      3.536,
+      3.609
+     ],
+     [
+      3.536,
+      4.495
+     ],
+     [
+      3.536,
+      5.381
+     ],
+     [
+      3.536,
+      6.268
+     ],
+     [
+      3.536,
+      7.154
+     ],
+     [
+      3.536,
+      8.04
+     ],
+     [
+      3.404,
+      8.907
+     ],
+     [
+      2.838,
+      9.572
+     ]
+    ],
+    "pointAxes": "[Y, Z]"
+   }
+  },
+  "Riser_RenaultFT": {
+   "slot": "Riser",
+   "file": "parts/Riser/Riser_RenaultFT",
+   "texture": "Riser_RenaultFT",
+   "size": [
+    3.86,
+    3.14,
+    11.25
+   ],
+   "tris": 1784,
+   "meshes": {
+    "Riser_RenaultFT_Body": {
+     "tris": 1784,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": []
+  },
+  "Riser_MarkIV": {
+   "slot": "Riser",
+   "file": "parts/Riser/Riser_MarkIV",
+   "texture": "Riser_MarkIV",
+   "size": [
+    7.07,
+    4.0,
+    19.64
+   ],
+   "tris": 2824,
+   "meshes": {
+    "Riser_MarkIV_Body": {
+     "tris": 2824,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": []
+  },
+  "Hull_RenaultFT": {
+   "slot": "Hull",
+   "file": "parts/Hull/Hull_RenaultFT",
+   "texture": "Hull_RenaultFT",
+   "size": [
+    4.93,
+    3.93,
+    13.25
+   ],
+   "tris": 4276,
+   "meshes": {
+    "Hull_RenaultFT_Body": {
+     "tris": 4276,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "Turret",
+     "type": "Turret",
+     "pos": [
+      0.0,
+      3.929,
+      -1.071
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Deck",
+     "type": "Deck",
+     "pos": [
+      0.0,
+      3.429,
+      4.107
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Side_L",
+     "type": "Side",
+     "pos": [
+      -1.75,
+      2.571,
+      3.929
+     ],
+     "yaw": 90
+    },
+    {
+     "name": "Side_R",
+     "type": "Side",
+     "pos": [
+      1.75,
+      2.571,
+      3.929
+     ],
+     "yaw": -90
+    },
+    {
+     "name": "Lamp",
+     "type": "Lamp",
+     "pos": [
+      1.071,
+      2.214,
+      -4.857
+     ],
+     "yaw": 0
+    }
+   ],
+   "bottomWidth": 3.571
+  },
+  "Hull_MarkIV": {
+   "slot": "Hull",
+   "file": "parts/Hull/Hull_MarkIV",
+   "texture": "Hull_MarkIV",
+   "size": [
+    6.86,
+    5.0,
+    21.9
+   ],
+   "tris": 7016,
+   "meshes": {
+    "Hull_MarkIV_Body": {
+     "tris": 7016,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "Turret",
+     "type": "Turret",
+     "pos": [
+      0.0,
+      4.071,
+      1.964
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "MG_1",
+     "type": "MG",
+     "pos": [
+      0.0,
+      3.321,
+      -8.679
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Deck",
+     "type": "Deck",
+     "pos": [
+      0.0,
+      3.464,
+      7.679
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Side_L",
+     "type": "Side",
+     "pos": [
+      -3.393,
+      2.321,
+      5.714
+     ],
+     "yaw": 90
+    },
+    {
+     "name": "Side_R",
+     "type": "Side",
+     "pos": [
+      3.393,
+      2.321,
+      5.714
+     ],
+     "yaw": -90
+    },
+    {
+     "name": "Lamp",
+     "type": "Lamp",
+     "pos": [
+      2.429,
+      2.143,
+      -8.75
+     ],
+     "yaw": 0
+    }
+   ],
+   "bottomWidth": 6.857
+  },
+  "Hull_A7V": {
+   "slot": "Hull",
+   "file": "parts/Hull/Hull_A7V",
+   "texture": "Hull_A7V",
+   "size": [
+    11.44,
+    5.31,
+    25.95
+   ],
+   "tris": 11356,
+   "meshes": {
+    "Hull_A7V_Body": {
+     "tris": 11356,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "Turret",
+     "type": "Turret",
+     "pos": [
+      0.0,
+      5.179,
+      -0.893
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Gun_1",
+     "type": "Gun",
+     "pos": [
+      0.0,
+      2.214,
+      -12.5
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "MG_1",
+     "type": "MG",
+     "pos": [
+      5.429,
+      2.571,
+      -6.964
+     ],
+     "yaw": -90
+    },
+    {
+     "name": "MG_2",
+     "type": "MG",
+     "pos": [
+      5.429,
+      2.571,
+      6.964
+     ],
+     "yaw": -90
+    },
+    {
+     "name": "MG_3",
+     "type": "MG",
+     "pos": [
+      -5.429,
+      2.571,
+      -6.964
+     ],
+     "yaw": 90
+    },
+    {
+     "name": "MG_4",
+     "type": "MG",
+     "pos": [
+      -5.429,
+      2.571,
+      6.964
+     ],
+     "yaw": 90
+    },
+    {
+     "name": "MG_5",
+     "type": "MG",
+     "pos": [
+      1.714,
+      2.571,
+      12.393
+     ],
+     "yaw": 180
+    },
+    {
+     "name": "MG_6",
+     "type": "MG",
+     "pos": [
+      -1.714,
+      2.571,
+      12.393
+     ],
+     "yaw": 180
+    },
+    {
+     "name": "Deck",
+     "type": "Deck",
+     "pos": [
+      0.0,
+      5.071,
+      7.321
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "Side_L",
+     "type": "Side",
+     "pos": [
+      -5.429,
+      3.393,
+      -2.679
+     ],
+     "yaw": 90
+    },
+    {
+     "name": "Side_R",
+     "type": "Side",
+     "pos": [
+      5.429,
+      3.393,
+      2.679
+     ],
+     "yaw": -90
+    },
+    {
+     "name": "Lamp",
+     "type": "Lamp",
+     "pos": [
+      1.607,
+      4.536,
+      -11.25
+     ],
+     "yaw": 0
+    }
+   ],
+   "bottomWidth": 10.857
+  },
+  "Turret_RenaultFT": {
+   "slot": "Turret",
+   "file": "parts/Turret/Turret_RenaultFT",
+   "texture": "Turret_RenaultFT",
+   "size": [
+    5.03,
+    3.3,
+    5.19
+   ],
+   "tris": 3184,
+   "meshes": {
+    "Turret_RenaultFT_Body": {
+     "tris": 3184,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "Gun_1",
+     "type": "Gun",
+     "pos": [
+      0.0,
+      1.179,
+      -2.339
+     ],
+     "yaw": 0
+    }
+   ]
+  },
+  "Turret_Lincoln": {
+   "slot": "Turret",
+   "file": "parts/Turret/Turret_Lincoln",
+   "texture": "Turret_Lincoln",
+   "size": [
+    6.21,
+    3.29,
+    6.16
+   ],
+   "tris": 2936,
+   "meshes": {
+    "Turret_Lincoln_Body": {
+     "tris": 2936,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "Gun_1",
+     "type": "Gun",
+     "pos": [
+      0.0,
+      1.286,
+      -2.964
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "MG_1",
+     "type": "MG",
+     "pos": [
+      0.0,
+      1.357,
+      2.964
+     ],
+     "yaw": 180
+    }
+   ]
+  },
+  "Turret_A7V": {
+   "slot": "Turret",
+   "file": "parts/Turret/Turret_A7V",
+   "texture": "Turret_A7V",
+   "size": [
+    5.76,
+    3.04,
+    6.18
+   ],
+   "tris": 3264,
+   "meshes": {
+    "Turret_A7V_Body": {
+     "tris": 3264,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "Gun_1",
+     "type": "Gun",
+     "pos": [
+      0.0,
+      1.286,
+      -2.857
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "MG_1",
+     "type": "MG",
+     "pos": [
+      0.0,
+      1.429,
+      2.857
+     ],
+     "yaw": 180
+    }
+   ]
+  },
+  "Sponson_MarkIVMale_R": {
+   "slot": "SponsonR",
+   "file": "parts/Sponson/Sponson_MarkIVMale_R",
+   "texture": "Sponson_MarkIVMale",
+   "size": [
+    3.2,
+    3.57,
+    8.29
+   ],
+   "tris": 1744,
+   "meshes": {
+    "Sponson_MarkIVMale_R_Body": {
+     "tris": 1744,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "Gun_1",
+     "type": "Gun",
+     "pos": [
+      1.571,
+      0.0,
+      -3.571
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "MG_1",
+     "type": "MG",
+     "pos": [
+      2.214,
+      0.214,
+      2.357
+     ],
+     "yaw": -120
+    }
+   ]
+  },
+  "Sponson_MarkIVMale_L": {
+   "slot": "SponsonL",
+   "file": "parts/Sponson/Sponson_MarkIVMale_L",
+   "texture": "Sponson_MarkIVMale",
+   "size": [
+    3.2,
+    3.57,
+    8.29
+   ],
+   "tris": 1744,
+   "meshes": {
+    "Sponson_MarkIVMale_L_Body": {
+     "tris": 1744,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "Gun_1",
+     "type": "Gun",
+     "pos": [
+      -1.571,
+      0.0,
+      -3.571
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "MG_1",
+     "type": "MG",
+     "pos": [
+      -2.214,
+      0.214,
+      2.357
+     ],
+     "yaw": 120
+    }
+   ]
+  },
+  "Sponson_MarkIVFemale_R": {
+   "slot": "SponsonR",
+   "file": "parts/Sponson/Sponson_MarkIVFemale_R",
+   "texture": "Sponson_MarkIVFemale",
+   "size": [
+    2.31,
+    3.07,
+    7.33
+   ],
+   "tris": 1230,
+   "meshes": {
+    "Sponson_MarkIVFemale_R_Body": {
+     "tris": 1230,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "MG_1",
+     "type": "MG",
+     "pos": [
+      1.286,
+      0.286,
+      -2.857
+     ],
+     "yaw": -28
+    },
+    {
+     "name": "MG_2",
+     "type": "MG",
+     "pos": [
+      2.143,
+      0.286,
+      1.25
+     ],
+     "yaw": -95
+    }
+   ]
+  },
+  "Sponson_MarkIVFemale_L": {
+   "slot": "SponsonL",
+   "file": "parts/Sponson/Sponson_MarkIVFemale_L",
+   "texture": "Sponson_MarkIVFemale",
+   "size": [
+    2.31,
+    3.07,
+    7.33
+   ],
+   "tris": 1230,
+   "meshes": {
+    "Sponson_MarkIVFemale_L_Body": {
+     "tris": 1230,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "MG_1",
+     "type": "MG",
+     "pos": [
+      -1.286,
+      0.286,
+      -2.857
+     ],
+     "yaw": 28
+    },
+    {
+     "name": "MG_2",
+     "type": "MG",
+     "pos": [
+      -2.143,
+      0.286,
+      1.25
+     ],
+     "yaw": 95
+    }
+   ]
+  },
+  "Sponson_A7VU_R": {
+   "slot": "SponsonR",
+   "file": "parts/Sponson/Sponson_A7VU_R",
+   "texture": "Sponson_A7VU",
+   "size": [
+    3.42,
+    3.5,
+    7.4
+   ],
+   "tris": 2349,
+   "meshes": {
+    "Sponson_A7VU_R_Body": {
+     "tris": 2349,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "Gun_1",
+     "type": "Gun",
+     "pos": [
+      1.643,
+      0.0,
+      -3.286
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "MG_1",
+     "type": "MG",
+     "pos": [
+      3.143,
+      0.179,
+      1.071
+     ],
+     "yaw": -90
+    }
+   ]
+  },
+  "Sponson_A7VU_L": {
+   "slot": "SponsonL",
+   "file": "parts/Sponson/Sponson_A7VU_L",
+   "texture": "Sponson_A7VU",
+   "size": [
+    3.42,
+    3.5,
+    7.4
+   ],
+   "tris": 2349,
+   "meshes": {
+    "Sponson_A7VU_L_Body": {
+     "tris": 2349,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": [
+    {
+     "name": "Gun_1",
+     "type": "Gun",
+     "pos": [
+      -1.643,
+      0.0,
+      -3.286
+     ],
+     "yaw": 0
+    },
+    {
+     "name": "MG_1",
+     "type": "MG",
+     "pos": [
+      -3.143,
+      0.179,
+      1.071
+     ],
+     "yaw": 90
+    }
+   ]
+  },
+  "Gun_Puteaux37": {
+   "slot": "Gun",
+   "file": "parts/Gun/Gun_Puteaux37",
+   "texture": "Gun_Puteaux37",
+   "size": [
+    1.76,
+    1.76,
+    3.14
+   ],
+   "tris": 688,
+   "meshes": {
+    "Gun_Puteaux37_Body": {
+     "tris": 376,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "Gun_Puteaux37_Barrel": {
+     "tris": 312,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": []
+  },
+  "Gun_6pdr57": {
+   "slot": "Gun",
+   "file": "parts/Gun/Gun_6pdr57",
+   "texture": "Gun_6pdr57",
+   "size": [
+    2.0,
+    2.21,
+    5.54
+   ],
+   "tris": 594,
+   "meshes": {
+    "Gun_6pdr57_Body": {
+     "tris": 222,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "Gun_6pdr57_Barrel": {
+     "tris": 372,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": []
+  },
+  "Gun_Nordenfelt57": {
+   "slot": "Gun",
+   "file": "parts/Gun/Gun_Nordenfelt57",
+   "texture": "Gun_Nordenfelt57",
+   "size": [
+    2.38,
+    2.38,
+    6.07
+   ],
+   "tris": 664,
+   "meshes": {
+    "Gun_Nordenfelt57_Body": {
+     "tris": 264,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "Gun_Nordenfelt57_Barrel": {
+     "tris": 400,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": []
+  },
+  "MG_Hotchkiss8": {
+   "slot": "MG",
+   "file": "parts/MG/MG_Hotchkiss8",
+   "texture": "MG_Hotchkiss8",
+   "size": [
+    1.34,
+    1.36,
+    3.11
+   ],
+   "tris": 1096,
+   "meshes": {
+    "MG_Hotchkiss8_Body": {
+     "tris": 332,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "MG_Hotchkiss8_Barrel": {
+     "tris": 764,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": []
+  },
+  "MG_Lewis": {
+   "slot": "MG",
+   "file": "parts/MG/MG_Lewis",
+   "texture": "MG_Lewis",
+   "size": [
+    1.34,
+    1.36,
+    3.14
+   ],
+   "tris": 664,
+   "meshes": {
+    "MG_Lewis_Body": {
+     "tris": 332,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "MG_Lewis_Barrel": {
+     "tris": 332,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": []
+  },
+  "MG_MG08": {
+   "slot": "MG",
+   "file": "parts/MG/MG_MG08",
+   "texture": "MG_MG08",
+   "size": [
+    1.32,
+    1.32,
+    3.18
+   ],
+   "tris": 616,
+   "meshes": {
+    "MG_MG08_Body": {
+     "tris": 272,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    "MG_MG08_Barrel": {
+     "tris": 344,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": []
+  },
+  "Extra_TailSkid": {
+   "slot": "Tail",
+   "file": "parts/Tail/Extra_TailSkid",
+   "texture": "Extra_TailSkid",
+   "size": [
+    3.29,
+    1.71,
+    3.65
+   ],
+   "tris": 436,
+   "meshes": {
+    "Extra_TailSkid_Body": {
+     "tris": 436,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": []
+  },
+  "Extra_UnditchingBeam": {
+   "slot": "Deck",
+   "file": "parts/Deck/Extra_UnditchingBeam",
+   "texture": "Extra_UnditchingBeam",
+   "size": [
+    11.43,
+    2.23,
+    4.29
+   ],
+   "tris": 316,
+   "meshes": {
+    "Extra_UnditchingBeam_Body": {
+     "tris": 316,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": []
+  },
+  "Extra_Fascine": {
+   "slot": "Deck",
+   "file": "parts/Deck/Extra_Fascine",
+   "texture": "Extra_Fascine",
+   "size": [
+    7.5,
+    3.14,
+    3.18
+   ],
+   "tris": 788,
+   "meshes": {
+    "Extra_Fascine_Body": {
+     "tris": 788,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": []
+  },
+  "Extra_Exhaust": {
+   "slot": "Side",
+   "file": "parts/Side/Extra_Exhaust",
+   "texture": "Extra_Exhaust",
+   "size": [
+    5.46,
+    0.86,
+    1.02
+   ],
+   "tris": 380,
+   "meshes": {
+    "Extra_Exhaust_Body": {
+     "tris": 380,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": []
+  },
+  "Extra_Lamp": {
+   "slot": "Lamp",
+   "file": "parts/Lamp/Extra_Lamp",
+   "texture": "Extra_Lamp",
+   "size": [
+    0.81,
+    1.3,
+    0.71
+   ],
+   "tris": 368,
+   "meshes": {
+    "Extra_Lamp_Body": {
+     "tris": 368,
+     "pivot": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    }
+   },
+   "sockets": []
+  }
+ },
+ "tanks": {
+  "RenaultFT": {
+   "base": "Base_RenaultFT",
+   "hull": "Hull_RenaultFT",
+   "turret": "Turret_RenaultFT",
+   "gun": "Gun_Puteaux37",
+   "mg": "MG_Hotchkiss8",
+   "extras": {
+    "Tail": "Extra_TailSkid",
+    "Side_R": "Extra_Exhaust"
+   }
+  },
+  "MarkIV": {
+   "base": "Base_MarkIV",
+   "hull": "Hull_MarkIV",
+   "turret": null,
+   "sponson": "Sponson_MarkIVMale",
+   "gun": "Gun_6pdr57",
+   "mg": "MG_Lewis",
+   "extras": {
+    "Deck": "Extra_UnditchingBeam"
+   }
+  },
+  "A7V": {
+   "base": "Base_A7V",
+   "hull": "Hull_A7V",
+   "turret": "Turret_A7V",
+   "turretGun": false,
+   "gun": "Gun_Nordenfelt57",
+   "mg": "MG_MG08",
+   "extras": {
+    "Lamp": "Extra_Lamp"
+   }
+  }
+ },
+ "rules": {
+  "hull": "bottomWidth <= base.wellWidth -> mount at Hull_Low, else at Hull_High and add base.riser at Hull_Low",
+  "sockets": "a part fits a socket when part.slot equals socket.type; MGs also fit Gun sockets; Sponson_*_L/_R go on SponsonL/SponsonR"
+ }
+}
