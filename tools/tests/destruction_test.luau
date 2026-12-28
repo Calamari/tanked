@@ -1,4 +1,4 @@
--- luau tools/tests/destruction_test.luau      (from the project root; needs the luau command line tool)
+-- run with tools/tests/run.sh
 -- Runs the real game modules against small stand-ins for Roblox types. Physics itself is not simulated.
 local V = {}
 V.__index = function(v, k)
@@ -50,18 +50,22 @@ local timers = {}
 local env = {
 	workspace = inst("Workspace"),
 	game = { GetService = function(_, n) return { RegisterCollisionGroup = function() end, CollisionGroupSetCollidable = function() end } end },
-	Vector3 = { new = vec }, CFrame = { new = cf, Angles = function(_, y) return cf(vec(), y) end }, Instance = { new = inst },
+	Vector3 = { new = vec }, Color3 = { fromRGB = function() return 0 end }, Region3 = { new = function() return 0 end }, CFrame = { new = cf, Angles = function(_, y) return cf(vec(), y) end }, Instance = { new = inst },
 	Enum = setmetatable({}, { __index = function() return setmetatable({}, { __index = function(_, k) return k end }) end }),
 	task = { delay = function(t, f) table.insert(timers, { t, f }) end, wait = function() end }, warn = print,
-	script = { Parent = { Support = "../../game/Support", DesertCatalog = "../../game/DesertCatalog", DesertMap = "../../game/DesertMap", Destruction = "../../game/Destruction" } },
+	script = { Parent = { Support = "../../game/Support", DesertCatalog = "../../game/DesertCatalog", DesertMap = "../../game/DesertMap", VillageCatalog = "", VillageMap = "", Destruction = "../../game/Destruction" } },
 }
-local Support, Catalog = require("../../game/Support"), require("../../game/DesertCatalog")
+local KIT = ({ ... })[1] or "Desert"
+local Support = require("../../game/Support")
+local Kits = { Desert = require("../../game/DesertCatalog"), Village = require("../../game/VillageCatalog") }
+local Catalog, Every = Kits[KIT], {}
+for _, k in Kits do for n, a in k do assert(not Every[n], "name used twice: " .. n); Every[n] = a end end
 for k, v in env do getfenv(1)[k] = v end
 local D = LOAD_DESTRUCTION(env)
 
 local function spawnAsset(name, pos, yaw)
 	local m = inst("Model"); m.Name = name; m.pivot = cf(pos or vec(), yaw)
-	for _, c in Catalog[name].chunks do
+	for _, c in Every[name].chunks do
 		local p = inst("MeshPart"); p.Name = name .. "_" .. c.n; p.Position = m.pivot:PointToWorldSpace(vec(c.p[1], c.p[2], c.p[3])); p.AssemblyLinearVelocity = vec(); p.Size = vec(c.s[1], c.s[2], c.s[3]); table.insert(m.kids, p)
 	end
 	local i = inst("MeshPart"); i.Name = name .. "_Intact"; table.insert(m.kids, i)
@@ -93,15 +97,15 @@ for _, n in names do
 	end
 	-- a tank drives through from the front, and leaves its path clear
 	local b = spawnAsset(n, vec(-30, 0, 20), -0.4)
-	local x = if n == "Market_Gate" then 20 else 0
+	local x = if n == "Market_Gate" then 20 elseif n == "MarketHall" then 7.86 else 0
 	local before = b.left
 	for s = -60, 60 do
 		local p = b.cf:PointToWorldSpace(vec(x, 4.6, s))
 		D.ram(cf(p, b.cf.yaw), vec(11, 9, 28), rot(vec(0, 0, 15), b.cf.yaw))
 	end
-	expect(b.left < before, n .. " ignores a tank")
+	if n == "StoneBridge" then expect(b.left == before, "a tank must be able to cross the bridge") else expect(b.left < before, n .. " ignores a tank") end
 	for i, c in a.chunks do
-		if b.alive[i] then
+		if b.alive[i] and c.k ~= "Deck" then
 			local inPath = math.abs(c.p[1] - x) < 5.5 + c.s[1] / 2 and c.p[2] - c.s[2] / 2 < 9
 			expect(not inPath, n .. " blocks the tank path " .. c.n)
 		end
@@ -120,13 +124,13 @@ expect(far.left == #far.asset.chunks, "weak hit must not break walls")
 local kit = inst("Folder")
 local function template(name)
 	local m = inst("Model"); m.Name = name
-	for _, c in Catalog[name].chunks do
+	for _, c in Every[name].chunks do
 		local p = inst("MeshPart"); p.Name = name .. "_" .. c.n; p.rel = vec(c.p[1], c.p[2], c.p[3]); p.Size = vec(c.s[1], c.s[2], c.s[3]); p.AssemblyLinearVelocity = vec(); table.insert(m.kids, p)
 	end
 	local i = inst("MeshPart"); i.Name = name .. "_Intact"; table.insert(m.kids, i)
 	table.insert(kit.kids, m)
 end
-for n in Catalog do template(n) end
+for n in Every do template(n) end
 local MB, Map = LOAD_MAPBUILDER(env, D), require("../../game/DesertMap")
 local world = inst("Folder")
 D.setSplinters(kit:FindFirstChild("Splinters"))
@@ -193,6 +197,46 @@ local start = cf(vec(0, 0, 2000), math.pi / 2)
 MB.training(kit, world, start)
 expect(#added - count == #Map.training, "training course places every target")
 local town = #added
-MB.build(kit, world)
-expect(#added - town == #Map.items, "town places every asset")
+MB.build(kit, world, KIT)
+Map = MB.maps[KIT]
+expect(#added - town == #Map.items, KIT .. " map places every asset")
+
+-- ground: items stand on it, bridges span the stream, the terrain writer covers everything
+local flying = 0
+for _, item in Map.items do
+	if math.abs(MB.heightAt(item[2], item[4], KIT, true) - item[3]) > 1.6 then flying += 1; print("off the ground", item[1], item[2], item[4]) end
+end
+expect(flying == 0, "assets must stand on the ground")
+local writes, used = 0, {}
+env.workspace.Terrain = { WriteVoxels = function(_, _, _, mats, occ)
+	writes += 1
+	for _, a in mats do for _, b in a do for _, m in b do used[m] = (used[m] or 0) + 1 end end end
+end }
+MB.terrain(KIT)
+local list = {}
+for m, c in used do table.insert(list, m .. " " .. c) end
+table.sort(list)
+print("terrain blocks " .. writes .. ": " .. table.concat(list, ", "))
+if KIT == "Village" then
+	expect(used.Cobblestone and used.Mud and used.Grass and used.Ground and not used.Sand, "village ground materials")
+	expect(math.abs(MB.heightAt(0, 0, KIT) + 5.71) < 0.1, "stream bed under the main bridge")
+	expect(math.abs(MB.heightAt(0, 60, KIT)) < 0.01, "main street is level")
+	-- church tower: a tank through its foot topples it, and shells at the foot do so as well
+	local function tower(at) local b = spawnAsset("Church_Tower", at); return b end
+	local rammed = tower(vec(5000, 0, 0))
+	for s = -40, 40 do D.ram(cf(vec(5000 + s, 4.6, 0), math.pi / 2), vec(11, 9, 28), vec(15, 0, 0)) end
+	expect(rammed.left == 0, "a tank through the church tower must topple it, left " .. rammed.left)
+	local shot, shells = tower(vec(6000, 0, 0)), 0
+	while shot.left > 0 and shells < 30 do shells += 1; D.explode(vec(6000 + (shells % 3 - 1) * 7, 3, -9), 5, 150) ; if shells > 6 then D.explode(vec(6000 + 9, 3, shells % 3 * 6 - 6), 5, 150) end end
+	expect(shells >= 2 and shells <= 12, "the church tower should take a few shells, took " .. shells)
+	print("church tower falls after " .. shells .. " volleys at its foot")
+	local bridge = MB.place(kit, world, "StoneBridge", cf(vec(3000, 0, 0)))
+	local deck = added[#added]
+	D.explode(vec(3000, 0.5, 0), 5, 150)
+	expect(deck.left < #deck.asset.chunks and deck.left > #deck.asset.chunks / 2, "one shell holes the bridge but does not drop all of it: " .. deck.left)
+	print("bridge after one shell: " .. deck.left .. " of " .. #deck.asset.chunks)
+	for i = 1, 6 do D.explode(vec(3000 + (i % 3 - 1) * 9, 0, (i - 3.5) * 5), 6, 300) end
+	print("bridge after seven: " .. deck.left)
+	for _, k in bridge.kids do expect(k.Name ~= "Rubble_Brick", "no rubble hanging over the stream") end
+end
 print(if fails == 0 then "ALL PASSED" else fails .. " FAILED")

@@ -1,6 +1,6 @@
 # Roblox WW1 tank kit
 
-Three WW1 tanks split into interchangeable parts. See [TANKS.md](TANKS.md) for the roster and [DESERT.md](DESERT.md) for the destructible desert town.
+Three WW1 tanks split into interchangeable parts. See [TANKS.md](TANKS.md) for the roster and [DESERT.md](DESERT.md) for the destructible desert town, [VILLAGE.md](VILLAGE.md) for the French village.
 
     models/tanks/       complete tanks: .blend (metres), .fbx / .glb (1 unit = 1 stud)
     models/parts/<slot> every part on its own: .fbx / .glb

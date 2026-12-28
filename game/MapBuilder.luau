@@ -1,12 +1,72 @@
--- Builds the desert town: sand terrain plus every asset from DesertMap, registered for destruction.
--- templates: folder holding one imported Model per asset, named like in DesertCatalog.
+-- Builds a map: terrain plus every asset of the layout, registered for destruction.
+-- mapName: "Desert" (default) or "Village".
+-- templates: folder holding one imported Model per asset, named like its file.
 local Destruction = require(script.Parent.Destruction)
-local Map = require(script.Parent.DesertMap)
+local Desert = require(script.Parent.DesertMap)
+local Village = require(script.Parent.VillageMap)
 
 local MapBuilder = {}
+MapBuilder.maps = { Desert = Desert, Village = Village }
 
-local function heightAt(x: number, z: number): number
-	local g = Map.terrain
+local function mapOf(mapName: string?)
+	local map = MapBuilder.maps[mapName or "Desert"]
+	assert(map, "no such map: " .. tostring(mapName))
+	return map
+end
+
+-- distance from a point to a line segment
+local function toSegment(x: number, z: number, x0: number, z0: number, x1: number, z1: number): number
+	local dx, dz = x1 - x0, z1 - z0
+	local t = math.clamp(((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz), 0, 1)
+	return math.sqrt((x - x0 - t * dx) ^ 2 + (z - z0 - t * dz) ^ 2)
+end
+
+-- how far stream bed and craters lie below the plain ground, and whether the spot is muddy
+local function cutAt(ground, x: number, z: number): (number, boolean)
+	local cut, mud = 0, false
+	local s = ground.stream
+	if s then
+		local near, reach = math.huge, s.bed + s.bank
+		for i = 1, #s.points - 1 do
+			local a, b = s.points[i], s.points[i + 1]
+			if x > math.min(a[1], b[1]) - reach and x < math.max(a[1], b[1]) + reach then
+				near = math.min(near, toSegment(x, z, a[1], a[2], b[1], b[2]))
+			end
+		end
+		local t = math.clamp((near - s.bed) / s.bank, 0, 1)
+		cut = s.depth * (1 - t * t * (3 - 2 * t))
+		mud = t < 0.6
+	end
+	for _, c in ground.craters do
+		local q = ((x - c[1]) ^ 2 + (z - c[2]) ^ 2) / c[3] ^ 2
+		if q < 1 then
+			cut += c[4] * (1 - q)
+			mud = true
+		end
+	end
+	return cut, mud
+end
+
+local function paintAt(ground, x: number, z: number): string
+	local name = ground.base
+	for _, p in ground.paint do
+		local inside
+		if p[6] then
+			inside = toSegment(x, z, p[2], p[3], p[4], p[5]) < p[6]
+		else
+			inside = x > math.min(p[2], p[4]) and x < math.max(p[2], p[4]) and z > math.min(p[3], p[5]) and z < math.max(p[3], p[5])
+		end
+		if inside then
+			name = p[1]
+		end
+	end
+	return name
+end
+
+-- Ground height. Leave out plain to include stream bed and craters.
+local function heightAt(x: number, z: number, mapName: string?, plain: boolean?): number
+	local map = mapOf(mapName)
+	local g = map.terrain
 	local u = math.clamp((x + g.half) / g.step, 0, g.n - 1.001)
 	local v = math.clamp((z + g.half) / g.step, 0, g.n - 1.001)
 	local i, j = math.floor(u), math.floor(v)
@@ -14,12 +74,30 @@ local function heightAt(x: number, z: number): number
 	local function h(a, b)
 		return g.heights[b * g.n + a + 1]
 	end
-	return (h(i, j) * (1 - fu) + h(i + 1, j) * fu) * (1 - fv) + (h(i, j + 1) * (1 - fu) + h(i + 1, j + 1) * fu) * fv
+	local cut = if map.ground and not plain then cutAt(map.ground, x, z) else 0
+	return (h(i, j) * (1 - fu) + h(i + 1, j) * fu) * (1 - fv) + (h(i, j + 1) * (1 - fu) + h(i + 1, j + 1) * fu) * fv - cut
 end
 MapBuilder.heightAt = heightAt
 
-function MapBuilder.terrain()
-	local half = math.floor(Map.terrain.half / 4) * 4
+-- The stream is a row of plain parts instead of terrain water, so tanks ford it without floating.
+local function addWater(stream, parent: Instance)
+	for i = 1, #stream.points - 1 do
+		local a, b = stream.points[i], stream.points[i + 1]
+		local dx, dz = b[1] - a[1], b[2] - a[2]
+		local p = Instance.new("Part")
+		p.Name = "Water"
+		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+		p.Material, p.Color, p.Transparency = Enum.Material.Glass, Color3.fromRGB(70, 104, 96), 0.3
+		p.Size = Vector3.new((stream.bed + stream.bank * 0.7) * 2, 0.4, math.sqrt(dx * dx + dz * dz) + 0.4)
+		p.CFrame = CFrame.new((a[1] + b[1]) / 2, stream.water - 0.2, (a[2] + b[2]) / 2) * CFrame.Angles(0, math.atan2(dx, dz), 0)
+		p.Parent = parent
+	end
+end
+
+function MapBuilder.terrain(mapName: string?)
+	local map = mapOf(mapName)
+	local ground = map.ground
+	local half = math.floor(map.terrain.half / 4) * 4
 	local low, high = -16, 64
 	local tile = 128
 	for x0 = -half, half - 1, tile do
@@ -32,11 +110,17 @@ function MapBuilder.terrain()
 					mats[i][j], occ[i][j] = {}, {}
 				end
 				for k = 1, (z1 - z0) / 4 do
-					local h = heightAt(x0 + i * 4 - 2, z0 + k * 4 - 2)
+					local x, z = x0 + i * 4 - 2, z0 + k * 4 - 2
+					local h = heightAt(x, z, mapName)
+					local material = Enum.Material.Sand
+					if ground then
+						local _, mud = cutAt(ground, x, z)
+						material = Enum.Material[if mud then "Mud" else paintAt(ground, x, z)]
+					end
 					for j = 1, (high - low) / 4 do
 						local fill = math.clamp((h - (low + (j - 1) * 4)) / 4, 0, 1)
 						occ[i][j][k] = fill
-						mats[i][j][k] = if fill > 0 then Enum.Material.Sand else Enum.Material.Air
+						mats[i][j][k] = if fill > 0 then material else Enum.Material.Air
 					end
 				end
 			end
@@ -46,8 +130,8 @@ function MapBuilder.terrain()
 	end
 end
 
-local function prepare(templates: Instance)
-	local rub, spl = templates:FindFirstChild("Rubble"), templates:FindFirstChild("Splinters")
+local function prepare(templates: Instance, map)
+	local rub, spl = templates:FindFirstChild(map.rubble), templates:FindFirstChild(map.splinters)
 	if rub then
 		Destruction.setRubble(rub)
 	end
@@ -92,27 +176,31 @@ end)
 
 -- Builds the training course on flat ground. start: CFrame of the start line, the course runs along its +Z side.
 function MapBuilder.training(templates: Instance, parent: Instance, start: CFrame, respawn: number?): Folder
-	prepare(templates)
+	prepare(templates, Desert)
 	local folder = Instance.new("Folder")
 	folder.Name = "TrainingRun"
 	folder.Parent = parent
-	for _, item in Map.training do
+	for _, item in Desert.training do
 		local cf = start * CFrame.new(item[2], item[3], item[4]) * CFrame.Angles(0, math.rad(item[5]), 0)
 		MapBuilder.place(templates, folder, item[1], cf, respawn or 15)
 	end
 	return folder
 end
 
-function MapBuilder.build(templates: Instance, parent: Instance): Folder
+function MapBuilder.build(templates: Instance, parent: Instance, mapName: string?): Folder
+	local map = mapOf(mapName)
 	local folder = Instance.new("Folder")
-	folder.Name = "DesertTown"
+	folder.Name = (mapName or "Desert") .. "Map"
 	folder.Parent = parent
-	prepare(templates)
-	for _, item in Map.items do
+	prepare(templates, map)
+	if map.ground and map.ground.stream then
+		addWater(map.ground.stream, folder)
+	end
+	for _, item in map.items do
 		MapBuilder.place(templates, folder, item[1], CFrame.new(item[2], item[3], item[4]) * CFrame.Angles(0, math.rad(item[5]), 0))
 	end
 	return folder
 end
 
-MapBuilder.spawns = Map.spawns
+MapBuilder.spawns = Desert.spawns -- other maps: MapBuilder.maps.Village.spawns
 return MapBuilder
