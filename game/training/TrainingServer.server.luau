@@ -1,5 +1,6 @@
 --!strict
--- Sends players from the garage to the training ground and back, and decides what their shots and their tank break.
+-- Sends players from the garage to the training ground and back, and decides what their shots and their tank break,
+-- and how much damage tanks take.
 -- Each driver's own client moves the tank. Shells fly here.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -16,11 +17,22 @@ local DOOR_TIME = 1.7 -- the client opens the door and fades out meanwhile
 local RELOAD_SLACK = 0.9 -- shots may arrive a little early, because the network is uneven
 local PUSH = 0.5 -- a tank held up by a wall presses with this share of its top speed
 
-type Driver = { rig: TankFactory.Rig, spot: number, throttle: number }
-type Shell = { id: number, at: Vector3, velocity: Vector3, weapon: string, params: RaycastParams, left: number }
+local WRECK_TIME = 4 -- a destroyed tank stays this long, then its driver starts again
+local TARGET_BUILD = {
+	Base = "Base_A7V",
+	Hull = "Hull_A7V",
+	Turret = "Turret_A7V",
+	["Hull/Gun_1"] = "Gun_Nordenfelt57",
+	["Turret/Gun_1"] = "Gun_Puteaux37",
+}
+
+type Driver = { rig: TankFactory.Rig, spot: number, throttle: number, build: { [string]: string } }
+type Tank = { rig: TankFactory.Rig, health: number, again: () -> () }
+type Shell = { id: number, at: Vector3, velocity: Vector3, weapon: string, params: RaycastParams, left: number, shooter: Player }
 
 local drivers: { [Player]: Driver } = {}
 local leaving: { [Player]: boolean } = {} -- on the way out of the garage
+local alive: { [Instance]: Tank } = {} -- by model, everything that can take damage
 local shells: { Shell } = {}
 local lastShell = 0
 
@@ -29,6 +41,63 @@ tanks.Name = "Tanks"
 tanks.Parent = workspace
 
 task.spawn(TrainingGround.build)
+
+-- Damage --------------------------------------------------------------------------------------------
+
+-- again: called when the wreck is gone
+local function enlist(rig: TankFactory.Rig, again: () -> ())
+	alive[rig.model] = { rig = rig, health = rig.base.health, again = again }
+	rig.model.Destroying:Once(function()
+		alive[rig.model] = nil
+	end)
+end
+
+local function wreck(tank: Tank)
+	local model, chassis = tank.rig.model, tank.rig.chassis
+	alive[model] = nil
+	chassis.Anchored = true -- also stops its driver
+	for _, mesh in model:GetDescendants() do
+		if mesh:IsA("BasePart") then
+			local skin = mesh:FindFirstChildOfClass("SurfaceAppearance")
+			if skin then
+				skin.Color = Color3.fromRGB(45, 42, 40)
+			end
+			mesh.Color = Color3.fromRGB(45, 42, 40)
+		end
+	end
+	shared_.Effects:FireAllClients("destroyed", chassis.Position)
+	task.delay(WRECK_TIME, function()
+		if model.Parent then -- else its driver has left
+			model:Destroy()
+			tank.again()
+		end
+	end)
+end
+
+local function strike(tank: Tank, shell: Shell, hit: RaycastResult)
+	local frame = tank.rig.chassis.CFrame
+	local zone: TankStats.Zone = if hit.Instance.Name == "TurretArmor"
+		then "turret"
+		else TankStats.zone(frame:VectorToObjectSpace(hit.Normal), frame:VectorToObjectSpace(shell.velocity.Unit))
+	local damage = TankStats.damageTo(zone, TankStats.Weapons[shell.weapon])
+	tank.health = math.max(tank.health - damage, 0)
+	tank.rig.model:SetAttribute("Health", tank.health)
+	local dead = tank.health <= 0
+	if shell.shooter.Parent then
+		shared_.Effects:FireClient(shell.shooter, "damage", tank.rig.model, zone, damage, dead)
+	end
+	if dead then
+		wreck(tank)
+	end
+end
+
+local function placeTarget()
+	local rig = TankFactory.create(TARGET_BUILD, TrainingGround.target()) -- stays anchored
+	rig.model.Name = "Target tank"
+	rig.model.Parent = tanks
+	enlist(rig, placeTarget)
+end
+task.spawn(placeTarget)
 
 -- Going there and back ------------------------------------------------------------------------------
 
@@ -42,6 +111,22 @@ local function freeSpot(): number
 		spot += 1
 	end
 	return spot
+end
+
+local function deploy(player: Player, build: { [string]: string }, spot: number)
+	local rig = TankFactory.create(build, TrainingGround.spawn(spot))
+	local driver: Driver = { rig = rig, spot = spot, throttle = 0, build = build }
+	drivers[player] = driver
+	rig.model.Name = player.Name
+	rig.model:SetAttribute("Driver", player.UserId)
+	rig.model.Parent = tanks
+	enlist(rig, function()
+		if drivers[player] == driver then
+			deploy(player, build, spot)
+		end
+	end)
+	player.ReplicationFocus = rig.chassis
+	shared_.Travel:FireClient(player, "tank")
 end
 
 local function toTraining(player: Player)
@@ -60,20 +145,12 @@ local function toTraining(player: Player)
 		return
 	end
 	local build = HttpService:JSONDecode(player:GetAttribute("TankBuild") :: string)
-	local spot = freeSpot()
-	local rig = TankFactory.create(build, TrainingGround.spawn(spot))
-	drivers[player] = { rig = rig, spot = spot, throttle = 0 }
-	rig.model.Name = player.Name
-	rig.model:SetAttribute("Driver", player.UserId)
-	rig.model.Parent = tanks
-
 	local character = player.Character
 	player.Character = nil
 	if character then
 		character:Destroy()
 	end
-	player.ReplicationFocus = rig.chassis
-	shared_.Travel:FireClient(player, "tank")
+	deploy(player, build, freeSpot())
 end
 
 local function toGarage(player: Player)
@@ -94,7 +171,7 @@ shared_.Leave.OnServerEvent:Connect(toGarage)
 
 shared_.Ready.OnServerEvent:Connect(function(player: Player)
 	local driver = drivers[player]
-	if driver and driver.rig.chassis.Anchored then
+	if driver and driver.rig.chassis.Anchored and alive[driver.rig.model] then
 		driver.rig.chassis.Anchored = false
 		driver.rig.chassis:SetNetworkOwner(player)
 	end
@@ -163,6 +240,7 @@ shared_.Fire.OnServerEvent:Connect(function(player: Player, yaw: unknown, pitch:
 			weapon = gun.name,
 			params = params,
 			left = TankStats.SHELL_LIFE,
+			shooter = player,
 		})
 		table.insert(shots, { lastShell, index, muzzle.Position, velocity })
 	end
@@ -182,6 +260,10 @@ local function flyShells(dt: number)
 			shared_.Effects:FireAllClients("hit", shell.id, hit.Position, hit.Normal, weapon.big, hit.Material)
 			Destruction.explode(hit.Position, weapon.radius, weapon.damage)
 			table.remove(shells, i)
+			local tank = hit.Instance.Parent and alive[hit.Instance.Parent]
+			if tank then
+				strike(tank, shell, hit)
+			end
 		elseif shell.left <= 0 then
 			table.remove(shells, i)
 		else
@@ -194,6 +276,9 @@ end
 local function ram()
 	for player, driver in drivers do
 		local rig = driver.rig
+		if rig.chassis.Anchored then
+			continue
+		end
 		local frame = rig.chassis.CFrame
 		local ahead = frame.LookVector
 		local speed = rig.chassis.AssemblyLinearVelocity:Dot(ahead)

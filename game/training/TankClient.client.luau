@@ -109,6 +109,38 @@ local function plate(class: string, props: { [string]: any }): any
 	}, item)
 	return item
 end
+-- Health of the own tank
+local healthBox = make("Frame", {
+	Position = UDim2.fromOffset(16, 66),
+	Size = UDim2.fromOffset(240, 34),
+	BackgroundColor3 = PANEL,
+	BackgroundTransparency = 0.25,
+	BorderSizePixel = 0,
+}, gui)
+make("UICorner", { CornerRadius = UDim.new(0, 6) }, healthBox)
+local healthBar = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = ACCENT, BorderSizePixel = 0 }, healthBox)
+make("UICorner", { CornerRadius = UDim.new(0, 6) }, healthBar)
+local healthText = make("TextLabel", {
+	Size = UDim2.fromScale(1, 1),
+	BackgroundTransparency = 1,
+	FontFace = Font.fromEnum(Enum.Font.Oswald),
+	TextColor3 = Color3.new(1, 1, 1),
+	TextStrokeTransparency = 0.5,
+	TextSize = 20,
+}, healthBox)
+
+-- What the last shots did, below the crosshair
+local damageText = make("TextLabel", {
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 1, 16),
+	Size = UDim2.fromOffset(200, 28),
+	BackgroundTransparency = 1,
+	FontFace = Font.fromEnum(Enum.Font.Oswald),
+	TextStrokeTransparency = 0.3,
+	TextSize = 26,
+	Visible = false,
+}, cross)
+
 local help = plate("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -16) })
 local back = plate("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 66), Text = "Garage" })
 
@@ -275,7 +307,7 @@ local function enterTank()
 	mine = {
 		model = model,
 		chassis = chassis,
-		base = TankStats.Bases[model:GetAttribute("BaseName") :: string],
+		base = TankStats.drive(model:GetAttribute("BaseName") :: string, model:GetAttribute("HullName") :: string?),
 		length = model:GetAttribute("Length") :: number,
 		height = model:GetAttribute("Height") :: number,
 		yaw = 0,
@@ -361,6 +393,9 @@ local function fire()
 	if not me then
 		return
 	end
+	if me.chassis.Anchored then
+		return -- not ready yet, or destroyed
+	end
 	local now = os.clock()
 	local any = false
 	for index, muzzle in muzzles(me.model) do
@@ -375,6 +410,35 @@ local function fire()
 end
 sticks = TouchSticks.new(gui, fire)
 
+local HEALTHY, WEAK = Color3.fromRGB(104, 158, 72), Color3.fromRGB(200, 58, 40)
+local function healthOf(model: Model): (number, number)
+	return (model:GetAttribute("Health") or 0) :: number, (model:GetAttribute("MaxHealth") or 1) :: number
+end
+
+local ZONES = {
+	front = { "Front", Color3.fromRGB(190, 190, 185) },
+	turret = { "Turret", PAPER },
+	side = { "Side", Color3.fromRGB(255, 190, 70) },
+	rear = { "Rear", Color3.fromRGB(255, 110, 60) },
+}
+local SUM_TIME = 0.8 -- hits closer together than this are added up
+local lastHit = { model = nil :: Model?, zone = "", sum = 0, at = 0 }
+local function showDamage(model: Model?, zone: string, damage: number, dead: boolean)
+	local now = os.clock()
+	if lastHit.model ~= model or lastHit.zone ~= zone or now - lastHit.at > SUM_TIME then
+		lastHit.sum = 0
+	end
+	lastHit.model, lastHit.zone, lastHit.sum, lastHit.at = model, zone, lastHit.sum + damage, now
+	damageText.Text = if dead then "Destroyed!" else `{ZONES[zone][1]} -{math.max(math.round(lastHit.sum), 1)}`
+	damageText.TextColor3 = ZONES[zone][2]
+	damageText.Visible = true
+	task.delay(1.5, function()
+		if lastHit.at == now then
+			damageText.Visible = false
+		end
+	end)
+end
+
 shared_.Effects.OnClientEvent:Connect(function(what: string, ...)
 	if what == "shots" then
 		local model: Model?, shots: { { any } } = ...
@@ -386,6 +450,10 @@ shared_.Effects.OnClientEvent:Connect(function(what: string, ...)
 		end
 	elseif what == "hit" then
 		TankEffects.hit(...)
+	elseif what == "damage" then
+		showDamage(...)
+	elseif what == "destroyed" then
+		TankEffects.destroyed(...)
 	end
 end)
 
@@ -555,6 +623,56 @@ local function drawCrosshair(me: Mine)
 	ring.Color = if reload.Visible then ACCENT else PAPER
 end
 
+-- Names and health above the other tanks
+type Tag = { gui: BillboardGui, bar: Frame }
+local tags: { [Model]: Tag } = {}
+local function drawTag(model: Model)
+	local chassis = model.PrimaryPart
+	local tag = tags[model]
+	if not tag then
+		if not chassis or not model:GetAttribute("Height") then
+			return
+		end
+		local board = make("BillboardGui", {
+			Name = "TankTag",
+			Adornee = chassis,
+			Size = UDim2.fromOffset(130, 34),
+			StudsOffsetWorldSpace = Vector3.new(0, (model:GetAttribute("Height") :: number) + 3, 0),
+			MaxDistance = 500,
+			LightInfluence = 0,
+			ResetOnSpawn = false,
+		}, playerGui)
+		make("TextLabel", {
+			Size = UDim2.new(1, 0, 0, 22),
+			BackgroundTransparency = 1,
+			FontFace = Font.fromEnum(Enum.Font.Oswald),
+			TextColor3 = PAPER,
+			TextStrokeTransparency = 0.4,
+			TextSize = 18,
+			Text = model.Name,
+		}, board)
+		local back_ = make("Frame", {
+			Position = UDim2.fromOffset(0, 24),
+			Size = UDim2.new(1, 0, 0, 8),
+			BackgroundColor3 = PANEL,
+			BorderSizePixel = 0,
+		}, board)
+		tag = { gui = board, bar = make("Frame", { BorderSizePixel = 0 }, back_) }
+		tags[model] = tag
+	end
+	local health, most = healthOf(model)
+	tag.bar.Size = UDim2.fromScale(health / most, 1)
+	tag.bar.BackgroundColor3 = WEAK:Lerp(HEALTHY, health / most)
+	tag.gui.Enabled = health > 0
+end
+
+local function drawHealth(me: Mine)
+	local health, most = healthOf(me.model)
+	healthBar.Size = UDim2.fromScale(health / most, 1)
+	healthBar.BackgroundColor3 = WEAK:Lerp(HEALTHY, health / most)
+	healthText.Text = if health > 0 then `{math.ceil(health)} / {most}` else "Destroyed"
+end
+
 RunService.PreRender:Connect(function(dt)
 	local me = mine
 	if me and not me.model:IsDescendantOf(workspace) then
@@ -579,6 +697,7 @@ RunService.PreRender:Connect(function(dt)
 			seen.pitch += (pitch - seen.pitch) * share
 			shown[model] = seen
 			pose(model, seen.yaw, seen.pitch)
+			drawTag(model)
 		end
 	end
 	for model in shown do
@@ -586,9 +705,16 @@ RunService.PreRender:Connect(function(dt)
 			shown[model] = nil
 		end
 	end
+	for model, tag in tags do
+		if not model.Parent then
+			tag.gui:Destroy()
+			tags[model] = nil
+		end
+	end
 	if me then
 		moveCamera(me, dt)
 		drawCrosshair(me)
+		drawHealth(me)
 	end
 end)
 

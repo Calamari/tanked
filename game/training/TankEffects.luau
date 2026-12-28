@@ -94,7 +94,7 @@ function TankEffects.hit(id: number, at: Vector3, normal: Vector3, big: boolean,
 		flying[id] = nil
 		shell.part:Destroy()
 	end
-	local dust = if material == Enum.Material.Sand then Color3.fromRGB(222, 190, 140) else Color3.fromRGB(196, 178, 150)
+	local dust = if material == Enum.Material.Sand then Color3.fromRGB(222, 190, 140) elseif material == Enum.Material.Metal then Color3.fromRGB(84, 82, 80) else Color3.fromRGB(196, 178, 150)
 	burst(along(at, normal), if big then 26 else 4, {
 		Texture = SMOKE,
 		Color = ColorSequence.new(dust),
@@ -128,6 +128,33 @@ function TankEffects.hit(id: number, at: Vector3, normal: Vector3, big: boolean,
 		Acceleration = Vector3.new(0, -70, 0),
 		SpreadAngle = Vector2.new(70, 70),
 	})
+end
+
+-- A tank blows up.
+function TankEffects.destroyed(at: Vector3)
+	local up = Vector3.yAxis
+	burst(along(at + up * 3, up), 40, {
+		Texture = FIRE,
+		Color = ColorSequence.new(Color3.fromRGB(255, 220, 130), Color3.fromRGB(230, 70, 20)),
+		LightEmission = 1,
+		Size = NumberSequence.new(9, 2),
+		Lifetime = NumberRange.new(0.3, 0.8),
+		Speed = NumberRange.new(8, 40),
+		Drag = 3,
+		SpreadAngle = Vector2.new(85, 85),
+	})
+	burst(along(at + up * 4, up), 45, {
+		Texture = SMOKE,
+		Color = ColorSequence.new(Color3.fromRGB(40, 37, 35)),
+		Transparency = NumberSequence.new(0.15, 1),
+		Size = NumberSequence.new(6, 20),
+		Lifetime = NumberRange.new(2, 4.5),
+		Speed = NumberRange.new(6, 28),
+		Drag = 1.2,
+		SpreadAngle = Vector2.new(30, 30),
+		Acceleration = Vector3.new(0, 5, 0),
+	})
+	light(at + up * 6, 12, 60, 0.3)
 end
 
 -- How far a barrel is pushed back right now.

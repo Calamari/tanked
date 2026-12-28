@@ -24,6 +24,16 @@ function TrainingGround.spawn(index: number): CFrame
 	return CFrame.new(at) * CFrame.Angles(0, math.pi, 0)
 end
 
+-- The tank to shoot at stands on the field to the right of the first scarecrows and looks at the starting tanks.
+function TrainingGround.target(): CFrame
+	local at = TrainingGround.ORIGIN + Vector3.new(-48, 0, 385)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace.Terrain }
+	local hit = workspace:Raycast(at + Vector3.new(0, 60, 0), Vector3.new(0, -120, 0), params)
+	return CFrame.new(if hit then hit.Position else at)
+end
+
 -- Nothing breakable is solid for tanks. The server breaks it as they drive in and slows them down. If it were solid,
 -- the driver's own client would stop dead at every scarecrow, because it only hears later that it broke.
 -- Shells still hit it. They only pass through small debris, see Destruction.

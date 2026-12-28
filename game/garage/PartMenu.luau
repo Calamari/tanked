@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 
 local Catalog = require(script.Parent.TankCatalog)
+local TankStats = require(script.Parent.Parent:WaitForChild("Training"):WaitForChild("TankStats"))
 
 local PAPER = Color3.fromRGB(236, 226, 200)
 local DIM = Color3.fromRGB(170, 160, 136)
@@ -217,7 +218,7 @@ function PartMenu.new(kit: Instance): Menu
 				}, card)
 				preview(kit, name, card)
 				label(Catalog[name].title, 20, PAPER, card, { Position = UDim2.fromOffset(0, 98), Size = UDim2.new(1, 0, 0, 24) })
-				label(Catalog[name].blurb, 15, DIM, card, { Position = UDim2.fromOffset(0, 120), Size = UDim2.new(1, 0, 0, 20) })
+				label(TankStats.describe(name) or Catalog[name].blurb, 15, DIM, card, { Position = UDim2.fromOffset(0, 120), Size = UDim2.new(1, 0, 0, 20) })
 				card.Activated:Connect(function()
 					picked:Fire(name)
 				end)

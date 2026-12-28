@@ -8,6 +8,7 @@ local TankBuild = require(garage.TankBuild)
 local TankAssembly = require(garage.TankAssembly)
 local TankStats = require(ReplicatedStorage:WaitForChild("Training").TankStats)
 
+local METAL = Enum.Material.Metal -- impacts look different on it
 local SKID = 1.7 -- radius of the balls the tank slides on
 local ROOT_HEIGHT = 1.6 -- a low centre of mass keeps it from tipping over
 
@@ -28,6 +29,7 @@ export type Rig = {
 	boxSize: Vector3,
 	base: TankStats.Base,
 }
+-- Shells hit three kinds of hidden parts: Body, Sponson and TurretArmor.
 
 local TankFactory = {}
 
@@ -86,6 +88,14 @@ function TankFactory.create(build: TankBuild.Build, ground: CFrame): Rig
 		joint("TurretJoint", chassis, ringPart, ringFrame)
 	end
 
+	local function armor(name: string, size: Vector3, at: CFrame, host: BasePart): Part
+		local part = hidden(name, size, at, model)
+		part.Material = METAL
+		part.CanQuery = true
+		fasten(part, host)
+		return part
+	end
+
 	local guns: { Gun } = {}
 	for _, slot in TankBuild.slots(build) do
 		local partName, placed = slot.part, tank.parts[slot.id]
@@ -103,6 +113,18 @@ function TankFactory.create(build: TankBuild.Build, ground: CFrame): Rig
 				low, high = low:Min(at - half), high:Max(at + half)
 				if slot.kind == "Base" or slot.kind == "Hull" then
 					bodyLow, bodyHigh = bodyLow:Min(at - half), bodyHigh:Max(at + half)
+				elseif slot.kind == "SponsonL" or slot.kind == "SponsonR" then
+					armor("Sponson", half * 2, ground * CFrame.new(at), chassis)
+				elseif slot.kind == "Turret" and ringPart then
+					-- Round, because only the clients turn the turret. This way it is in the same place on the server.
+					local middle = Vector3.new(0, bounds[1][2], 0)
+					local round = armor(
+						"TurretArmor",
+						Vector3.new(half.Y * 2, half.X + half.Z, half.X + half.Z),
+						frame * CFrame.new(middle) * CFrame.Angles(0, 0, math.pi / 2),
+						ringPart
+					)
+					round.Shape = Enum.PartType.Cylinder
 				end
 			end
 		end
@@ -156,6 +178,7 @@ function TankFactory.create(build: TankBuild.Build, ground: CFrame): Rig
 	body.CanCollide = true
 	body.CanQuery = true
 	body.CanTouch = true
+	body.Material = METAL
 	body.CustomPhysicalProperties = slick
 	fasten(body, chassis)
 	for _, z in { bodyLow.Z + SKID, (bodyLow.Z + bodyHigh.Z) / 2, bodyHigh.Z - SKID } do
@@ -171,6 +194,10 @@ function TankFactory.create(build: TankBuild.Build, ground: CFrame): Rig
 	model:SetAttribute("TurretYaw", 0)
 	model:SetAttribute("GunPitch", 0)
 	model:SetAttribute("BaseName", build.Base)
+	local base = TankStats.drive(build.Base, build.Hull)
+	model:SetAttribute("HullName", build.Hull)
+	model:SetAttribute("MaxHealth", base.health)
+	model:SetAttribute("Health", base.health)
 	model:SetAttribute("Length", size.Z)
 	model:SetAttribute("Height", high.Y)
 	return {
@@ -180,7 +207,7 @@ function TankFactory.create(build: TankBuild.Build, ground: CFrame): Rig
 		guns = guns,
 		boxCenter = CFrame.new((low + high) / 2 - Vector3.new(0, ROOT_HEIGHT, 0)),
 		boxSize = high - low,
-		base = TankStats.Bases[build.Base],
+		base = base,
 	}
 end
 

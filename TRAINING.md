@@ -15,6 +15,26 @@ least one gun or machine gun. Everyone shares one training ground. It lies in th
 The turret turns with the hull. The circle shows where the main gun's shell will land. One shot fires every gun that is
 loaded. Guns outside the turret keep their direction and only follow up and down if they face forward.
 
+## Damage
+
+A tank has one health bar: the health of its base plus the health of its hull. Heavier hulls are slower. A hit takes the
+gun's damage times the armor share of the place it hits, and at least 1.
+
+| Front | Turret | Side | Rear |
+|---|---|---|---|
+| 50% | 70% | 100% | 150% |
+
+| Gun | Role | Damage | Reload |
+|---|---|---|---|
+| Puteaux 37 | light | 20 | 1 s |
+| Nordenfelt | medium | 36 | 1.8 s |
+| 6-pounder | heavy, ignores 40% of the armor | 62 | 3 s |
+| Machine guns | constant fire | 1.6 to 2.4 | 0.13 to 0.18 s |
+
+All of these numbers are in `TankStats.luau`, and the parts menu in the garage shows them. Shells hit three kinds of
+hidden parts of a tank: `Body`, `Sponson` and `TurretArmor` (see `TankFactory`). The turret counts as round, because only
+the clients turn it. A destroyed tank starts again after 4 seconds. The target tank on the field does the same.
+
 ## Who decides what
 
 The driver's client moves the tank and turns the turret. The server flies the shells, checks reload times and decides what
