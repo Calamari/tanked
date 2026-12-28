@@ -1,0 +1,260 @@
+-- Server-side destruction for the desert kit.
+--   Destruction.add(model)                               register a placed asset
+--   Destruction.explode(position, radius, damage)        call when a shell hits
+--   Destruction.ram(boxCFrame, boxSize, velocity)        call every step per moving tank; returns 0..1 speed to keep
+local PhysicsService = game:GetService("PhysicsService")
+local Support = require(script.Parent.Support)
+local Catalog = require(script.Parent.DesertCatalog)
+
+local Destruction = {}
+Destruction.Destroyed = Instance.new("BindableEvent") -- fires (model) once most of an asset is gone
+
+-- hp: damage to break. drag: how much a tank slows per cubic metre crushed. material: gives Roblox weight and friction.
+local KIND = {
+	Adobe = { hp = 60, drag = 0.05, material = Enum.Material.Sandstone },
+	Stone = { hp = 110, drag = 0.08, material = Enum.Material.Limestone },
+	Wood = { hp = 25, drag = 0.02, material = Enum.Material.Wood },
+	Palm = { hp = 45, drag = 0.03, material = Enum.Material.Wood },
+	Leaf = { hp = 15, drag = 0, material = Enum.Material.Grass },
+	Cloth = { hp = 10, drag = 0, material = Enum.Material.Fabric },
+	Ceramic = { hp = 8, drag = 0, material = Enum.Material.Slate },
+	Sand = { hp = 40, drag = 0.03, material = Enum.Material.Sand },
+	Metal = { hp = 90, drag = 0.03, material = Enum.Material.Metal },
+}
+local DEBRIS_LIFE = 12 -- seconds
+local MAX_DEBRIS = 350 -- oldest pieces go first
+local MIN_RAM_SPEED = 3 -- studs per second
+local RUBBLE_AT = 0.6 -- share destroyed before rubble appears
+
+local buildings = {}
+local debris = {}
+local rubble: Model? = nil
+
+pcall(function()
+	PhysicsService:RegisterCollisionGroup("Debris")
+	PhysicsService:RegisterCollisionGroup("Tanks")
+	PhysicsService:CollisionGroupSetCollidable("Debris", "Tanks", false) -- tanks never get stuck on rubble
+end)
+
+function Destruction.setRubble(template: Model)
+	rubble = template
+end
+
+function Destruction.add(model: Model)
+	local name = model:GetAttribute("Asset") or model.Name
+	local asset = Catalog[name]
+	assert(asset, "not in DesertCatalog: " .. name)
+	local b = { model = model, asset = asset, cf = model:GetPivot(), parts = {}, hp = {}, alive = {}, left = #asset.chunks, intact = nil, cracked = false, reported = false }
+	local byName = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			byName[d.Name] = d
+		end
+	end
+	b.intact = byName[name .. "_Intact"]
+	for i, c in asset.chunks do
+		local part = byName[name .. "_" .. c.n]
+		assert(part, "missing chunk " .. name .. "_" .. c.n)
+		part.Anchored = true
+		part.Material = KIND[c.k].material
+		b.parts[i], b.hp[i], b.alive[i] = part, KIND[c.k].hp, true
+		if b.intact then
+			part.Parent = nil -- chunks stay out of the world until the first hit
+		end
+	end
+	if b.intact then
+		b.intact.Anchored = true
+	end
+	buildings[model] = b
+	return b
+end
+
+function Destruction.remove(model: Model)
+	local b = buildings[model]
+	if b then
+		for _, p in b.parts do
+			p:Destroy()
+		end
+		buildings[model] = nil
+	end
+	model:Destroy()
+end
+
+local function crack(b)
+	if b.cracked then
+		return
+	end
+	b.cracked = true
+	if b.intact then
+		for i, p in b.parts do
+			p.Parent = b.model
+		end
+		b.intact:Destroy()
+		b.intact = nil
+	end
+end
+
+local function trash(part: BasePart)
+	table.insert(debris, part)
+	while #debris > MAX_DEBRIS do
+		table.remove(debris, 1):Destroy()
+	end
+	task.delay(DEBRIS_LIFE, function()
+		local at = table.find(debris, part)
+		if at then
+			table.remove(debris, at)
+		end
+		part:Destroy()
+	end)
+end
+
+local function loosen(b, i: number)
+	local part = b.parts[i]
+	b.alive[i] = nil
+	b.left -= 1
+	part.CollisionGroup = "Debris"
+	part.Anchored = false
+	trash(part)
+	return part
+end
+
+-- Large islands fall as one welded body and break up when they land.
+local function dropIsland(b, island: { number }, push: Vector3)
+	if #island < 4 then
+		for _, i in island do
+			loosen(b, i).AssemblyLinearVelocity = push * 0.2
+		end
+		return
+	end
+	local root = b.parts[island[1]]
+	local welds, inside = {}, {}
+	for _, i in island do
+		local part = b.parts[i]
+		inside[part] = true
+		if part ~= root then
+			local w = Instance.new("WeldConstraint")
+			w.Part0, w.Part1, w.Parent = root, part, part
+			table.insert(welds, w)
+		end
+	end
+	for _, i in island do
+		loosen(b, i)
+	end
+	local flat = Vector3.new(push.X, 0, push.Z)
+	if flat.Magnitude > 0.1 then
+		root.AssemblyAngularVelocity = Vector3.new(0, 1, 0):Cross(flat.Unit) * 0.5
+	end
+	local broken = false
+	local function shatter()
+		if not broken then
+			broken = true
+			for _, w in welds do
+				w:Destroy()
+			end
+		end
+	end
+	for part in inside do
+		part.Touched:Connect(function(other)
+			if not broken and not inside[other] and other.CollisionGroup ~= "Debris" and part.AssemblyLinearVelocity.Magnitude > 12 then
+				shatter()
+			end
+		end)
+	end
+	task.delay(4, shatter)
+end
+
+local function settle(b, push: Vector3)
+	local falling = Support.solve(b.asset, b.alive)
+	for _, island in Support.islands(b.asset, falling) do
+		dropIsland(b, island, push)
+	end
+	if not b.reported and b.left <= #b.asset.chunks * (1 - RUBBLE_AT) then
+		b.reported = true
+		if rubble and b.asset.radius > 10 then
+			local r = rubble:Clone()
+			r:PivotTo(b.cf)
+			r.Parent = b.model
+		end
+		Destruction.Destroyed:Fire(b.model)
+	end
+end
+
+local function boxDistance(p: Vector3, c): number
+	local x = math.max(math.abs(p.X - c.p[1]) - c.s[1] / 2, 0)
+	local y = math.max(math.abs(p.Y - c.p[2]) - c.s[2] / 2, 0)
+	local z = math.max(math.abs(p.Z - c.p[3]) - c.s[3] / 2, 0)
+	return math.sqrt(x * x + y * y + z * z)
+end
+
+function Destruction.explode(position: Vector3, radius: number, damage: number)
+	for _, b in buildings do
+		if b.left > 0 and (position - b.cf.Position).Magnitude < b.asset.radius + radius then
+			local p = b.cf:PointToObjectSpace(position)
+			local hits = {}
+			for i, c in b.asset.chunks do
+				if b.alive[i] then
+					local d = boxDistance(p, c)
+					if d < radius then
+						table.insert(hits, { i, 1 - 0.7 * d / radius })
+					end
+				end
+			end
+			if #hits > 0 then
+				crack(b)
+				for _, h in hits do
+					local i = h[1]
+					b.hp[i] -= damage * h[2]
+					if b.hp[i] <= 0 then
+						local part = loosen(b, i)
+						local away = part.Position - position
+						if away.Magnitude > 0.01 then
+							part.AssemblyLinearVelocity = away.Unit * 35 * h[2] + Vector3.new(0, 12, 0)
+						end
+					end
+				end
+				settle(b, b.cf.Position - position)
+			end
+		end
+	end
+end
+
+-- box: tank bounding box. It is stretched ahead, so chunks let go just before the tank touches them.
+function Destruction.ram(boxCFrame: CFrame, boxSize: Vector3, velocity: Vector3): number
+	local speed = velocity.Magnitude
+	if speed < MIN_RAM_SPEED then
+		return 1
+	end
+	local keep = 1
+	local half = boxSize / 2
+	local reach = half.Magnitude
+	local ahead = velocity * 0.12
+	for _, b in buildings do
+		if b.left > 0 and (boxCFrame.Position - b.cf.Position).Magnitude < b.asset.radius + reach + ahead.Magnitude then
+			local hit = false
+			for i, c in b.asset.chunks do
+				if b.alive[i] then
+					-- nearest point of the chunk to the tank, tested in tank space
+					local tank = b.cf:PointToObjectSpace(boxCFrame.Position + ahead)
+					local near = Vector3.new(
+						math.clamp(tank.X, c.p[1] - c.s[1] / 2, c.p[1] + c.s[1] / 2),
+						math.clamp(tank.Y, c.p[2] - c.s[2] / 2, c.p[2] + c.s[2] / 2),
+						math.clamp(tank.Z, c.p[3] - c.s[3] / 2, c.p[3] + c.s[3] / 2)
+					)
+					local q = (boxCFrame + ahead):PointToObjectSpace(b.cf:PointToWorldSpace(near))
+					if math.abs(q.X) < half.X and math.abs(q.Y) < half.Y and math.abs(q.Z) < half.Z then
+						hit = true
+						crack(b)
+						keep = math.max(0.35, keep - KIND[c.k].drag * c.v)
+						loosen(b, i).AssemblyLinearVelocity = velocity * 0.7 + Vector3.new(0, 4, 0)
+					end
+				end
+			end
+			if hit then
+				settle(b, velocity)
+			end
+		end
+	end
+	return keep
+end
+
+return Destruction
