@@ -48,7 +48,8 @@ type Mine = {
 	readyAt: { [number]: number },
 	sentAt: number,
 	flippedFor: number,
-	grounded: RaycastParams,
+	ground: RaycastParams, -- what the tank can stand on
+	sight: RaycastParams, -- what stops shells and the camera
 }
 local mine: Mine? = nil
 
@@ -268,6 +269,9 @@ local function enterTank()
 	params.FilterDescendantsInstances = { model }
 	params.CollisionGroup = "Tanks"
 	params.RespectCanCollide = true
+	local sight = RaycastParams.new()
+	sight.FilterDescendantsInstances = { model }
+	sight.CollisionGroup = "Shells"
 	mine = {
 		model = model,
 		chassis = chassis,
@@ -282,7 +286,8 @@ local function enterTank()
 		readyAt = {},
 		sentAt = 0,
 		flippedFor = 0,
-		grounded = params,
+		ground = params,
+		sight = sight,
 	}
 	workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
 	gui.Enabled = true
@@ -406,7 +411,7 @@ local function landing(me: Mine, muzzle: Attachment): Vector3
 	local velocity = muzzle.WorldCFrame.LookVector * weapon.speed
 	local dt = 0.07
 	for _ = 1, 26 do
-		local hit = workspace:Raycast(at, velocity * dt, me.grounded)
+		local hit = workspace:Raycast(at, velocity * dt, me.sight)
 		if hit then
 			return hit.Position
 		end
@@ -459,7 +464,7 @@ RunService.PreSimulation:Connect(function(dt)
 
 	local grounded = false
 	for _, z in { -0.35, 0, 0.35 } do
-		if workspace:Raycast(frame * Vector3.new(0, 0, z * me.length), -up * 3.2, me.grounded) then
+		if workspace:Raycast(frame * Vector3.new(0, 0, z * me.length), -up * 3.2, me.ground) then
 			grounded = true
 		end
 	end
@@ -477,7 +482,9 @@ RunService.PreSimulation:Connect(function(dt)
 
 	local spin = chassis.AssemblyAngularVelocity
 	local turn = spin:Dot(up)
-	chassis.AssemblyAngularVelocity = (spin - up * turn) * 0.96 + up * approach(turn, -drive.X * me.base.turn, 5 * dt)
+	-- Without steering the tracks hold the direction, otherwise every bump in the sand turns the tank a little.
+	local grip = if drive.X == 0 then 40 else 5
+	chassis.AssemblyAngularVelocity = (spin - up * turn) * 0.96 + up * approach(turn, -drive.X * me.base.turn, grip * dt)
 end)
 
 local shown: { [Model]: { yaw: number, pitch: number } } = {} -- smoothed aim of the other tanks
@@ -524,7 +531,7 @@ local function moveCamera(me: Mine, dt: number)
 	local focus = me.chassis.Position + Vector3.new(0, me.height + 2, 0)
 	local turn = CFrame.Angles(0, me.heading + me.wantYaw, 0) * CFrame.Angles(me.wantPitch * 0.8 - 0.12, 0, 0)
 	local offset = turn:VectorToWorldSpace(Vector3.new(0, 3, 15 + me.length * 0.7))
-	local hit = workspace:Raycast(focus, offset, me.grounded)
+	local hit = workspace:Raycast(focus, offset, me.sight)
 	if hit then
 		offset = offset.Unit * math.max((hit.Position - focus).Magnitude - 1, 2)
 	end

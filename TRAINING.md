@@ -39,3 +39,5 @@ every client from the attributes `TurretYaw` and `GunPitch` of the tank model.
 
 Run these in Studio's command bar, in this order: `tools/setup_training.luau` (remotes, controls, lever),
 `tools/import_desert_kit.luau` (uploaded models), `tools/training_terrain.luau` (sand and border walls).
+
+Nothing breakable is solid for tanks (collision group `Breakable`). Driving into it breaks it and slows the tank down.

@@ -1,6 +1,7 @@
 -- Where the training ground is, and everything that stands on it: the desert town from DesertMap, and the open field
 -- with scarecrows and crates. The field lies beyond the town, so all of the town's outskirts behind FIELD_FROM
 -- move back by FIELD_LENGTH. The sand itself is saved in the place, see tools/training_terrain.luau.
+local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local TrainingGround = {}
@@ -23,10 +24,29 @@ function TrainingGround.spawn(index: number): CFrame
 	return CFrame.new(at) * CFrame.Angles(0, math.pi, 0)
 end
 
+-- Nothing breakable is solid for tanks. The server breaks it as they drive in and slows them down. If it were solid,
+-- the driver's own client would stop dead at every scarecrow, because it only hears later that it broke.
+-- Shells still hit it. They only pass through debris.
+local function setUpCollisions(kit: Instance)
+	for _, group in { "Breakable", "Shells" } do
+		if not PhysicsService:IsCollisionGroupRegistered(group) then
+			PhysicsService:RegisterCollisionGroup(group)
+		end
+	end
+	PhysicsService:CollisionGroupSetCollidable("Breakable", "Tanks", false)
+	PhysicsService:CollisionGroupSetCollidable("Shells", "Debris", false)
+	for _, part in kit:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.CollisionGroup = "Breakable"
+		end
+	end
+end
+
 function TrainingGround.build(): Folder
 	local MapBuilder = require(script.Parent.MapBuilder)
 	local Map = require(script.Parent.DesertMap)
 	local kit = ReplicatedStorage:WaitForChild("DesertKit")
+	setUpCollisions(kit)
 	local ground = Instance.new("Folder")
 	ground.Name = "TrainingGround"
 	ground.Parent = workspace

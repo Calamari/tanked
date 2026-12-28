@@ -152,7 +152,7 @@ shared_.Fire.OnServerEvent:Connect(function(player: Player, yaw: unknown, pitch:
 		local muzzle = TankFactory.muzzle(rig, gun, turn, lift)
 		local params = RaycastParams.new()
 		params.FilterDescendantsInstances = { rig.model }
-		params.CollisionGroup = "Tanks" -- flies through debris
+		params.CollisionGroup = "Shells" -- flies through debris
 		lastShell += 1
 		local velocity = muzzle.LookVector * weapon.speed
 		-- Start inside the barrel, so a wall right at the muzzle is hit too.

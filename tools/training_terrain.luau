@@ -54,6 +54,8 @@ for x0 = -half, half - 1, TILE do
 	end
 end
 
+workspace.Terrain:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(205, 168, 112))
+
 local old = workspace:FindFirstChild("TrainingBorder")
 if old then
 	old:Destroy()
