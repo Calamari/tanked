@@ -38,6 +38,7 @@ Around the centre are market squares, farms, orchards, vineyards, shell craters 
 Import settings and collision are as in [DESERT.md](DESERT.md), with the models in `ServerStorage/VillageKit`.
 Also put `Splinters` from the desert kit in there, or barrels won't burst into planks.
 All files from `game/` go in one folder, both kits' data included.
+`VillageCatalog.luau` is too long for one Studio script, so load it with `tools/load_village_catalog.luau`.
 
 ```lua
 local MapBuilder = require(script.Parent.MapBuilder)
