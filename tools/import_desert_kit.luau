@@ -2,7 +2,38 @@
 -- After changing a model: upload its .glb again (assetType Model) and put the new id here.
 -- The importer turns models by 180 degrees around Y. Every chunk is checked against DesertCatalog. The one mesh
 -- that is no chunk is the whole, undamaged model.
-local ASSETS = {}
+local ASSETS = {
+	Amphorae = 71501808950920,
+	Bush_Dry = 138907793437150,
+	Cart = 114924464938475,
+	ClockTower = 76396683573999,
+	CrateStack_Pyramid = 91197303383461,
+	CrateStack_Small = 124642986648984,
+	CrateStack_Tall = 98377541419538,
+	Crates = 123696850770015,
+	House_Dome = 97850903847473,
+	House_Large = 139305758264301,
+	House_Small = 116338828268433,
+	Market_Arcade = 104395803093115,
+	Market_Gate = 77305742756678,
+	Obelisk = 101460500333847,
+	Palm_Short = 126689425740614,
+	Palm_Tall = 139775208315236,
+	Palm_Twin = 100270106549008,
+	Rock_Large = 84056796394010,
+	Rubble = 115874634562572,
+	Sandbags = 124721305123213,
+	Scarecrow = 86244779945106,
+	Scarecrow_Target = 130869091508813,
+	Shop = 85686494848064,
+	Splinters = 81527446569162,
+	Stall_Fruit = 135565269018909,
+	Stall_Pottery = 81680682935643,
+	Stall_Spices = 115014255414455,
+	Wall_Broken = 125888696000048,
+	Wall_Straight = 91485548154594,
+	Well = 99732308098173,
+}
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Catalog = require(game:GetService("ServerScriptService").Training.DesertCatalog)

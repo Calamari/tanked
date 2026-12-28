@@ -12,10 +12,14 @@ TrainingGround.FIELD_LENGTH = 440
 local TARGET_BACK = 15 -- seconds until a shot scarecrow or crate stack is back
 local TOWN_BACK = 180 -- the same for everything in the town
 
--- Tanks start between the town and the field, and look at the field.
+local PER_ROW = 13
+
+-- Tanks start between the town and the field, and look at the field. The first ones stand in the middle.
 function TrainingGround.spawn(index: number): CFrame
-	local side = math.ceil((index - 1) / 2) * (if index % 2 == 0 then 1 else -1)
-	local at = TrainingGround.ORIGIN + Vector3.new(side * 24, 0.5, 290)
+	local column = (index - 1) % PER_ROW + 1
+	local row = (index - 1) // PER_ROW
+	local side = column // 2 * (if column % 2 == 0 then 1 else -1)
+	local at = TrainingGround.ORIGIN + Vector3.new(side * 24, 0.5, 290 + row * 26)
 	return CFrame.new(at) * CFrame.Angles(0, math.pi, 0)
 end
 

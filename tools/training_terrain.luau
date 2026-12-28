@@ -9,14 +9,25 @@ local LOW, HIGH, TILE = -16, 64, 128
 local FROM, LENGTH, ORIGIN = Ground.FIELD_FROM, Ground.FIELD_LENGTH, Ground.ORIGIN
 local half = math.floor(Map.terrain.half / 4) * 4
 
+local FLAT, HILLS = 180, 290 -- the field is flat up to FLAT studs from its middle, HILLS is where the sides are full height
+local BLEND = 18
+
+local function smooth(low, high, value)
+	local t = math.clamp((value - low) / (high - low), 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
 -- The field repeats the ground in front of it, there and back, so that the hills at the sides go on without a step.
+-- Then its middle is flattened.
 local function height(x, z)
+	local source = z
 	if z > FROM + LENGTH then
-		z -= LENGTH
+		source = z - LENGTH
 	elseif z > FROM then
-		z = FROM - (LENGTH / 2 - math.abs(z - FROM - LENGTH / 2))
+		source = FROM - (LENGTH / 2 - math.abs(z - FROM - LENGTH / 2))
 	end
-	return MapBuilder.heightAt(x, z)
+	local inField = smooth(FROM - BLEND, FROM + BLEND, z) * (1 - smooth(FROM + LENGTH - BLEND, FROM + LENGTH + BLEND, z))
+	return MapBuilder.heightAt(x, source) * (1 - inField * (1 - smooth(FLAT, HILLS, math.abs(x))))
 end
 
 for x0 = -half, half - 1, TILE do
