@@ -36,4 +36,10 @@ function TankStats.hasWeapon(build: { [string]: string }): boolean
 	return false
 end
 
+-- Shells start inside the tank, not at the muzzle. Otherwise a barrel that sticks through a wall fires past it.
+function TankStats.shellStart(muzzle: CFrame, tankCentre: Vector3): Vector3
+	local back = math.clamp((muzzle.Position - tankCentre):Dot(muzzle.LookVector), 3, 16)
+	return muzzle.Position - muzzle.LookVector * back
+end
+
 return TankStats

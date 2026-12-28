@@ -34,6 +34,8 @@ local MIN_RAM_SPEED = 3 -- studs per second
 local CRUSH_SPEED = 8 -- a tank this fast smashes the crates in its way
 local CRUSH_WIDTH = 0.7 -- share of the tank's width that smashes crates, further out they are knocked aside
 local RUBBLE_AT = 0.6 -- share destroyed before rubble appears
+local WRECK_SIZE = 2.5 -- studs. Loose pieces whose second longest side is at least this stop shells
+local WRECK_HP = 60 -- a hit this hard shatters a loose piece
 
 local buildings = {}
 local debris = {}
@@ -45,6 +47,10 @@ pcall(function()
 	PhysicsService:RegisterCollisionGroup("Debris")
 	PhysicsService:RegisterCollisionGroup("Tanks")
 	PhysicsService:CollisionGroupSetCollidable("Debris", "Tanks", false) -- tanks never get stuck on rubble
+end)
+pcall(function()
+	PhysicsService:RegisterCollisionGroup("Wreck") -- debris big enough to stop a shell
+	PhysicsService:CollisionGroupSetCollidable("Wreck", "Tanks", false)
 end)
 
 function Destruction.setRubble(template: Model)
@@ -132,7 +138,10 @@ local function loosen(b, i: number)
 	local part = b.parts[i]
 	b.alive[i] = nil
 	b.left -= 1
-	part.CollisionGroup = "Debris"
+	local size = part.Size
+	local second = size.X + size.Y + size.Z - math.max(size.X, size.Y, size.Z) - math.min(size.X, size.Y, size.Z)
+	local soft = b.asset.chunks[i].k == "Cloth" or b.asset.chunks[i].k == "Leaf"
+	part.CollisionGroup = if second >= WRECK_SIZE and not soft then "Wreck" else "Debris"
 	part.Anchored = false
 	trash(part, KIND[b.asset.chunks[i].k])
 	return part
@@ -229,7 +238,7 @@ local function dropIsland(b, island: { number }, push: Vector3)
 	end
 	for part in inside do
 		part.Touched:Connect(function(other)
-			if not broken and not inside[other] and other.CollisionGroup ~= "Debris" and part.AssemblyLinearVelocity.Magnitude > 12 then
+			if not broken and not inside[other] and not debrisKind[other] and part.AssemblyLinearVelocity.Magnitude > 12 then
 				shatter()
 			end
 		end)
@@ -260,7 +269,46 @@ local function boxDistance(p: Vector3, c): number
 	return math.sqrt(x * x + y * y + z * z)
 end
 
+-- What an explosion does to pieces that are already loose.
+local function blowDebris(position: Vector3, radius: number, damage: number)
+	local hits = {}
+	for _, part in debris do
+		if debrisKind[part] then
+			local off = part.Position - position
+			local size = part.Size
+			local d = math.max(off.Magnitude - (size.X + size.Y + size.Z) / 6, 0)
+			if d < radius then
+				table.insert(hits, { part, 1 - 0.7 * d / radius, off })
+			end
+		end
+	end
+	for _, h in hits do
+		local part, share, off = h[1], h[2], h[3]
+		local kind = debrisKind[part]
+		if kind then -- a burst crate may have pushed it out of the list
+			local v = Vector3.new(0, 12, 0) * share
+			if off.Magnitude > 0.01 then
+				v += off.Unit * 35 * share
+			end
+			v *= math.min(damage / 100, 1) * (kind.blast or 1)
+			if part:CanSetNetworkOwnership() then
+				part:SetNetworkOwner(nil)
+			end
+			part.AssemblyLinearVelocity += v
+			if share > SPLINTER_AT and damage * share >= WRECK_HP then
+				if kind == KIND.Crate and splinters then
+					burst(part, v)
+				elseif kind ~= KIND.Plank then
+					debrisKind[part] = nil
+					part:Destroy()
+				end
+			end
+		end
+	end
+end
+
 function Destruction.explode(position: Vector3, shellRadius: number, damage: number)
+	blowDebris(position, shellRadius, damage)
 	for _, b in buildings do
 		local radius = if b.asset.loose then shellRadius * LOOSE_RADIUS else shellRadius
 		if b.left > 0 and (position - b.cf.Position).Magnitude < b.asset.radius + radius then

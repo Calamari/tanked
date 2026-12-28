@@ -161,13 +161,27 @@ expect(again == 2, "second hit must trigger a second respawn")
 MB.place(kit, world, "CrateStack_Pyramid", cf(vec(900, 0, 0)))
 local rammed = added[#added]
 for s = -30, 30 do D.ram(cf(vec(900, 4.6, s)), vec(11, 9, 28), vec(0, 0, 20)) end
-local burstCount, flung = 0, 0
+local burstCount, flung, dropped = 0, 0, 0 -- dropped: lay above the tank, would fall now
 for _, p in rammed.parts do
-	if p.destroyed then burstCount += 1 elseif p.Anchored == false and p.AssemblyLinearVelocity.Z > 20 then flung += 1 end
+	if p.destroyed then burstCount += 1
+	elseif p.Anchored == false and p.AssemblyLinearVelocity.Z > 20 then flung += 1
+	elseif p.Anchored == false and p.Position.Y > 9 then dropped += 1 end
 end
-expect(burstCount >= 3, "ramming should burst crates, burst " .. burstCount)
-expect(burstCount + flung == #rammed.parts, "ramming must clear every crate, left " .. #rammed.parts - burstCount - flung)
-print("rammed pyramid: burst " .. burstCount .. ", thrown " .. flung)
+expect(burstCount >= 3 and flung >= 1, "ramming should burst some crates and throw others: " .. burstCount .. ", " .. flung)
+expect(burstCount + flung + dropped == #rammed.parts, "ramming must clear every crate")
+print("rammed pyramid: burst " .. burstCount .. ", thrown " .. flung .. ", dropped " .. dropped)
+
+-- loose wall sections stop shells, and a direct hit shatters them
+MB.place(kit, world, "Wall_Straight", cf(vec(1300, 0, 0)))
+local wall = added[#added]
+D.ram(cf(vec(1300, 4.6, -5)), vec(11, 9, 28), vec(0, 0, 20))
+local piece
+for _, p in wall.parts do if p.CollisionGroup == "Wreck" and not p.destroyed then piece = p end end
+expect(piece ~= nil, "wall sections must stop shells after they broke loose")
+if piece then
+	D.explode(piece.Position, 5, 150)
+	expect(piece.destroyed, "a direct hit must shatter a loose wall section")
+end
 
 local before = D.Destroyed.fired or 0
 local s = MB.place(kit, world, "Scarecrow_Target", cf(vec(-500, 0, 0)))

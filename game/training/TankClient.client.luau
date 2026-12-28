@@ -407,7 +407,7 @@ end
 -- Follows a shell's path to where it lands.
 local function landing(me: Mine, muzzle: Attachment): Vector3
 	local weapon = TankStats.Weapons[muzzle:GetAttribute("Weapon") :: string]
-	local at = muzzle.WorldPosition
+	local at = TankStats.shellStart(muzzle.WorldCFrame, me.chassis.Position)
 	local velocity = muzzle.WorldCFrame.LookVector * weapon.speed
 	local dt = 0.07
 	for _ = 1, 26 do
