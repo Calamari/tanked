@@ -14,7 +14,7 @@ V.__div = function(a, b) return vec(a.X / b, a.Y / b, a.Z / b) end
 function V.Cross(a, b) return vec(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X) end
 local C = {}
 C.__index = function(c, k) return C[k] end
-local function cf(p, yaw) return setmetatable({ Position = p, yaw = yaw or 0 }, C) end
+local function cf(p, yaw, z) if type(p) == "number" then return cf(vec(p, yaw, z)) end return setmetatable({ Position = p, yaw = yaw or 0 }, C) end
 local function rot(v, a) return vec(v.X * math.cos(a) + v.Z * math.sin(a), v.Y, -v.X * math.sin(a) + v.Z * math.cos(a)) end
 function C.PointToWorldSpace(c, p) return c.Position + rot(p, c.yaw) end
 function C.PointToObjectSpace(c, p) return rot(p - c.Position, -c.yaw) end
@@ -25,20 +25,32 @@ local I = {}
 I.__index = function(_, k) return I[k] end
 function I.IsA(s, k) return k == s.class or (k == "BasePart" and s.class == "MeshPart") end
 function I.Destroy(s) s.destroyed = true end
-function I.Clone(s) return s end
-function I.Fire(s) s.fired = (s.fired or 0) + 1 end
-function I.PivotTo(s, c) s.pivot = c end
+function I.Clone(s)
+	local c = setmetatable({}, I)
+	for k, v in s do c[k] = v end
+	c.kids = {}
+	for i, k in s.kids do c.kids[i] = k:Clone() end
+	return c
+end
+function I.FindFirstChild(s, n) for _, k in s.kids do if k.Name == n then return k end end return nil end
+function I.Fire(s, ...) s.fired = (s.fired or 0) + 1; for _, f in s.listeners or {} do f(...) end end
+function I.PivotTo(s, c)
+	s.pivot = c
+	for _, k in s.kids do if k.rel then k.Position = c:PointToWorldSpace(k.rel) end end
+end
 function I.GetPivot(s) return s.pivot end
 function I.GetAttribute() return nil end
 function I.GetDescendants(s) return s.kids end
-function I.Connect() end
-local function inst(class) local s = setmetatable({ class = class, kids = {} }, I); if class == "MeshPart" then s.Touched = inst("Signal"); s.CollisionGroup = "Default" end return s end
+function I.Connect(s, f) s.listeners = s.listeners or {}; table.insert(s.listeners, f) end
+local function inst(class) local s = setmetatable({ class = class, kids = {} }, I); if class == "BindableEvent" then s.Event = s elseif class == "MeshPart" then s.Touched = inst("Signal"); s.CollisionGroup = "Default" end return s end
 
+local timers = {}
 local env = {
+	workspace = inst("Workspace"),
 	game = { GetService = function(_, n) return { RegisterCollisionGroup = function() end, CollisionGroupSetCollidable = function() end } end },
-	Vector3 = { new = vec }, CFrame = { new = cf }, Instance = { new = inst },
+	Vector3 = { new = vec }, CFrame = { new = cf, Angles = function(_, y) return cf(vec(), y) end }, Instance = { new = inst },
 	Enum = setmetatable({}, { __index = function() return setmetatable({}, { __index = function(_, k) return k end }) end }),
-	task = { delay = function() end, wait = function() end }, warn = print,
+	task = { delay = function(t, f) table.insert(timers, { t, f }) end, wait = function() end }, warn = print,
 	script = { Parent = { Support = "../../game/Support", DesertCatalog = "../../game/DesertCatalog", DesertMap = "../../game/DesertMap", Destruction = "../../game/Destruction" } },
 }
 local Support, Catalog = require("../../game/Support"), require("../../game/DesertCatalog")
@@ -57,7 +69,7 @@ local fails = 0
 local function expect(ok, what) if not ok then fails += 1; print("FAIL", what) end end
 
 local names = {}
-for n in Catalog do table.insert(names, n) end
+for n, a in Catalog do if not a.effect then table.insert(names, n) end end
 table.sort(names)
 for _, n in names do
 	local a = Catalog[n]
@@ -101,4 +113,58 @@ expect(far.left == #far.asset.chunks and not far.cracked, "distant shell must do
 expect(D.ram(cf(vec(0, 4, 0)), vec(11, 9, 28), vec(0, 0, 1)) == 1, "parked tank must do nothing")
 D.explode(vec(0, 5, -9), 5, 1)
 expect(far.left == #far.asset.chunks, "weak hit must not break walls")
+
+-- training targets
+local kit = inst("Folder")
+local function template(name)
+	local m = inst("Model"); m.Name = name
+	for _, c in Catalog[name].chunks do
+		local p = inst("MeshPart"); p.Name = name .. "_" .. c.n; p.rel = vec(c.p[1], c.p[2], c.p[3]); p.Size = vec(c.s[1], c.s[2], c.s[3]); table.insert(m.kids, p)
+	end
+	local i = inst("MeshPart"); i.Name = name .. "_Intact"; table.insert(m.kids, i)
+	table.insert(kit.kids, m)
+end
+for n in Catalog do template(n) end
+local MB, Map = LOAD_MAPBUILDER(env, D), require("../../game/DesertMap")
+local world = inst("Folder")
+D.setSplinters(kit:FindFirstChild("Splinters"))
+local added = {}
+local realAdd = D.add
+D.add = function(m) local b = realAdd(m); added[#added + 1] = b; return b end
+
+local m = MB.place(kit, world, "CrateStack_Pyramid", cf(vec(500, 0, 0)), 15)
+local b = added[#added]
+table.clear(timers)
+D.explode(vec(500, 5, -2), 5, 150)
+local thrown, planks, welded = 0, 0, false
+for i, p in b.parts do
+	if p.Anchored == false then
+		thrown += 1
+		if p.destroyed then planks += 1 end
+	end
+end
+expect(thrown >= 5, "shell should clear most of a crate pyramid, cleared " .. thrown)
+expect(planks >= 1 and planks <= 4 and thrown > planks, "direct hit should splinter some crates, not all: " .. planks)
+print("pyramid: thrown or dropped " .. thrown .. " of " .. #b.parts .. ", splintered " .. planks)
+local back = false
+for _, t in table.clone(timers) do if t[1] == 15 then back = true; t[2]() end end
+expect(back and m.destroyed and #added == 2, "crate stack must come back after 15 s")
+expect(added[2] and not added[2].cracked and added[2].left == 10, "respawned stack must be whole")
+D.explode(vec(500, 5, -2), 5, 150)
+local again = 0
+for _, t in timers do if t[1] == 15 then again += 1 end end
+expect(again == 2, "second hit must trigger a second respawn")
+
+local before = D.Destroyed.fired or 0
+local s = MB.place(kit, world, "Scarecrow_Target", cf(vec(-500, 0, 0)))
+D.explode(vec(-500, 4.2, -1), 2, 60)
+expect((D.Destroyed.fired or 0) == before + 1, "hitting a target must score exactly once")
+
+local count = #added
+local start = cf(vec(0, 0, 2000), math.pi / 2)
+MB.training(kit, world, start)
+expect(#added - count == #Map.training, "training course places every target")
+local town = #added
+MB.build(kit, world)
+expect(#added - town == #Map.items, "town places every asset")
 print(if fails == 0 then "ALL PASSED" else fails .. " FAILED")

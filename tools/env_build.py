@@ -1,5 +1,5 @@
 """blender -b -P tools/env_build.py -- <stage> [assets]
-stages: check | sheet <png> | bake [assets] | export [assets] | map | blend | render map|street|crash|sheet <0-2>"""
+stages: check | sheet <png> | bake [assets] | export [assets] | map | blend | render map|street|crash|blast|training|sheet <0-3>"""
 import bpy, bmesh, sys, os, json, math, time, random, heapq, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -134,7 +134,7 @@ def check(names):
         K = KIT[n]; ch = K['chunks']; al = set(range(len(ch))); f0, _ = solve(K, al); lo = [min(c['lo'][k] for c in ch) for k in range(3)]; hi = [max(c['hi'][k] for c in ch) for k in range(3)]
         rx = 5.6 if n == 'Market_Gate' else 0; t = hit_box(K, (rx-1.6, -99, .0), (rx+1.6, 99, 2.5)); f, _ = solve(K, al-t); z = 1.2 if hi[2] > 3.2 else min(.5, hi[2]*.4); sx = 5.6 if n == 'Market_Gate' else min(hi[0]*.35, 1.1) if hi[0]-lo[0] > 3 and 'Palm' not in n else 0
         rays = [r[0] for c in ch for x in (sx, sx-.3, sx+.3, sx+.6, sx+.85) if (r := c['bvh'].ray_cast((x, 99, z), (0, -1, 0)))[0]]; s = hit_ball(K, max(rays, key=lambda r: r.y), .8) if rays else set(); f2, _ = solve(K, al-s); mt = max(c['tris'] for c in ch)
-        prob = [x for x in ((f'floating {K["floating"]}' if K['floating'] else ''), 'falls when intact' if f0 else '', 'tank does nothing' if not t else '', 'shell does nothing' if not s else '', 'mesh too big' if max(K['itris'], mt) >= 20000 else '') if x]; bad += bool(prob)
+        prob = [] if K['p'].get('effect') else [x for x in ((f'floating {K["floating"]}' if K['floating'] else ''), 'falls when intact' if f0 else '', 'tank does nothing' if not t else '', 'shell does nothing' if not s else '', 'mesh too big' if max(K['itris'], mt) >= 20000 else '') if x]; bad += bool(prob)
         print(f"{n:15s} {len(ch):4d} {sum(c['tris'] for c in ch):6d}/{K['itris']:5d}  | {len(t):3d}+{len(f):3d}/{len(al-t-f):3d} | {len(s):3d}+{len(f2):3d}/{len(al-s-f2):3d}  {'  '.join(prob)}")
     print('problems', bad)
 
@@ -179,7 +179,8 @@ def shoot(p): os.makedirs(os.path.dirname(p), exist_ok=True); bpy.context.scene.
 
 
 SHEET = [['House_Small', 'House_Dome', 'House_Large', 'Shop'], ['ClockTower', 'Obelisk', 'Market_Gate', 'Market_Arcade', 'Palm_Tall', 'Palm_Short', 'Palm_Twin'],
-         ['Stall_Spices', 'Stall_Fruit', 'Stall_Pottery', 'Well', 'Cart', 'Crates', 'Amphorae', 'Sandbags', 'Wall_Straight', 'Wall_Broken', 'Rock_Large', 'Bush_Dry', 'Rubble']]
+         ['Stall_Spices', 'Stall_Fruit', 'Stall_Pottery', 'Well', 'Cart', 'Crates', 'Amphorae', 'Sandbags', 'Wall_Straight', 'Wall_Broken', 'Rock_Large', 'Bush_Dry', 'Rubble'],
+         ['Scarecrow', 'Scarecrow_Target', 'CrateStack_Small', 'CrateStack_Pyramid', 'CrateStack_Tall', 'Splinters']]
 def sheets(out, which=(0, 1, 2)):
     for r in which:
         for o in list(bpy.data.objects): bpy.data.objects.remove(o)
@@ -189,7 +190,7 @@ def sheets(out, which=(0, 1, 2)):
         for i, n in enumerate(row):
             if i == cols: mx = x; x = 0; y = 5.5
             put(n, Matrix.Translation((-(x-W[i][0]*0+ (W[i][1]-W[i][0])/2), y, 0)) @ Rz(-14)); x += W[i][1]-W[i][0]+(1.8 if r < 2 else 1.3)
-        mx = max(mx, x); d = mx*1.02+(9 if r == 1 else 5); stage((-mx/2, d, d*(.36 if r != 1 else .30)), (-mx/2, 2 if r == 2 else 0, (3, 7, .4)[r]), 36, (1700, 800 if r != 1 else 1000)); shoot(f'{out}/{("buildings", "landmarks", "props")[r]}.png')
+        mx = max(mx, x); d = mx*1.02+(9 if r == 1 else 5); stage((-mx/2, d, d*(.36 if r != 1 else .30)), (-mx/2, 2 if r == 2 else 0, (3, 7, .4, 1.6)[r]), 36, (1700, 800 if r != 1 else 1000)); shoot(f'{out}/{("buildings", "landmarks", "props", "targets")[r]}.png')
 
 
 A = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else ['none']

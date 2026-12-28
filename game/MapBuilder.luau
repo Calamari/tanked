@@ -46,24 +46,70 @@ function MapBuilder.terrain()
 	end
 end
 
+local function prepare(templates: Instance)
+	local rub, spl = templates:FindFirstChild("Rubble"), templates:FindFirstChild("Splinters")
+	if rub then
+		Destruction.setRubble(rub)
+	end
+	if spl then
+		Destruction.setSplinters(spl)
+	end
+end
+
+local respawning = {}
+
+-- Puts one asset into the world. With respawn (seconds) it comes back that long after it was first damaged.
+function MapBuilder.place(templates: Instance, parent: Instance, name: string, cf: CFrame, respawn: number?): Model?
+	local template = templates:FindFirstChild(name)
+	if not template then
+		warn("template missing: " .. name)
+		return nil
+	end
+	local m = template:Clone()
+	m:PivotTo(cf)
+	m.Parent = parent
+	Destruction.add(m)
+	if respawn then
+		respawning[m] = function()
+			task.delay(respawn, function()
+				if m.Parent then -- skip if the map was cleared meanwhile
+					Destruction.remove(m)
+					MapBuilder.place(templates, parent, name, cf, respawn)
+				end
+			end)
+		end
+	end
+	return m
+end
+
+Destruction.Damaged.Event:Connect(function(model)
+	local again = respawning[model]
+	if again then
+		respawning[model] = nil
+		again()
+	end
+end)
+
+-- Builds the training course on flat ground. start: CFrame of the start line, the course runs along its +Z side.
+function MapBuilder.training(templates: Instance, parent: Instance, start: CFrame, respawn: number?): Folder
+	prepare(templates)
+	local folder = Instance.new("Folder")
+	folder.Name = "TrainingRun"
+	folder.Parent = parent
+	for _, item in Map.training do
+		local cf = start * CFrame.new(item[2], item[3], item[4]) * CFrame.Angles(0, math.rad(item[5]), 0)
+		MapBuilder.place(templates, folder, item[1], cf, respawn or 15)
+	end
+	return folder
+end
+
 function MapBuilder.build(templates: Instance, parent: Instance): Folder
 	local folder = Instance.new("Folder")
 	folder.Name = "DesertTown"
 	folder.Parent = parent
-	local rub = templates:FindFirstChild("Rubble")
-	if rub then
-		Destruction.setRubble(rub)
-	end
+	prepare(templates)
 	for _, item in Map.items do
-		local template = templates:FindFirstChild(item[1])
-		if template then
-			local m = template:Clone()
-			m:PivotTo(CFrame.new(item[2], item[3], item[4]) * CFrame.Angles(0, math.rad(item[5]), 0))
-			m.Parent = folder
-			Destruction.add(m)
-		else
-			warn("template missing: " .. item[1])
-		end
+		MapBuilder.place(templates, folder, item[1], CFrame.new(item[2], item[3], item[4]) * CFrame.Angles(0, math.rad(item[5]), 0))
 	end
 	return folder
 end
