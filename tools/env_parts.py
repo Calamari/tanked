@@ -358,3 +358,74 @@ def rub(b):
         r = 2.2*math.sqrt(R.random()); a = R.uniform(0, 6.28); s = R.uniform(.14, .42); b.push(T(r*math.cos(a), r*math.sin(a), .36*(1-r/2.5))@Rz(R.uniform(0, 90))@Rx(R.uniform(-35, 35))); q = lambda k, z: [(-s*k, -s*.6*k, z), (s*k*.9, -s*.7*k, z), (s*k, s*.6*k, z), (-s*k*.8, s*.7*k, z)]
         b.loft([q(1, -s*.35), q(.85, s*.35)], ('plaster', 'plaster', 'rock')[i % 3]); b.pop()
     for i in range(4): a = i*1.7; b.cyl((math.cos(a)*1.6, math.sin(a)*1.4, .1), (math.cos(a+2.2)*.7, math.sin(a+2.2)*.8, .55), .06, n=7, mat='wood')
+
+
+# -------------------------------------------------------------- training targets. loose = pieces fly off one by one instead of toppling as a block
+def crate(b, x, y, z, s, a=0, brace=0):
+    """One whole crate = one chunk."""
+    b.chunk('Crate'); h = s/2; e = s*.1; i = h-.025; b.push(T(x, y, z)@Rz(a)); b.box((-i, -i, .025), (i, i, s-.025), 'wood')
+    for sx in (-1, 1):
+        for sy in (-1, 1): b.box((min(sx*h, sx*(h-e)), min(sy*h, sy*(h-e)), 0), (max(sx*h, sx*(h-e)), max(sy*h, sy*(h-e)), s), 'wood')
+    for k in range(4):
+        b.push(Rz(90*k)); o = h-.004
+        for z0 in (.004, s-e-.004): b.box((-h+e, i-.02, z0), (h-e, o, z0+e), 'wood')
+        if (k+brace) % 2 == 0:
+            d = V((s-2*e, 0, s-2*e)); n = V((-d.z, 0, d.x)).normalized()*e*.42; p, q = V((-h+e, 0, e)), V((h-e, 0, s-e)); b.loft([[v+V((0, yy, 0)) for v in (p-n, q-n, q+n, p+n)] for yy in (i-.02, o-.012)], 'wood')
+        b.pop()
+    b.pop()
+@asset('CrateStack_Small', 512, loose=True)
+def cs1(b):
+    for c in ((-.55, .1, 0, 1.0, 3, 0), (.52, -.05, 0, .95, -7, 1), (0, -1.0, 0, .85, 14, 0), (-.05, .05, 1.0, .9, 9, 1)): crate(b, *c)
+@asset('CrateStack_Pyramid', 512, loose=True)
+def cs2(b):
+    R = b.rng
+    for r in range(4):
+        for i in range(4-r): crate(b, (i-(3-r)/2)*1.03, R.uniform(-.05, .05), r*.95, .95, R.uniform(-3, 3), i+r)
+@asset('CrateStack_Tall', 512, loose=True)
+def cs3(b):
+    R = b.rng
+    for r in range(4):
+        for i, (x, y) in enumerate(((-.5, -.5), (.5, -.5), (-.5, .5), (.5, .5))):
+            if r < 3 or i in (0, 3): crate(b, x*1.06+R.uniform(-.02, .02), y*1.06+R.uniform(-.02, .02), r*.95, .95, R.uniform(-3, 3), i+r)
+    crate(b, 0.02, 0, 3.8, .8, 22)
+@asset('Splinters', 512, loose=True, effect=True)
+def spl(b):
+    """Planks that replace a crate on a direct hit."""
+    R = b.rng
+    for i in range(8):
+        b.chunk('Wood'); l = R.uniform(.3, .48); w = R.uniform(.05, .09); b.push(T((i % 2-.5)*.45, (i//2 % 2-.5)*.45, .12+(i//4)*.42)@Rz(R.uniform(0, 180))@Ry(R.uniform(-30, 30)))
+        b.loft([[(-l+R.uniform(0, .12), -w, z), (l-R.uniform(0, .05), -w, z), (l+R.uniform(0, .14), w*.2, z), (l-.06, w, z), (-l-.05, w*.8, z)] for z in (-.018, .018)], 'wood'); b.pop()
+
+
+def tuft(b, p, d, n=9, l=.2, sp=.5):
+    d = V(d).normalized(); u = d.orthogonal().normalized(); w = d.cross(u)
+    for i in range(n):
+        a = 2.4*i; r = sp*math.sqrt((i+.5)/n); t = (d+(u*math.cos(a)+w*math.sin(a))*r).normalized(); s = t.cross(V((.3, .5, .8))).normalized()*.018; o = V(p)-t*.03; k = t.cross(s).normalized()*.03
+        b.mesh([o-s, o+s, o+k, o+t*l*b.rng.uniform(.75, 1.2)], [(0, 1, 2), (0, 1, 3), (1, 2, 3), (2, 0, 3)], 'straw')
+def scarecrow(b, hat, coat, board):
+    b.kind = 'Straw'; flat_ = lambda k: Matrix.Diagonal((1, k, 1, 1))
+    b.chunk('Wood'); b.cyl((0, 0, -.05), (0, 0, .75), .055, .05, n=8, mat='wood')
+    for s in (-1, 1): b.box((min(s*.03, s*.3), -.035, .0), (max(s*.03, s*.3), .035, .08), 'wood')
+    b.chunk(); b.cyl((0, 0, .75), (0, 0, 1.62), .05, .045, n=8, mat='wood')          # torso
+    b.push(flat_(.66)); b.lathe([(.27, .72), (.30, .9), (.245, 1.05), (.30, 1.32), (.24, 1.48), (.09, 1.55)], n=14, axis=(0, 0, 1), mat=coat); b.lathe([(.262, 1.0), (.262, 1.07)], n=14, axis=(0, 0, 1), mat='rug' if coat == 'clothA' else 'dark'); b.pop()
+    for i in range(12):   # ragged hem
+        a = 2*math.pi*i/12; c, s = math.cos(a), math.sin(a); c2, s2 = math.cos(a+.5), math.sin(a+.5); m = V((math.cos(a+.25)*.3, math.sin(a+.25)*.2, .55+.07*(i % 3))); o = V((c*.275, s*.181, .75)); q = V((c2*.275, s2*.181, .75)); b.mesh([o, q, (o+q)/2*V((.93, .93, 1)).x+V((0, 0, .02)), m], [(0, 1, 2), (0, 1, 3), (1, 2, 3), (2, 0, 3)], coat)
+    tuft(b, (0, 0, .74), (0, 0, -1), 14, .24, .9)
+    for s in (-1, 1):
+        b.chunk(); b.cyl((s*.05, 0, 1.38), (s*.98, 0, 1.36), .032, n=7, mat='wood'); b.lathe([(.13, 0), (.115, .3), (.13, .58), (.10, .6)], (s*.2, 0, 1.38), (s, 0, -.03), 10, coat); tuft(b, (s*.8, 0, 1.36), (s, 0, -.1), 11, .22, .55)
+    b.chunk(); b.lathe([(.07, 0), (.10, .04), (.155, .14), (.165, .24), (.12, .35), (.03, .39)], (0, 0, 1.56), (0, 0, 1), 14, 'sack'); tuft(b, (0, 0, 1.57), (0, .2, -1), 10, .13, 1.3)
+    for s in (-1, 1): b.push(frame((s*.06, .15, 1.80), (s*.35, 1, 0))); [b.box((-.032, -.008, -.01), (.032, .008, .014), 'dark') if not r else (b.push(Rz(90)), b.box((-.032, -.008, -.01), (.032, .008, .014), 'dark'), b.pop()) for r in (0, 1)]; b.pop()
+    for i in range(5): x = -.07+i*.035; b.push(frame((x, math.sqrt(.155**2-x*x), 1.69+abs(i-2)*.012), (x*5, 1, 0))); b.box((-.012, -.022, -.01), (.012, .022, .012), 'dark'); b.pop()
+    b.chunk('Straw' if hat == 'straw' else 'Metal')
+    if hat == 'straw': b.lathe([(.36, .0), (.37, .015), (.16, .05), (.14, .2), (.09, .25), (.01, .26)], (0, -.01, 1.86), (0, -.06, 1), 16, 'straw'); b.lathe([(.158, .055), (.153, .1)], (0, -.01, 1.86), (0, -.06, 1), 16, 'clothA')
+    else: b.lathe([(.30, .0), (.30, .015), (.19, .06), (.17, .13), (.10, .19), (.01, .205)], (0, 0, 1.84), (0, .05, 1), 18, 'metal')
+    if board:
+        b.chunk('Wood'); b.push(frame((0, .235, 1.16), (0, 1, 0)))
+        for i in range(4): b.box((-.36+i*.18+.004, -.36, -.02), (-.18+i*.18-.004, .36, .012), 'wood')
+        for y in (-.24, .24): b.box((-.36, y-.035, -.045), (.36, y+.035, -.015), 'wood')
+        for r, m, z in ((.33, 'white', .018), (.24, 'clothA', .024), (.155, 'white', .030), (.075, 'clothA', .036)): b.lathe([(r, 0), (r, z)], (0, 0, 0), (0, 0, 1), 24, m)
+        b.pop()
+@asset('Scarecrow', 512, loose=True, clothA='A33B2C')
+def sc1(b): scarecrow(b, 'straw', 'clothA', False)
+@asset('Scarecrow_Target', 512, loose=True, clothA='B5281E', clothB='6B6142')
+def sc2(b): scarecrow(b, 'helmet', 'clothB', True)

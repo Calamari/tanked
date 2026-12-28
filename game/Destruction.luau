@@ -7,7 +7,8 @@ local Support = require(script.Parent.Support)
 local Catalog = require(script.Parent.DesertCatalog)
 
 local Destruction = {}
-Destruction.Destroyed = Instance.new("BindableEvent") -- fires (model) once most of an asset is gone
+Destruction.Destroyed = Instance.new("BindableEvent") -- fires (model) once most of an asset is gone, use it for scoring
+Destruction.Damaged = Instance.new("BindableEvent") -- fires (model) on the first damage
 
 -- hp: damage to break. drag: how much a tank slows per cubic metre crushed. material: gives Roblox weight and friction.
 local KIND = {
@@ -21,6 +22,11 @@ local KIND = {
 	Sand = { hp = 40, drag = 0.03, material = Enum.Material.Sand },
 	Metal = { hp = 90, drag = 0.03, material = Enum.Material.Metal },
 }
+-- blast: how far a shell throws it, compared to masonry
+KIND.Crate = { hp = 20, drag = 0.01, blast = 1.3, material = Enum.Material.WoodPlanks }
+KIND.Straw = { hp = 10, drag = 0, blast = 1.3, material = Enum.Material.Fabric }
+local LOOSE_RADIUS = 1.3 -- the shock wave reaches further into crate stacks and scarecrows
+local SPLINTER_AT = 0.9 -- crates hit harder than this burst into planks
 local DEBRIS_LIFE = 12 -- seconds
 local MAX_DEBRIS = 350 -- oldest pieces go first
 local MIN_RAM_SPEED = 3 -- studs per second
@@ -29,6 +35,7 @@ local RUBBLE_AT = 0.6 -- share destroyed before rubble appears
 local buildings = {}
 local debris = {}
 local rubble: Model? = nil
+local splinters: Model? = nil
 
 pcall(function()
 	PhysicsService:RegisterCollisionGroup("Debris")
@@ -38,6 +45,10 @@ end)
 
 function Destruction.setRubble(template: Model)
 	rubble = template
+end
+
+function Destruction.setSplinters(template: Model)
+	splinters = template
 end
 
 function Destruction.add(model: Model)
@@ -92,6 +103,7 @@ local function crack(b)
 		b.intact:Destroy()
 		b.intact = nil
 	end
+	Destruction.Damaged:Fire(b.model)
 end
 
 local function trash(part: BasePart)
@@ -118,9 +130,35 @@ local function loosen(b, i: number)
 	return part
 end
 
+-- Swaps a crate that took a direct hit for flying planks.
+local function burst(part: BasePart, velocity: Vector3)
+	if not splinters then
+		return
+	end
+	local s = splinters:Clone()
+	s:PivotTo(CFrame.new(part.Position - Vector3.new(0, part.Size.Y / 2, 0)))
+	s.Parent = workspace
+	for _, p in s:GetDescendants() do
+		if p:IsA("BasePart") then
+			if string.find(p.Name, "_Intact$") then
+				p:Destroy()
+			else
+				p.CollisionGroup = "Debris"
+				p.Anchored = false
+				p.AssemblyLinearVelocity = velocity * 0.6 + (p.Position - part.Position) * 12
+				trash(p)
+			end
+		end
+	end
+	task.delay(DEBRIS_LIFE + 1, function()
+		s:Destroy()
+	end)
+	part:Destroy()
+end
+
 -- Large islands fall as one welded body and break up when they land.
 local function dropIsland(b, island: { number }, push: Vector3)
-	if #island < 4 then
+	if #island < 4 or b.asset.loose then
 		for _, i in island do
 			loosen(b, i).AssemblyLinearVelocity = push * 0.2
 		end
@@ -170,7 +208,7 @@ local function settle(b, push: Vector3)
 	end
 	if not b.reported and b.left <= #b.asset.chunks * (1 - RUBBLE_AT) then
 		b.reported = true
-		if rubble and b.asset.radius > 10 then
+		if rubble and b.asset.radius > 10 and not b.asset.loose then
 			local r = rubble:Clone()
 			r:PivotTo(b.cf)
 			r.Parent = b.model
@@ -186,8 +224,9 @@ local function boxDistance(p: Vector3, c): number
 	return math.sqrt(x * x + y * y + z * z)
 end
 
-function Destruction.explode(position: Vector3, radius: number, damage: number)
+function Destruction.explode(position: Vector3, shellRadius: number, damage: number)
 	for _, b in buildings do
+		local radius = if b.asset.loose then shellRadius * LOOSE_RADIUS else shellRadius
 		if b.left > 0 and (position - b.cf.Position).Magnitude < b.asset.radius + radius then
 			local p = b.cf:PointToObjectSpace(position)
 			local hits = {}
@@ -208,7 +247,15 @@ function Destruction.explode(position: Vector3, radius: number, damage: number)
 						local part = loosen(b, i)
 						local away = part.Position - position
 						if away.Magnitude > 0.01 then
-							part.AssemblyLinearVelocity = away.Unit * 35 * h[2] + Vector3.new(0, 12, 0)
+							local kind = KIND[b.asset.chunks[i].k]
+							local v = (away.Unit * 35 * h[2] + Vector3.new(0, 12, 0)) * (kind.blast or 1)
+							part.AssemblyLinearVelocity = v
+							if kind.blast then
+								part.AssemblyAngularVelocity = Vector3.new(away.Z, 0, -away.X).Unit * 6 * h[2] -- tumble
+							end
+							if kind == KIND.Crate and h[2] > SPLINTER_AT then
+								burst(part, v)
+							end
 						end
 					end
 				end
