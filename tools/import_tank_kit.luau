@@ -1,0 +1,83 @@
+-- Fills ReplicatedStorage.Garage.TankKit with the uploaded tank parts. Run it in Studio's command bar (edit mode).
+-- After changing a model: upload its .glb again (assetType Model) and put the new id here.
+-- The importer turns models by 180 degrees around Y. Every mesh is checked against TankCatalog.
+local ASSETS = {
+	Base_RenaultFT = 70518116046285,
+	Base_MarkIV = 111665937237967,
+	Base_A7V = 134719626166822,
+	Riser_RenaultFT = 97799853574569,
+	Riser_MarkIV = 106411938838180,
+	Hull_RenaultFT = 137672174786647,
+	Hull_MarkIV = 126451335438504,
+	Hull_A7V = 87814315902780,
+	Turret_RenaultFT = 112113570128887,
+	Turret_Lincoln = 98308545629463,
+	Turret_A7V = 122116458382691,
+	Gun_Puteaux37 = 101592569510917,
+	Gun_6pdr57 = 93636815045298,
+	Gun_Nordenfelt57 = 111250747983590,
+	MG_Hotchkiss8 = 103565908347067,
+	MG_Lewis = 80281363195869,
+	MG_MG08 = 75478127838379,
+	Sponson_MarkIVMale_L = 136580962081027,
+	Sponson_MarkIVMale_R = 74490239039945,
+	Sponson_MarkIVFemale_L = 97056726626831,
+	Sponson_MarkIVFemale_R = 80561828313838,
+	Sponson_A7VU_L = 105680827960913,
+	Sponson_A7VU_R = 106225116616249,
+}
+
+local garage = game:GetService("ReplicatedStorage").Garage
+local Catalog = require(garage.TankCatalog:Clone())
+local problems = {}
+
+for name, id in ASSETS do
+	local loaded = game:GetService("InsertService"):LoadAsset(id)
+	local source = loaded:FindFirstChildWhichIsA("Model") or loaded
+	local toKit = CFrame.Angles(0, math.pi, 0) * source:GetPivot():Inverse()
+	local kitModel = Instance.new("Model")
+	kitModel.Name = name
+	local missing = table.clone(Catalog[name].meshes)
+	for _, mesh in loaded:GetDescendants() do
+		if mesh:IsA("MeshPart") and not mesh:GetFullName():find("TrackLink") then
+			local at = toKit * mesh.CFrame
+			local match
+			for meshName, bounds in missing do
+				local off = (at.Position - Vector3.new(unpack(bounds[1]))).Magnitude
+				local sizeOff = (mesh.Size - Vector3.new(unpack(bounds[2]))).Magnitude
+				if off < 0.03 and sizeOff < 0.03 then
+					match = meshName
+				end
+			end
+			if match then
+				missing[match] = nil
+				mesh.Name = match
+			else
+				table.insert(problems, `{name}: {mesh.Name} at {at.Position}, size {mesh.Size}`)
+			end
+			local look = mesh:FindFirstChildWhichIsA("SurfaceAppearance")
+			if not look or look.ColorMap == "" then
+				table.insert(problems, `{name}: {mesh.Name} has no texture`)
+			else
+				mesh:SetAttribute("Texture", look.ColorMap) -- for the menu pictures, see PartMenu
+			end
+			mesh.Anchored = true
+			mesh.CFrame = at
+			mesh.Parent = kitModel
+		end
+	end
+	for meshName in missing do
+		table.insert(problems, `{name}: {meshName} is missing`)
+	end
+	kitModel.WorldPivot = CFrame.identity
+	local old = garage.TankKit:FindFirstChild(name)
+	if old then
+		old:Destroy()
+	end
+	kitModel.Parent = garage.TankKit
+	loaded:Destroy()
+	task.wait()
+end
+
+game:GetService("ChangeHistoryService"):SetWaypoint("Import tank kit")
+return if #problems == 0 then "all parts match the catalog" else problems
