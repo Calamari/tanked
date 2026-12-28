@@ -1,10 +1,18 @@
--- Server-side destruction for the desert kit.
+-- Server-side destruction for all environment kits.
 --   Destruction.add(model)                               register a placed asset
 --   Destruction.explode(position, radius, damage)        call when a shell hits
 --   Destruction.ram(boxCFrame, boxSize, velocity)        call every step per moving tank; returns 0..1 speed to keep
 local PhysicsService = game:GetService("PhysicsService")
 local Support = require(script.Parent.Support)
-local Catalog = require(script.Parent.DesertCatalog)
+local Desert = require(script.Parent.DesertCatalog)
+local Village = require(script.Parent.VillageCatalog)
+
+local Catalog = {}
+for _, kit in { Desert, Village } do
+	for name, asset in kit do
+		Catalog[name] = asset
+	end
+end
 
 local Destruction = {}
 Destruction.Destroyed = Instance.new("BindableEvent") -- fires (model) once most of an asset is gone, use it for scoring
@@ -22,6 +30,11 @@ local KIND = {
 	Sand = { hp = 40, drag = 0.03, material = Enum.Material.Sand },
 	Metal = { hp = 90, drag = 0.03, material = Enum.Material.Metal },
 }
+KIND.Brick = { hp = 70, drag = 0.06, heap = true, material = Enum.Material.Brick }
+KIND.Roof = { hp = 30, drag = 0.02, material = Enum.Material.Slate }
+KIND.Deck = { hp = 120, drag = 0, material = Enum.Material.Limestone } -- bridge roadway: tanks drive on it, only shells break it
+KIND.Adobe.heap = true -- heap: leaves a rubble heap behind
+KIND.Stone.heap = true
 -- blast: how far a shell throws it, compared to masonry
 KIND.Crate = { hp = 20, drag = 0.01, blast = 1.3, material = Enum.Material.WoodPlanks }
 KIND.Straw = { hp = 10, drag = 0, blast = 1.3, material = Enum.Material.Fabric }
@@ -31,6 +44,7 @@ local DEBRIS_LIFE = 12 -- seconds
 local MAX_DEBRIS = 350 -- oldest pieces go first
 local MIN_RAM_SPEED = 3 -- studs per second
 local RUBBLE_AT = 0.6 -- share destroyed before rubble appears
+local HEAP_SHARE = 0.3 -- share of masonry an asset needs to leave rubble, so trees and bridges don't
 
 local buildings = {}
 local debris = {}
@@ -54,8 +68,16 @@ end
 function Destruction.add(model: Model)
 	local name = model:GetAttribute("Asset") or model.Name
 	local asset = Catalog[name]
-	assert(asset, "not in DesertCatalog: " .. name)
+	assert(asset, "not in any catalog: " .. name)
 	local b = { model = model, asset = asset, cf = model:GetPivot(), parts = {}, hp = {}, alive = {}, left = #asset.chunks, intact = nil, cracked = false, reported = false }
+	local masonry, total = 0, 0
+	for _, c in asset.chunks do
+		total += c.v
+		if KIND[c.k].heap then
+			masonry += c.v
+		end
+	end
+	b.heap = masonry > total * HEAP_SHARE
 	local byName = {}
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
@@ -208,7 +230,7 @@ local function settle(b, push: Vector3)
 	end
 	if not b.reported and b.left <= #b.asset.chunks * (1 - RUBBLE_AT) then
 		b.reported = true
-		if rubble and b.asset.radius > 10 and not b.asset.loose then
+		if rubble and b.heap and b.asset.radius > 10 and not b.asset.loose then
 			local r = rubble:Clone()
 			r:PivotTo(b.cf)
 			r.Parent = b.model
@@ -279,7 +301,7 @@ function Destruction.ram(boxCFrame: CFrame, boxSize: Vector3, velocity: Vector3)
 		if b.left > 0 and (boxCFrame.Position - b.cf.Position).Magnitude < b.asset.radius + reach + ahead.Magnitude then
 			local hit = false
 			for i, c in b.asset.chunks do
-				if b.alive[i] then
+				if b.alive[i] and c.k ~= "Deck" then
 					-- nearest point of the chunk to the tank, tested in tank space
 					local tank = b.cf:PointToObjectSpace(boxCFrame.Position + ahead)
 					local near = Vector3.new(

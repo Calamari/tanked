@@ -1,40 +1,13 @@
-"""Export, map layout and showcase renders for the desert kit (stages of env_build.py)."""
+"""Export, map check and showcase renders for the environment kits (stages of env_build.py).
+The layout itself is in <kit>_map.py."""
 import bpy, json, math, os, random
 from mathutils import Matrix, Vector, noise
 
-HALF, STEP = 150.0, 5.0       # terrain half size and grid step, metres
-def height(x, y):
-    """Flat town, dunes around it."""
-    r = math.hypot(x, y); k = min(1, max(0, (r-72)/50)); k = k*k*(3-2*k)
-    return k*(5.5+7*noise.noise(Vector((x*.017, y*.026, 1.3)))+2.5*noise.noise(Vector((x*.05, y*.045, 7))))
-
-# half the town; the other half is the same rotated by 180 degrees, so both teams get equal ground
-HALF_TOWN = [('Market_Gate', 0, 27, 0), ('Market_Arcade', 17.5, 0, 90), ('Stall_Spices', -7.5, 14, 180), ('Stall_Fruit', 7.5, 14, 180), ('Stall_Pottery', -12.5, 8.5, -90), ('Stall_Spices', 12.5, 8.5, 90),
-    ('Obelisk', -31, 3.5, 0), ('Well', 31, 4.5, 20), ('Cart', -19, 18.6, 90), ('Crates', 11.5, 13.5, 10), ('Amphorae', -11.6, 12.4, 0), ('Amphorae', 14.6, 5.6, 40),
-    ('House_Large', -19, 25, 180), ('House_Small', -34, 12, -90), ('Shop', 20, 24.5, 180), ('House_Dome', 37, 12.5, 90),
-    ('House_Small', -13, 44, 180), ('House_Dome', 14, 45, 180), ('House_Large', -30.5, 42, -90), ('House_Small', 32, 41, 90), ('Shop', -46, 24, -90), ('House_Small', 47, 25, 90), ('House_Dome', -47, 6, -90), ('House_Large', 49, 6, 90),
-    ('Wall_Straight', -22, 52, 0), ('Wall_Straight', -27.2, 52, 0), ('Wall_Broken', 21.5, 52, 0), ('Wall_Straight', 26.8, 52, 0), ('Wall_Straight', 40, 33, 90), ('Wall_Broken', -40, 34, 90), ('Wall_Broken', -39, 40, 90),
-    ('Sandbags', 9.5, 56.5, 0), ('Sandbags', -10, 57, 8), ('Sandbags', 36, 55, -25), ('Sandbags', -38, 55, 20), ('Crates', 13.5, 57, 30), ('Crates', -20.5, 36, 0), ('Crates', 26, 36, 45), ('Cart', 41.5, 19.5, 15), ('Cart', -39.5, 18.5, 190),
-    ('Palm_Tall', -13.6, 19.6, 120), ('Palm_Short', 44, 35, 0), ('Palm_Twin', -40.5, 1.5, 90), ('Palm_Tall', 20.5, 31, 200), ('Palm_Twin', 8.6, 50.5, 100), ('Palm_Short', -6.6, 36, 60), ('Palm_Tall', -38.5, 27, 120), ('Palm_Short', 40.5, 41, 10), ('Palm_Twin', 55, 18, 0),
-    ('Palm_Tall', -55, 16, 270), ('Palm_Tall', 48, 47, 20), ('Palm_Twin', -48, 49, 180), ('Palm_Short', 17, 62, 0), ('Palm_Tall', -18, 64, 90), ('Palm_Short', -57, 34, 40), ('Rock_Large', 62, 30, 30), ('Rock_Large', -64, 22, 100), ('Rock_Large', 30, 68, 0), ('Rock_Large', -34, 70, 200),
-    ('Rock_Large', 55, 62, 60), ('Bush_Dry', 20, 57, 0), ('Bush_Dry', -12, 60, 40), ('Bush_Dry', 58, 40, 0), ('Bush_Dry', -58, 46, 80), ('Bush_Dry', 42, 58, 10), ('Bush_Dry', -44, 62, 0), ('Bush_Dry', 66, 12, 0), ('Bush_Dry', 9, 38, 0)]
-# training course: drive along -Y from the start, targets left and right. Metres, relative to the start line.
-TRAINING = [('Scarecrow_Target', 0, -22, 0), ('Scarecrow_Target', -7, -30, -10), ('Scarecrow_Target', 7, -30, 10), ('CrateStack_Small', -9, -40, 10), ('CrateStack_Small', 9, -42, -20), ('Scarecrow', -5, -48, 0), ('Scarecrow', -7.5, -49, -12), ('Scarecrow', -10, -48, 9),
-    ('CrateStack_Pyramid', 8, -55, -12), ('Scarecrow_Target', 8, -58, 0), ('CrateStack_Tall', -9, -62, 20), ('Wall_Straight', 0, -70, 0), ('Scarecrow_Target', -1.2, -73, 0), ('Scarecrow_Target', 1.2, -73, 0), ('CrateStack_Tall', 6.5, -76, 0), ('CrateStack_Tall', 10.5, -76, 8),
-    ('CrateStack_Pyramid', -7, -80, 15), ('Scarecrow', 14, -86, -20), ('Scarecrow', -14, -86, 20), ('Scarecrow_Target', 0, -95, 0), ('CrateStack_Pyramid', -5, -97, 0), ('CrateStack_Pyramid', 5, -97, 0)]
-SPAWNS = [[(-14, 78), (0, 80), (14, 78)], [(14, -78), (0, -80), (-14, -78)]]
-def items():
-    out = [('ClockTower', 0, 0, 0)]
-    for n, x, y, a in HALF_TOWN: out += [(n, x, y, a), (n, -x, -y, (a+180) % 360)]
-    rnd = random.Random(8)
-    for i in range(26): a = rnd.uniform(0, 6.283); r = rnd.uniform(92, 135); out.append((rnd.choice(['Palm_Tall', 'Palm_Short', 'Palm_Twin', 'Rock_Large', 'Bush_Dry', 'Bush_Dry']), round(r*math.cos(a), 1), round(r*math.sin(a), 1), rnd.randrange(360)))
-    return [(n, x, y, round(height(x, y), 2)-(.15 if math.hypot(x, y) > 72 else 0), a) for n, x, y, a in out]
-
-
+L = None        # layout module of the kit being built, set by env_build
 def footprint(E, n, x, y, a, zmax=2.5):
     """Corner boxes of everything low enough for a tank to touch."""
     M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(a), 4, 'Z')
-    return [[(M @ Vector((c[u].x, c[v].y, 0))).to_2d() for u, v in (('lo', 'lo'), ('hi', 'lo'), ('hi', 'hi'), ('lo', 'hi'))] for c in E['KIT'][n]['chunks'] if c['lo'].z < zmax]
+    return [[(M @ Vector((c[u].x, c[v].y, 0))).to_2d() for u, v in (('lo', 'lo'), ('hi', 'lo'), ('hi', 'hi'), ('lo', 'hi'))] for c in E['KIT'][n]['chunks'] if c['lo'].z < zmax and c['kind'] != 'Deck']
 def sat(p, q):
     for P in (p, q):
         for i in range(4):
@@ -45,13 +18,13 @@ def sat(p, q):
 
 def map_check(E):
     """No overlapping assets, and a Mark IV can reach the enemy spawn by several lanes without breaking anything."""
-    it = items(); fp = [footprint(E, n, x, y, a, 99) for n, x, y, z, a in it]; low = [footprint(E, n, x, y, a) for n, x, y, z, a in it]; ov = []
+    it = L.items(); fp = [footprint(E, n, x, y, a, 99) for n, x, y, z, a in it]; low = [footprint(E, n, x, y, a) for n, x, y, z, a in it]; ov = []
     for i in range(len(it)):
         for j in range(i+1, len(it)):
             if math.hypot(it[i][1]-it[j][1], it[i][2]-it[j][2]) < 14 and any(sat(p, q) for p in low[i] for q in low[j]): ov.append((it[i][0], it[i][1:3], it[j][0], it[j][1:3]))
-    print('items', len(it), 'overlaps', ov); g = 1.0; R = 3.2; N = 90; block = set()
+    print('items', len(it), 'overlaps', len(ov), *ov, sep='\n  '); print('badly placed', L.site_check(E, it, low) if hasattr(L, 'site_check') else []); g = 1.0; R = 3.2; N = 90; block = set()
     for f, t in zip(low, it):
-        if t[0] == 'Bush_Dry': continue
+        if t[0] in getattr(L, 'SOFT', ('Bush_Dry',)): continue
         for q in f:
             cx = sum((v for v in q), Vector((0, 0)))/4; ax = [(q[1]-q[0]), (q[3]-q[0])]; h = [a.length/2 for a in ax]; u = [a.normalized() if a.length > 0 else Vector((1, 0)) for a in ax]
             for i in range(int(cx.x-h[0]-h[1]-R)-1, int(cx.x+h[0]+h[1]+R)+2):
@@ -75,6 +48,13 @@ def map_check(E):
     print('separate undamaged lanes for a Mark IV cross the middle at x =', lanes); return ov, lanes
 
 
+def clashes(E):
+    """All kits share one lookup in the game, so asset names must be unique."""
+    for f in os.listdir(f"{E['ROOT']}/game"):
+        if f.endswith('Catalog.luau') and f != f'{L.TITLE}Catalog.luau':
+            t = open(f"{E['ROOT']}/game/{f}").read(); assert not (c := [n for n in E['ASSETS'] if f'\nC.{n} = ' in t]), (f, c)
+
+
 def rb(v): return [round(v[0]/.28, 2), round(v[2]/.28, 2), round(-v[1]/.28, 2)]
 def lua(v):
     if isinstance(v, bool): return 'true' if v else 'false'
@@ -88,21 +68,24 @@ def data(E):
     r = {}
     for n, K in E['KIT'].items():
         ch = [dict(n=c['name'], k=c['kind'], v=round(c['vol'], 3), g=c['ground'], m=c['m'], p=rb(c['c']), s=[round((c['hi'][i]-c['lo'][i])/.28, 2) for i in (0, 2, 1)], l=[x for j, w in c['links'].items() for x in (j+1, w)]) for c in K['chunks']]
-        r[n] = dict(radius=round(max(max(c['lo'].length, c['hi'].length) for c in K['chunks'])/.28+2, 1), chunks=ch, loose=bool(K['p'].get('loose')), effect=bool(K['p'].get('effect')))
+        r[n] = dict(radius=round(max(max(c['lo'].length, c['hi'].length) for c in K['chunks'])/.28+2, 1), chunks=ch, loose=bool(K['p'].get('loose')), effect=bool(K['p'].get('effect')), collapse=K['p'].get('collapse'))
     return r
 
 
 def write_lua(E):
+    clashes(E)
     d = data(E); G = f"{E['ROOT']}/game"; os.makedirs(G, exist_ok=True)
-    with open(f'{G}/DesertCatalog.luau', 'w') as f:
+    with open(f'{G}/{L.TITLE}Catalog.luau', 'w') as f:
         f.write('-- GENERATED by tools/env_build.py export. Studs, relative to the ground centre, front = -Z.\n-- n name, k kind, v volume m3, g touches ground, m worst support cost it tolerates, p centre, s size, l { neighbour, hold, ... } (see Support.luau)\nlocal C: { [string]: any } = {}\n')
-        for n, a in d.items(): f.write(f"C.{n} = {{ radius = {a['radius']}, {'loose = true, ' if a['loose'] else ''}{'effect = true, ' if a['effect'] else ''}chunks = {{\n"+''.join(f'\t{lua(c)},\n' for c in a['chunks'])+'} }\n')
+        for n, a in d.items(): f.write(f"C.{n} = {{ radius = {a['radius']}, {'loose = true, ' if a['loose'] else ''}{'effect = true, ' if a['effect'] else ''}{'collapse = %g, ' % a['collapse'] if a['collapse'] else ''}chunks = {{\n"+''.join(f'\t{lua(c)},\n' for c in a['chunks'])+'} }\n')
         f.write('return C\n')
-    n = int(2*HALF/STEP)+1; hs = [round(height(-HALF+i*STEP, HALF-j*STEP)/.28, 1) for j in range(n) for i in range(n)]
-    with open(f'{G}/DesertMap.luau', 'w') as f:
-        f.write('-- GENERATED by tools/env_build.py export. items: { asset, x, y, z, yaw degrees } in studs.\nlocal M = {}\nM.items = {\n'+''.join(f"\t{lua([i[0], *rb((i[1], i[2], i[3])), i[4]])},\n" for i in items())+'}\n')
-        f.write('-- training course relative to its start line, driving towards +Z\nM.training = {\n'+''.join(f"\t{lua([n, *rb((x, y, 0)), a])},\n" for n, x, y, a in TRAINING)+'}\n')
-        f.write(f'M.spawns = {lua([[rb((x, y, height(x, y)+1)) for x, y in t] for t in SPAWNS])}\nM.terrain = {{ half = {round(HALF/.28, 2)}, step = {round(STEP/.28, 4)}, n = {n}, heights = {{\n'+''.join('\t'+', '.join(f'{h:g}' for h in hs[k*n:k*n+n])+',\n' for k in range(n))+'} }\nreturn M\n')
+    n = int(2*L.HALF/L.STEP)+1; hs = [round(L.height(-L.HALF+i*L.STEP, L.HALF-j*L.STEP)/.28, 1) for j in range(n) for i in range(n)]
+    with open(f'{G}/{L.TITLE}Map.luau', 'w') as f:
+        f.write('-- GENERATED by tools/env_build.py export. items: { asset, x, y, z, yaw degrees } in studs.\nlocal M = {}\nM.items = {\n'+''.join(f"\t{lua([i[0], *rb((i[1], i[2], i[3])), i[4]])},\n" for i in L.items())+'}\n')
+        if hasattr(L, 'TRAINING'): f.write('-- training course relative to its start line, driving towards +Z\nM.training = {\n'+''.join(f"\t{lua([n, *rb((x, y, 0)), a])},\n" for n, x, y, a in L.TRAINING)+'}\n')
+        f.write(f'M.rubble = {lua(L.RUBBLE)}\nM.splinters = {lua(L.SPLINTERS)}\n')
+        if L.PAINT: f.write(L.lua_ground(lua))
+        f.write(f'M.spawns = {lua([[rb((x, y, L.height(x, y)+1)) for x, y in t] for t in L.SPAWNS])}\nM.terrain = {{ half = {round(L.HALF/.28, 2)}, step = {round(L.STEP/.28, 4)}, n = {n}, heights = {{\n'+''.join('\t'+', '.join(f'{h:g}' for h in hs[k*n:k*n+n])+',\n' for k in range(n))+'} }\nreturn M\n')
 
 
 def export(E, names):
@@ -118,8 +101,9 @@ def export(E, names):
 
 
 def ground(E):
-    n = int(2*HALF/STEP)*2+1; s = STEP/2; me = bpy.data.meshes.new('T'); me.from_pydata([(-HALF+i*s, -HALF+j*s, height(-HALF+i*s, -HALF+j*s)) for j in range(n) for i in range(n)], [], [(j*n+i, j*n+i+1, j*n+n+i+1, j*n+n+i) for j in range(n-1) for i in range(n-1)]); me.shade_smooth()
-    me.materials.append(E['sand']()); bpy.context.scene.collection.objects.link(bpy.data.objects.new('Terrain', me))
+    k = 2 if not L.PAINT else 6; n = int(2*L.HALF/L.STEP)*k+1; s = L.STEP/k; me = bpy.data.meshes.new('T'); me.from_pydata([(-L.HALF+i*s, -L.HALF+j*s, L.height(-L.HALF+i*s, -L.HALF+j*s, True)) for j in range(n) for i in range(n)], [], [(j*n+i, j*n+i+1, j*n+n+i+1, j*n+n+i) for j in range(n-1) for i in range(n-1)]); me.shade_smooth()
+    me.materials.append(L.ground_material(E) if L.PAINT else E['sand']()); bpy.context.scene.collection.objects.link(bpy.data.objects.new('Terrain', me))
+    if L.PAINT: L.water(E)
 
 
 def tank(name, M):
@@ -132,11 +116,11 @@ def tank(name, M):
 
 def crash(E, out):
     """Runs the same solver the game uses, then lets the loose pieces fall with real rigid-body physics."""
-    K = E['KIT']['House_Large']; al = set(range(len(K['chunks']))); ty = 1.2; hit = E['hit_box'](K, (-3.6, ty-4.2, 0), (2.4, 9, 2.8)); fall, _ = E['solve'](K, al-hit); print('CRASH hit', len(hit), 'fall', len(fall), 'stand', len(al)-len(hit)-len(fall))
-    E['stage']((-13.5, 17, 6.2), (-.5, 1.5, 2.2), 36, (1600, 950), 16, sun=(50, 0, 215)); sc = bpy.context.scene; obs = E['put']('House_Large', intact=False); T_ = tank('MarkIV', Matrix.Translation((-.6, ty, 0)))
-    def body(L, kind, shape, **kw):
-        bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active = L[0]; bpy.ops.rigidbody.objects_add(type=kind)
-        for o in L:
+    c = L.CRASH; n = c['asset']; tx, ty = c['x'], c['y']; K = E['KIT'][n]; al = set(range(len(K['chunks']))); hit = E['hit_box'](K, (tx-c.get('half', 3), ty-4.2, 0), (tx+c.get('half', 3), 9, 2.8)); fall, _ = E['solve'](K, al-hit); print('CRASH hit', len(hit), 'fall', len(fall), 'stand', len(al)-len(hit)-len(fall))
+    E['stage'](c.get('cam', (-13.5, 17, 6.2)), c.get('look', (-.5, 1.5, 2.2)), 36, (1600, 950), 16, sun=(50, 0, 215)); sc = bpy.context.scene; obs = E['put'](n, intact=False); T_ = tank(c['tank'], Matrix.Translation((tx, ty, 0)))
+    def body(O, kind, shape, **kw):
+        bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in O]; bpy.context.view_layer.objects.active = O[0]; bpy.ops.rigidbody.objects_add(type=kind)
+        for o in O:
             o.rigid_body.collision_shape = shape; o.rigid_body.use_margin = True; o.rigid_body.collision_margin = .005
             for k, v in kw.items(): setattr(o.rigid_body, k, v)
     lo = [o for i, o in enumerate(obs) if i in hit | fall]; st = [o for i, o in enumerate(obs) if i not in hit | fall]
@@ -172,25 +156,27 @@ def main(A, E):
         export(E, N)
     if A[0] == 'map': E['reset'](); [load(n, False) for n in ASSETS]; write_lua(E); map_check(E)
     if A[0] == 'blend':
-        for f in ('desert_kit', 'desert_town'):
+        for f in (f'{L.TITLE.lower()}_kit', f'{L.TITLE.lower()}_town'):
             E['reset'](); [load(n) for n in ASSETS]; x = y = 0
-            for n, X, Y, Z, r in (items() if f == 'desert_town' else [(n, i % 6*13, -(i//6)*13, 0, 0) for i, n in enumerate(ASSETS)]):
-                c = bpy.data.collections.new(n); bpy.context.scene.collection.children.link(c); E['put'](n, Matrix.Translation((X, Y, Z)) @ Matrix.Rotation(math.radians(r), 4, 'Z'), f == 'desert_town', c)
-            if f == 'desert_town': ground(E); print('TOWN', len(items()), 'assets', sum(E['KIT'][i[0]]['itris'] for i in items()), 'tris intact', sum(len(E['KIT'][i[0]]['chunks']) for i in items()), 'chunks')
+            for n, X, Y, Z, r in (L.items() if f.endswith('_town') else [(n, i % 6*13, -(i//6)*13, 0, 0) for i, n in enumerate(ASSETS)]):
+                c = bpy.data.collections.new(n); bpy.context.scene.collection.children.link(c); E['put'](n, Matrix.Translation((X, Y, Z)) @ Matrix.Rotation(math.radians(r), 4, 'Z'), f.endswith('_town'), c)
+            if f.endswith('_town'): ground(E); print('TOWN', len(L.items()), 'assets', sum(E['KIT'][i[0]]['itris'] for i in L.items()), 'tris intact', sum(len(E['KIT'][i[0]]['chunks']) for i in L.items()), 'chunks')
             bpy.ops.outliner.orphans_purge(do_recursive=True); bpy.context.preferences.filepaths.save_version = 0; p = f"{E['OUT']}/{f}.blend"; bpy.ops.wm.save_as_mainfile(filepath=p, compress=True); bpy.ops.file.make_paths_relative(); bpy.ops.wm.save_mainfile(compress=True)
     if A[0] == 'render':
         E['reset']()
-        if a[0] == 'sheet': [load(n) for r in a[1:] for n in E['SHEET'][int(r)]]; E['sheets'](prev, [int(r) for r in a[1:]])
-        if a[0] == 'crash': load('House_Large'); crash(E, prev)
+        if a[0] == 'sheet': [load(n) for r in a[1:] for n in L.SHEET[int(r)]]; E['sheets'](prev, [int(r) for r in a[1:]])
+        if a[0] == 'crash': load(L.CRASH['asset']); crash(E, prev)
         if a[0] == 'blast': load('CrateStack_Pyramid'); load('Scarecrow_Target'); blast(E, prev)
         if a[0] == 'training':
-            [load(n) for n in sorted({t[0] for t in TRAINING})]
-            for n, x, y, r in TRAINING: E['put'](n, Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(r), 4, 'Z'))
+            [load(n) for n in sorted({t[0] for t in L.TRAINING})]
+            for n, x, y, r in L.TRAINING: E['put'](n, Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(r), 4, 'Z'))
             tank('RenaultFT', Matrix.Translation((2.6, -10.5, 0)) @ Matrix.Rotation(math.radians(176), 4, 'Z')); E['stage']((-3.4, 0, 4.4), (.6, -40, .3), 34, (1600, 900), 16, sun=(50, 0, 160)); E['shoot'](f'{prev}/training.png')
-        if a[0] in ('map', 'street'):
-            [load(n) for n in ASSETS if n != 'Rubble']
-            for n, x, y, z, r in items(): E['put'](n, Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(r), 4, 'Z'))
-            ground(E)
-            if a[0] == 'map': E['stage']((-62, 100, 62), (2, 2, 0), 36, (1800, 1050), 12, ground=False, sun=(48, 0, 205))
-            else: [tank(t, Matrix.Translation(p) @ Matrix.Rotation(math.radians(r), 4, 'Z')) for t, p, r in (('RenaultFT', (3, 22, 0), 165), ('A7V', (-3.4, 38, 0), 176))]; E['stage']((5.8, 50, 3.6), (-1.2, 14, 5.2), 30, (1600, 1000), 14, ground=False, sun=(50, 0, 215))
-            E['shoot'](f'{prev}/{a[0]}.png')
+        if a[0] in L.VIEWS:      # several views share one load
+            [load(n) for n in {i[0] for i in L.items()}]
+            for n, x, y, z, r in L.items(): E['put'](n, Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(r), 4, 'Z'))
+            ground(E); tanks = []
+            for v in sorted(a, key=lambda v: v != 'map'):
+                c, t, lens, az = L.VIEWS[v]
+                if v != 'map' and not tanks: tanks = [tank(n, Matrix.Translation(p) @ Matrix.Rotation(math.radians(r), 4, 'Z')) for n, p, r in L.STREET_TANKS]
+                for o in [o for o in bpy.data.objects if o.type in ('LIGHT', 'CAMERA')]: bpy.data.objects.remove(o)
+                E['stage'](c, t, lens, (1800, 1050) if v == 'map' else (1600, 1000), 12 if v == 'map' else 14, ground=False, sun=(48 if v == 'map' else 50, 0, az)); E['shoot'](f'{prev}/{v}.png')

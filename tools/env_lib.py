@@ -5,7 +5,8 @@ import meshlib
 from meshlib import *
 
 meshlib.MATS[:] = ['plaster', 'plasterIn', 'roof', 'trim', 'core', 'stone', 'stonetrim', 'wood', 'paintwood', 'clothA', 'clothB', 'trunk', 'leaf', 'dates',
-                   'clay', 'metal', 'brass', 'dark', 'tile', 'spiceR', 'spiceY', 'spiceG', 'sack', 'rug', 'white', 'rock', 'straw', 'fruit']
+                   'clay', 'metal', 'brass', 'dark', 'tile', 'spiceR', 'spiceY', 'spiceG', 'sack', 'rug', 'white', 'rock', 'straw', 'fruit',
+                   'brick', 'rubblestone', 'slate', 'rooftile', 'timber', 'boards', 'boardIn', 'glass', 'stained', 'cobble', 'foliage', 'foliageB', 'bark', 'hay', 'flower', 'flowerB', 'flag', 'iron', 'grape']
 MATS = meshlib.MATS
 
 

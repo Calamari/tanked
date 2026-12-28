@@ -5,10 +5,10 @@
 -- So it falls as soon as it is held worse than the builder intended.
 
 export type Chunk = { n: string, k: string, v: number, g: boolean, m: number, p: { number }, s: { number }, l: { number } }
-export type Asset = { radius: number, chunks: { Chunk } }
+export type Asset = { radius: number, collapse: number?, chunks: { Chunk } }
 
 local Support = {}
-Support.COLLAPSE_AT = 0.45 -- everything falls once less than this share of the footprint still stands
+Support.COLLAPSE_AT = 0.45 -- everything falls once less than this share of the footprint still stands (an asset can set its own limit)
 
 function Support.solve(asset: Asset, alive: { [number]: boolean }): { number }
 	local total, left = 0, 0
@@ -24,7 +24,7 @@ function Support.solve(asset: Asset, alive: { [number]: boolean }): { number }
 			end
 		end
 	end
-	if left < Support.COLLAPSE_AT * total then
+	if left < (asset.collapse or Support.COLLAPSE_AT) * total then
 		cost, level = {}, {}
 	end
 	local levels: { [number]: { number } } = { [0] = level }

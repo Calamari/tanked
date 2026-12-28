@@ -32,6 +32,8 @@ Only the intact mesh is in the world until the first hit, so an untouched buildi
 Crate stacks and scarecrows are `loose`: their pieces fly off one by one instead of falling as a block,
 and a shell's shock wave reaches 30 % further into them.
 
+Buildings that are mostly masonry leave a rubble heap, trees and bridges don't.
+
 Toughness per material and all limits are at the top of `game/Destruction.luau`.
 
 ## Setting it up in Studio
@@ -69,7 +71,7 @@ MapBuilder.place(game.ServerStorage.DesertKit, workspace, "Scarecrow_Target", CF
 Destruction.Destroyed.Event:Connect(function(model) print("hit", model.Name) end)
 ```
 
-The course layout is `TRAINING` in `tools/env_export.py`.
+The course layout is `TRAINING` in `tools/desert_map.py`.
 
 For a new round, call `Destruction.remove(model)` on each asset and build again.
 
@@ -87,4 +89,5 @@ Not tested: anything inside Studio. That covers import, real physics, network lo
     blender -b -P tools/env_build.py -- map               # layout, lanes
     blender -b -P tools/env_build.py -- bake|export|blend|render map|street|crash|blast|training|sheet 0-3
 
-New assets go in `tools/env_parts.py`, the layout is in `tools/env_export.py`.
+New assets go in `tools/env_parts.py`, the layout is in `tools/desert_map.py`.
+The French village uses the same tools and game code, see [VILLAGE.md](VILLAGE.md).
