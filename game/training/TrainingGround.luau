@@ -1,0 +1,49 @@
+-- Where the training ground is, and everything that stands on it: the desert town from DesertMap, and the open field
+-- with scarecrows and crates. The field lies beyond the town, so all of the town's outskirts behind FIELD_FROM
+-- move back by FIELD_LENGTH. The sand itself is saved in the place, see tools/training_terrain.luau.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local TrainingGround = {}
+
+TrainingGround.ORIGIN = Vector3.new(0, 0, 3000) -- town centre, far enough from the garage not to be seen
+TrainingGround.FIELD_FROM = 268
+TrainingGround.FIELD_LENGTH = 440
+
+local TARGET_BACK = 15 -- seconds until a shot scarecrow or crate stack is back
+local TOWN_BACK = 180 -- the same for everything in the town
+
+-- Tanks start between the town and the field, and look at the field.
+function TrainingGround.spawn(index: number): CFrame
+	local side = math.ceil((index - 1) / 2) * (if index % 2 == 0 then 1 else -1)
+	local at = TrainingGround.ORIGIN + Vector3.new(side * 24, 0.5, 290)
+	return CFrame.new(at) * CFrame.Angles(0, math.pi, 0)
+end
+
+function TrainingGround.build(): Folder
+	local MapBuilder = require(script.Parent.MapBuilder)
+	local Map = require(script.Parent.DesertMap)
+	local kit = ReplicatedStorage:WaitForChild("DesertKit")
+	local ground = Instance.new("Folder")
+	ground.Name = "TrainingGround"
+	ground.Parent = workspace
+
+	local origin = CFrame.new(TrainingGround.ORIGIN)
+	MapBuilder.training(kit, ground, origin * CFrame.new(0, 0, 305), TARGET_BACK)
+	local town = Instance.new("Folder")
+	town.Name = "Town"
+	town.Parent = ground
+	for i, item in Map.items do
+		local z = item[4]
+		if z > TrainingGround.FIELD_FROM then
+			z += TrainingGround.FIELD_LENGTH
+		end
+		local cf = origin * CFrame.new(item[2], item[3], z) * CFrame.Angles(0, math.rad(item[5]), 0)
+		MapBuilder.place(kit, town, item[1], cf, TOWN_BACK)
+		if i % 10 == 0 then
+			task.wait()
+		end
+	end
+	return ground
+end
+
+return TrainingGround
