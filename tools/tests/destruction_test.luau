@@ -40,6 +40,8 @@ function I.PivotTo(s, c)
 end
 function I.GetPivot(s) return s.pivot end
 function I.GetAttribute() return nil end
+function I.CanSetNetworkOwnership() return true end
+function I.SetNetworkOwner() end
 function I.GetDescendants(s) return s.kids end
 function I.Connect(s, f) s.listeners = s.listeners or {}; table.insert(s.listeners, f) end
 local function inst(class) local s = setmetatable({ class = class, kids = {} }, I); if class == "BindableEvent" then s.Event = s elseif class == "MeshPart" then s.Touched = inst("Signal"); s.CollisionGroup = "Default" end return s end
@@ -60,7 +62,7 @@ local D = LOAD_DESTRUCTION(env)
 local function spawnAsset(name, pos, yaw)
 	local m = inst("Model"); m.Name = name; m.pivot = cf(pos or vec(), yaw)
 	for _, c in Catalog[name].chunks do
-		local p = inst("MeshPart"); p.Name = name .. "_" .. c.n; p.Position = m.pivot:PointToWorldSpace(vec(c.p[1], c.p[2], c.p[3])); p.AssemblyLinearVelocity = vec(); table.insert(m.kids, p)
+		local p = inst("MeshPart"); p.Name = name .. "_" .. c.n; p.Position = m.pivot:PointToWorldSpace(vec(c.p[1], c.p[2], c.p[3])); p.AssemblyLinearVelocity = vec(); p.Size = vec(c.s[1], c.s[2], c.s[3]); table.insert(m.kids, p)
 	end
 	local i = inst("MeshPart"); i.Name = name .. "_Intact"; table.insert(m.kids, i)
 	return D.add(m), i
@@ -119,7 +121,7 @@ local kit = inst("Folder")
 local function template(name)
 	local m = inst("Model"); m.Name = name
 	for _, c in Catalog[name].chunks do
-		local p = inst("MeshPart"); p.Name = name .. "_" .. c.n; p.rel = vec(c.p[1], c.p[2], c.p[3]); p.Size = vec(c.s[1], c.s[2], c.s[3]); table.insert(m.kids, p)
+		local p = inst("MeshPart"); p.Name = name .. "_" .. c.n; p.rel = vec(c.p[1], c.p[2], c.p[3]); p.Size = vec(c.s[1], c.s[2], c.s[3]); p.AssemblyLinearVelocity = vec(); table.insert(m.kids, p)
 	end
 	local i = inst("MeshPart"); i.Name = name .. "_Intact"; table.insert(m.kids, i)
 	table.insert(kit.kids, m)
@@ -154,6 +156,18 @@ D.explode(vec(500, 5, -2), 5, 150)
 local again = 0
 for _, t in timers do if t[1] == 15 then again += 1 end end
 expect(again == 2, "second hit must trigger a second respawn")
+
+-- a tank rams a stack: crates in its way burst, the rest is thrown ahead of it
+MB.place(kit, world, "CrateStack_Pyramid", cf(vec(900, 0, 0)))
+local rammed = added[#added]
+for s = -30, 30 do D.ram(cf(vec(900, 4.6, s)), vec(11, 9, 28), vec(0, 0, 20)) end
+local burstCount, flung = 0, 0
+for _, p in rammed.parts do
+	if p.destroyed then burstCount += 1 elseif p.Anchored == false and p.AssemblyLinearVelocity.Z > 20 then flung += 1 end
+end
+expect(burstCount >= 3, "ramming should burst crates, burst " .. burstCount)
+expect(burstCount + flung == #rammed.parts, "ramming must clear every crate, left " .. #rammed.parts - burstCount - flung)
+print("rammed pyramid: burst " .. burstCount .. ", thrown " .. flung)
 
 local before = D.Destroyed.fired or 0
 local s = MB.place(kit, world, "Scarecrow_Target", cf(vec(-500, 0, 0)))

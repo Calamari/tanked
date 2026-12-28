@@ -25,15 +25,19 @@ local KIND = {
 -- blast: how far a shell throws it, compared to masonry
 KIND.Crate = { hp = 20, drag = 0.01, blast = 1.3, material = Enum.Material.WoodPlanks }
 KIND.Straw = { hp = 10, drag = 0, blast = 1.3, material = Enum.Material.Fabric }
+KIND.Plank = { hp = 1, drag = 0, blast = 1.3, material = Enum.Material.WoodPlanks } -- what crates burst into
 local LOOSE_RADIUS = 1.3 -- the shock wave reaches further into crate stacks and scarecrows
 local SPLINTER_AT = 0.9 -- crates hit harder than this burst into planks
 local DEBRIS_LIFE = 12 -- seconds
 local MAX_DEBRIS = 350 -- oldest pieces go first
 local MIN_RAM_SPEED = 3 -- studs per second
+local CRUSH_SPEED = 8 -- a tank this fast smashes the crates in its way
+local CRUSH_WIDTH = 0.7 -- share of the tank's width that smashes crates, further out they are knocked aside
 local RUBBLE_AT = 0.6 -- share destroyed before rubble appears
 
 local buildings = {}
 local debris = {}
+local debrisKind = {} -- part -> entry of KIND
 local rubble: Model? = nil
 local splinters: Model? = nil
 
@@ -106,16 +110,20 @@ local function crack(b)
 	Destruction.Damaged:Fire(b.model)
 end
 
-local function trash(part: BasePart)
+local function trash(part: BasePart, kind)
 	table.insert(debris, part)
+	debrisKind[part] = kind
 	while #debris > MAX_DEBRIS do
-		table.remove(debris, 1):Destroy()
+		local oldest = table.remove(debris, 1)
+		debrisKind[oldest] = nil
+		oldest:Destroy()
 	end
 	task.delay(DEBRIS_LIFE, function()
 		local at = table.find(debris, part)
 		if at then
 			table.remove(debris, at)
 		end
+		debrisKind[part] = nil
 		part:Destroy()
 	end)
 end
@@ -126,7 +134,7 @@ local function loosen(b, i: number)
 	b.left -= 1
 	part.CollisionGroup = "Debris"
 	part.Anchored = false
-	trash(part)
+	trash(part, KIND[b.asset.chunks[i].k])
 	return part
 end
 
@@ -146,14 +154,42 @@ local function burst(part: BasePart, velocity: Vector3)
 				p.CollisionGroup = "Debris"
 				p.Anchored = false
 				p.AssemblyLinearVelocity = velocity * 0.6 + (p.Position - part.Position) * 12
-				trash(p)
+				trash(p, KIND.Plank)
 			end
 		end
 	end
 	task.delay(DEBRIS_LIFE + 1, function()
 		s:Destroy()
 	end)
+	debrisKind[part] = nil
 	part:Destroy()
+end
+
+-- Throws a loose piece out of the way of a tank: ahead, up and to the side it is on. Crates right in front burst.
+-- Debris and tanks don't collide, so without this the tank would just drive through the pieces.
+local function shove(part: BasePart, boxCFrame: CFrame, halfWidth: number, velocity: Vector3)
+	local kind = debrisKind[part]
+	local speed = velocity.Magnitude
+	local ahead = velocity / speed
+	local off = part.Position - boxCFrame.Position
+	local side = off - ahead * (off.X * ahead.X + off.Y * ahead.Y + off.Z * ahead.Z)
+	side = Vector3.new(side.X, 0, side.Z)
+	local out = side.Magnitude
+	side = if out > 0.1 then side / out else Vector3.new(ahead.Z, 0, -ahead.X)
+	local light = kind.blast ~= nil
+	local v = velocity * (if light then 1.3 else 1.05)
+		+ side * (speed * (if light then 0.6 else 0.3))
+		+ Vector3.new(0, if light then 6 + speed * 0.3 else 4, 0)
+	if part:CanSetNetworkOwnership() then
+		part:SetNetworkOwner(nil) -- the driver's client may own it, then the push would get lost
+	end
+	part.AssemblyLinearVelocity = v
+	if light then
+		part.AssemblyAngularVelocity = Vector3.new(ahead.Z, 0, -ahead.X) * 7 -- tumble forwards
+	end
+	if kind == KIND.Crate and speed >= CRUSH_SPEED and out < halfWidth * CRUSH_WIDTH then
+		burst(part, v * 1.6)
+	end
 end
 
 -- Large islands fall as one welded body and break up when they land.
@@ -292,7 +328,7 @@ function Destruction.ram(boxCFrame: CFrame, boxSize: Vector3, velocity: Vector3)
 						hit = true
 						crack(b)
 						keep = math.max(0.35, keep - KIND[c.k].drag * c.v)
-						loosen(b, i).AssemblyLinearVelocity = velocity * 0.7 + Vector3.new(0, 4, 0)
+						shove(loosen(b, i), boxCFrame, half.X, velocity)
 					end
 				end
 			end
@@ -300,6 +336,22 @@ function Destruction.ram(boxCFrame: CFrame, boxSize: Vector3, velocity: Vector3)
 				settle(b, velocity)
 			end
 		end
+	end
+	-- pieces that already lie around, or fall onto the tank
+	local inWay = {}
+	for _, part in debris do
+		if debrisKind[part] then
+			local q = (boxCFrame + ahead):PointToObjectSpace(part.Position)
+			if math.abs(q.X) < half.X and math.abs(q.Y) < half.Y + 0.5 and math.abs(q.Z) < half.Z then
+				local v = part.AssemblyLinearVelocity
+				if v.X * velocity.X + v.Y * velocity.Y + v.Z * velocity.Z < 0.7 * speed * speed then
+					table.insert(inWay, part)
+				end
+			end
+		end
+	end
+	for _, part in inWay do
+		shove(part, boxCFrame, half.X, velocity)
 	end
 	return keep
 end
