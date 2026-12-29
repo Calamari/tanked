@@ -105,13 +105,38 @@ local garage = game:GetService("ReplicatedStorage").Garage
 local Catalog = require(garage.TankCatalog:Clone())
 local problems = {}
 
+-- Single links for moving tracks, see RunningGear.luau
+local links = garage:FindFirstChild("TrackLinks") or Instance.new("Folder")
+links.Name = "TrackLinks"
+links.Parent = garage
+
 for name, id in ASSETS do
-	if garage.TankKit:FindFirstChild(name) then
+	local tracked = Catalog[name].slot == "Base"
+	if garage.TankKit:FindFirstChild(name) and (not tracked or links:FindFirstChild(name)) then
 		continue
 	end
 	local loaded = game:GetService("InsertService"):LoadAsset(id)
 	local source = loaded:FindFirstChildWhichIsA("Model") or loaded
 	local toKit = CFrame.Angles(0, math.pi, 0) * source:GetPivot():Inverse()
+	if tracked and not links:FindFirstChild(name) then
+		local link
+		for _, mesh in loaded:GetDescendants() do
+			if mesh:IsA("MeshPart") and mesh:GetFullName():find("TrackLink") then
+				link = mesh:Clone()
+				link.Name = name
+				link.Anchored = true
+				link.CFrame = toKit * mesh.CFrame
+				link.Parent = links
+			end
+		end
+		if not link then
+			table.insert(problems, `{name}: no track link`)
+		end
+	end
+	if garage.TankKit:FindFirstChild(name) then
+		loaded:Destroy()
+		continue
+	end
 	local kitModel = Instance.new("Model")
 	kitModel.Name = name
 	local missing = table.clone(Catalog[name].meshes)

@@ -69,8 +69,8 @@ turret socket and raise the turret by its `height`. Everything else goes straigh
 
 Separate meshes where the game needs them: left/right track, idler and sprocket wheels (all bases except the Mark IV, Whippet, Mark VIII, Char 2C and Churchill), every road wheel of the
 WW2 bases (`Wheel_L1`... , all copies of one mesh, so they can spin), and gun barrels
-(pivot at the trunnion, for elevation and recoil). For moving tracks, clone `*_TrackLink` along `trackPath`,
-or simply swap the static track mesh.
+(pivot at the trunnion, for elevation and recoil). For moving tracks, `RunningGear.luau` places `*_TrackLink` along `trackPath`:
+link i sits in the middle between points i and i+1.
 
 ## Importing into Studio
 

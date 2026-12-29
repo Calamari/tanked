@@ -16,6 +16,8 @@ local shared_ = ReplicatedStorage:WaitForChild("Training")
 local TankStats = require(shared_:WaitForChild("TankStats"))
 local TankEffects = require(shared_:WaitForChild("TankEffects"))
 local TouchSticks = require(shared_:WaitForChild("TouchSticks"))
+local RunningGear = require(shared_:WaitForChild("RunningGear"))
+local Pieces = require(shared_:WaitForChild("Pieces"))
 local input = shared_:WaitForChild("TankInput") :: InputContext
 local garageInput = ReplicatedStorage:WaitForChild("Garage"):WaitForChild("GarageInput") :: InputContext
 local driveAction = input:WaitForChild("Drive") :: InputAction
@@ -347,10 +349,12 @@ local function enterTank()
 	end
 	shared_.Ready:FireServer()
 	fade(1, 0.7, 0.2)
+	Pieces.warm(ReplicatedStorage:FindFirstChild(if pulled == "VillageLever" then "VillageKit" else "DesertKit"), chassis.Position)
 end
 
 local function leaveTank()
 	mine = nil
+	Pieces.warm(nil)
 	input.Enabled = false
 	gui.Enabled = false
 	sticks.show(false)
@@ -719,7 +723,9 @@ RunService.PreRender:Connect(function(dt)
 			pose(model, seen.yaw, seen.pitch)
 			drawTag(model)
 		end
+		RunningGear.step(model)
 	end
+	RunningGear.sweep()
 	for model in shown do
 		if not model.Parent then
 			shown[model] = nil

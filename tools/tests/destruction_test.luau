@@ -41,6 +41,8 @@ end
 function I.IsDescendantOf(s, other) return s.Parent == other end
 function I.GetPivot(s) return s.pivot end
 function I.GetAttribute() return nil end
+function I.SetAttribute() end
+function I.AddTag(s, tag) s.tag = tag end
 function I.CanSetNetworkOwnership() return true end
 function I.SetNetworkOwner() end
 function I.GetDescendants(s) return s.kids end
@@ -89,7 +91,7 @@ for _, n in names do
 		local w = b.cf:PointToWorldSpace(vec(c.p[1], c.p[2], c.p[3]))
 		D.explode(w, 5, 500)
 		expect(not b.alive[i], n .. " chunk survives a direct hit " .. c.n)
-		expect(intact.destroyed, n .. " intact mesh stays after a hit")
+		expect(intact.tag == "Broken" and intact.CanQuery == false, n .. " intact mesh stays solid after a hit")
 		expect(#Support.solve(a, b.alive) == 0, n .. " leaves floating chunks")
 		local count = 0
 		for _ in b.alive do count += 1 end

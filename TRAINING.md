@@ -56,6 +56,12 @@ The driver's client moves the tank and turns the turret. The server flies the sh
 breaks, by shots (`Destruction.explode`) and by driving into things (`Destruction.ram`). Turret and guns are turned on
 every client from the attributes `TurretYaw` and `GunPitch` of the tank model.
 
+Wheels and tracks turn only on the players' screens (`RunningGear.luau`): once a tank moves, loose wheels and single
+track links from `ReplicatedStorage.Garage.TrackLinks` replace the stiff ones. Each side follows the ground below it.
+
+A building that is hit stays visible for a moment, until each client has drawn its pieces (`Pieces.luau`). While a player
+drives, one of each piece of that map is kept loaded high above it.
+
 ## Where things are in the place
 
 | Path | File | What |
@@ -63,6 +69,9 @@ every client from the attributes `TurretYaw` and `GunPitch` of the tank model.
 | `ReplicatedStorage.Training.TankStats` | `game/training/TankStats.luau` | speed, reload, damage: change the balance here |
 | `ReplicatedStorage.Training.TankEffects` | `TankEffects.luau` | muzzle flash, tracer, impact, recoil |
 | `ReplicatedStorage.Training.TouchSticks` | `TouchSticks.luau` | the two virtual sticks |
+| `ReplicatedStorage.Training.RunningGear` | `RunningGear.luau` | turns wheels and tracks |
+| `ReplicatedStorage.Training.TrackPaths` | `TrackPaths.luau` | generated: where the track links go |
+| `ReplicatedStorage.Training.Pieces` | `Pieces.luau` | loads the pieces of buildings ahead, so they don't blink when hit |
 | `ServerScriptService.Training.TankFactory` | `TankFactory.luau` | builds a drivable tank from a build |
 | `ServerScriptService.Training.TrainingGround` | `TrainingGround.luau` | where the desert is, what comes back and when |
 | `ServerScriptService.Training.VillageGround` | `VillageGround.luau` | the same for the village, see VILLAGE.md |

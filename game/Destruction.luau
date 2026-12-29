@@ -51,6 +51,7 @@ local CRUSH_WIDTH = 0.7 -- share of the tank's width that smashes crates, furthe
 local RUBBLE_AT = 0.6 -- share destroyed before rubble appears
 local WRECK_SIZE = 2.5 -- studs. Loose pieces whose second longest side is at least this stop shells
 local WRECK_HP = 60 -- a hit this hard shatters a loose piece
+local SWAP_TIME = 2 -- seconds the whole building stays, so every client can hide it when it has the pieces (see Pieces.luau)
 local HEAP_SHARE = 0.3 -- share of masonry an asset needs to leave rubble, so trees and bridges don't
 
 local buildings = {}
@@ -137,8 +138,16 @@ local function crack(b)
 		for i, p in b.parts do
 			p.Parent = b.model
 		end
-		b.intact:Destroy()
+		local whole = b.intact
 		b.intact = nil
+		whole.CanCollide = false
+		whole.CanQuery = false
+		whole.CanTouch = false
+		whole:SetAttribute("Pieces", #b.parts)
+		whole:AddTag("Broken")
+		task.delay(SWAP_TIME, function()
+			whole:Destroy()
+		end)
 	end
 	Destruction.Damaged:Fire(b.model)
 end
