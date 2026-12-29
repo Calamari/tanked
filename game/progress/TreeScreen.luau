@@ -18,10 +18,13 @@ local DARK = Color3.fromRGB(43, 40, 35)
 local ACCENT = Color3.fromRGB(240, 160, 50)
 local GREEN = Color3.fromRGB(124, 178, 92)
 local FONT = Font.fromEnum(Enum.Font.Oswald)
-local WIDTH, HEIGHT = 168, 128 -- of a card
-local GAP_X, GAP_Y = 56, 14
+local WIDTH, HEIGHT = 156, 128 -- of a card
+local GAP_X, GAP_Y = 34, 14
 local LEFT, LANE_TOP, LANE_GAP = 20, 40, 22
 local HEAD, FOOT = 56, 112
+local LANE_WIDTH = 5 * WIDTH + 4 * GAP_X
+local BESIDE = 40 -- between two lanes side by side
+local WIDE = LEFT * 2 + LANE_WIDTH * 2 + BESIDE + 12 -- a screen this wide shows two lanes side by side
 
 export type Tree = {
 	open: (id: string?) -> (),
@@ -61,12 +64,14 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 	local research: TechTree.Research = {}
 	local selected = "Base_LKII"
 	local cards: { [string]: Card } = {}
-	local built = false
+	local built = 0 -- for how many lanes side by side
+	local across = 1
 
 	local gui = make("ScreenGui", {
 		Name = "TechTreeGui",
 		ResetOnSpawn = false,
 		DisplayOrder = 20,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		IgnoreGuiInset = true,
 		Enabled = false,
 	}, playerGui)
@@ -141,16 +146,22 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 	}, foot)
 	round(pay, 8)
 
-	local function laneTop(index: number): number
+	-- Where a lane starts. Lanes in the same line are as high as the highest of them.
+	local function laneAt(index: number): (number, number)
 		local y = 0
-		for i = 1, index - 1 do
-			y += LANE_TOP + TechTree.lanes[i].rows * (HEIGHT + GAP_Y) + LANE_GAP
+		for first = 1, index - (index - 1) % across - 1, across do
+			local rows = 0
+			for i = first, math.min(first + across - 1, #TechTree.lanes) do
+				rows = math.max(rows, TechTree.lanes[i].rows)
+			end
+			y += LANE_TOP + rows * (HEIGHT + GAP_Y) + LANE_GAP
 		end
-		return y
+		return LEFT + (index - 1) % across * (LANE_WIDTH + BESIDE), y
 	end
 
 	local function place(node: TechTree.Node): (number, number)
-		return LEFT + (node.tier - 1) * (WIDTH + GAP_X), laneTop(node.lane) + LANE_TOP + (node.row - 1) * (HEIGHT + GAP_Y)
+		local x, y = laneAt(node.lane)
+		return x + (node.tier - 1) * (WIDTH + GAP_X), y + LANE_TOP + (node.row - 1) * (HEIGHT + GAP_Y)
 	end
 
 	local function showSelected()
@@ -204,16 +215,20 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 	end
 
 	local function build()
-		built = true
+		built = across
+		field:ClearAllChildren()
+		table.clear(cards)
 		for index, lane in TechTree.lanes do
+			local x, y = laneAt(index)
 			text(24, ACCENT, field, {
 				Text = lane.title,
-				Position = UDim2.fromOffset(LEFT, laneTop(index)),
+				Position = UDim2.fromOffset(x, y),
 				Size = UDim2.fromOffset(300, LANE_TOP),
 				TextXAlignment = Enum.TextXAlignment.Left,
 			})
 		end
-		field.CanvasSize = UDim2.fromOffset(LEFT * 2 + 5 * WIDTH + 4 * GAP_X, laneTop(#TechTree.lanes + 1))
+		local _, bottom = laneAt(math.ceil(#TechTree.lanes / across) * across + 1)
+		field.CanvasSize = UDim2.fromOffset(LEFT * 2 + across * LANE_WIDTH + (across - 1) * BESIDE, bottom)
 		for order, id in TechTree.order do
 			local node = TechTree.nodes[id]
 			local x, y = place(node)
@@ -245,8 +260,8 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 			round(button, 6)
 			local edge = make("UIStroke", { ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, button)
 			preview(kit, node.parts[1], button, 66)
-			text(18, PAPER, button, { Text = node.title, Position = UDim2.fromOffset(0, 74), Size = UDim2.new(1, 0, 0, 22) })
-			local state = text(15, PAPER, button, { Position = UDim2.fromOffset(0, 95), Size = UDim2.new(1, 0, 0, 18) })
+			text(18, PAPER, button, { ZIndex = 2, Text = node.title, Position = UDim2.fromOffset(0, 74), Size = UDim2.new(1, 0, 0, 22) })
+			local state = text(15, PAPER, button, { ZIndex = 2, Position = UDim2.fromOffset(0, 95), Size = UDim2.new(1, 0, 0, 18) })
 			local track = make("Frame", {
 				Position = UDim2.new(0, 10, 1, -12),
 				Size = UDim2.new(1, -20, 0, 5),
@@ -257,8 +272,8 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 			local shade = make("Frame", {
 				Size = UDim2.fromScale(1, 1),
 				BackgroundColor3 = DARK,
-				BackgroundTransparency = 0.4,
-				ZIndex = 3,
+				BackgroundTransparency = 0.35,
+				ZIndex = 1,
 			}, button)
 			round(shade, 6)
 			cards[id] = { button = button, edge = edge, shade = shade, bar = bar, state = state, lines = lines }
@@ -271,16 +286,27 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 
 	local function resize()
 		local screen = gui.AbsoluteSize
-		scale.Scale = math.clamp(screen.Y / 760, 0.6, 1.3)
+		local size = math.clamp(screen.Y / 760, 0.6, 1.3)
+		if screen.X / WIDE > 0.8 then
+			size = math.min(size, screen.X / WIDE) -- so that two lanes fit side by side
+		end
+		scale.Scale = size
+		across = if screen.X / size >= WIDE - 1 then 2 else 1
 		root.Size = UDim2.fromScale(1 / scale.Scale, 1 / scale.Scale)
 	end
-	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize)
 	resize()
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		resize()
+		if gui.Enabled and built ~= across then
+			build()
+			draw()
+		end
+	end)
 
 	local tree = {} :: Tree
 
 	function tree.open(id)
-		if not built then
+		if built ~= across then
 			build()
 		end
 		if id and TechTree.nodes[id] then
