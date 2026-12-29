@@ -25,6 +25,8 @@ It uses the same destruction system as the desert town. How that works is descri
   (`collapse` in `tools/village_parts.py`, 45 % for everything else): one tank through it, or a few shells.
 - **StoneBridge** has its roadway level with the ground, so it needs a stream bed below it. Tanks drive over it without damage.
   One shell makes a hole, several drop it. The stream can be forded anywhere, so losing the bridges never locks a team out.
+- **Water** is terrain water, about two studs deep, saved in the place. Shells ignore it and tanks do not float. Its color and waves are set in
+  `tools/village_terrain.luau`. On low graphics quality Roblox draws it opaque, on high quality you see the stream bed and reflections.
 - **CafeTables, Barrels, Haystack** fly apart piece by piece. Barrels burst into planks on a direct hit.
 
 ## The map
