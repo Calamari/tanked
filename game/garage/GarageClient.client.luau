@@ -135,6 +135,17 @@ end
 
 local research: TechTree.Research = {}
 
+-- Everything that fits, with what the player can use in front. Second result: how many those are.
+local function optionsFor(kind: string): ({ string }, number)
+	local list, locked = {}, {}
+	for _, name in TankBuild.options(kind) do
+		table.insert(if TechTree.owns(research, name) then list else locked, name)
+	end
+	local usable = #list
+	table.move(locked, 1, #locked, usable + 1, list)
+	return list, usable
+end
+
 -- What the parts menu writes on the parts that still have to be researched.
 local function locksOf(options: { string }): { [string]: string }
 	local locks = {}
@@ -156,7 +167,7 @@ local function refreshMenu()
 		return
 	end
 	input.Enabled = true
-	local options = TankBuild.options(slot.kind)
+	local options = optionsFor(slot.kind)
 	menu.show(KIND_NAMES[slot.kind], options, slot.part, slot.part ~= nil and slot.id ~= "Base", locksOf(options))
 end
 
@@ -357,20 +368,15 @@ end
 local function step(direction: number)
 	local slot = selected and build and TankBuild.slot(build, selected)
 	if slot then
-		local options = {} -- skips what is still locked
-		for _, name in TankBuild.options(slot.kind) do
-			if TechTree.owns(research, name) then
-				table.insert(options, name)
-			end
-		end
-		if #options == 0 then
+		local options, usable = optionsFor(slot.kind)
+		if usable == 0 then
 			return
 		end
 		local index = if slot.part then table.find(options, slot.part) or 0 else 0
 		if index == 0 and direction < 0 then
 			index = 1
 		end
-		request(options[(index - 1 + direction) % #options + 1])
+		request(options[(index - 1 + direction) % usable + 1])
 	end
 end
 

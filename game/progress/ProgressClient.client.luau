@@ -21,7 +21,7 @@ local ACCENT = Color3.fromRGB(240, 160, 50)
 local GREEN = Color3.fromRGB(150, 205, 112)
 local BLUE = Color3.fromRGB(150, 200, 235)
 local STAY = 3.5 -- seconds a message is shown
-local MOST = 5 -- messages at once
+local MOST = 7 -- messages at once
 local SUM_TIME = 1.2 -- scrap earned closer together than this is one message
 
 local player = Players.LocalPlayer
