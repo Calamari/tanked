@@ -8,9 +8,11 @@ local Desert = require(script.Parent.DesertCatalog)
 local Village = require(script.Parent.VillageCatalog)
 
 local Catalog = {}
-for _, kit in { Desert, Village } do
+local kitOf = {} -- asset name -> name of its map
+for map, kit in { Desert = Desert, Village = Village } do
 	for name, asset in kit do
 		Catalog[name] = asset
+		kitOf[name] = map
 	end
 end
 
@@ -54,7 +56,7 @@ local HEAP_SHARE = 0.3 -- share of masonry an asset needs to leave rubble, so tr
 local buildings = {}
 local debris = {}
 local debrisKind = {} -- part -> entry of KIND
-local rubble: Model? = nil
+local rubble: { [string]: Model } = {} -- by map
 local splinters: Model? = nil
 
 pcall(function()
@@ -67,8 +69,11 @@ pcall(function()
 	PhysicsService:CollisionGroupSetCollidable("Wreck", "Tanks", false)
 end)
 
-function Destruction.setRubble(template: Model)
-	rubble = template
+-- map: "Desert" or "Village", so both can be in the world at once. All maps if left out.
+function Destruction.setRubble(template: Model, map: string?)
+	for _, name in if map then { map } else { "Desert", "Village" } do
+		rubble[name] = template
+	end
 end
 
 function Destruction.setSplinters(template: Model)
@@ -79,7 +84,7 @@ function Destruction.add(model: Model)
 	local name = model:GetAttribute("Asset") or model.Name
 	local asset = Catalog[name]
 	assert(asset, "not in any catalog: " .. name)
-	local b = { model = model, asset = asset, cf = model:GetPivot(), parts = {}, hp = {}, alive = {}, left = #asset.chunks, intact = nil, cracked = false, reported = false }
+	local b = { model = model, asset = asset, cf = model:GetPivot(), parts = {}, hp = {}, alive = {}, left = #asset.chunks, rubble = kitOf[name], intact = nil, cracked = false, reported = false }
 	local masonry, total = 0, 0
 	for _, c in asset.chunks do
 		total += c.v
@@ -275,8 +280,9 @@ local function settle(b, push: Vector3)
 	end
 	if not b.reported and b.left <= #b.asset.chunks * (1 - RUBBLE_AT) then
 		b.reported = true
-		if rubble and b.heap and b.asset.radius > 10 and not b.asset.loose then
-			local r = rubble:Clone()
+		local heap = rubble[b.rubble]
+		if heap and b.heap and b.asset.radius > 10 and not b.asset.loose then
+			local r = heap:Clone()
 			r:PivotTo(b.cf)
 			r.Parent = b.model
 		end

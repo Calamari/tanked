@@ -80,7 +80,7 @@ end
 MapBuilder.heightAt = heightAt
 
 -- The stream is a row of plain parts instead of terrain water, so tanks ford it without floating.
-local function addWater(stream, parent: Instance)
+local function addWater(stream, parent: Instance, middle: CFrame)
 	for i = 1, #stream.points - 1 do
 		local a, b = stream.points[i], stream.points[i + 1]
 		local dx, dz = b[1] - a[1], b[2] - a[2]
@@ -89,12 +89,14 @@ local function addWater(stream, parent: Instance)
 		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
 		p.Material, p.Color, p.Transparency = Enum.Material.Glass, Color3.fromRGB(70, 104, 96), 0.3
 		p.Size = Vector3.new((stream.bed + stream.bank * 0.7) * 2, 0.4, math.sqrt(dx * dx + dz * dz) + 0.4)
-		p.CFrame = CFrame.new((a[1] + b[1]) / 2, stream.water - 0.2, (a[2] + b[2]) / 2) * CFrame.Angles(0, math.atan2(dx, dz), 0)
+		p.CFrame = middle * CFrame.new((a[1] + b[1]) / 2, stream.water - 0.2, (a[2] + b[2]) / 2) * CFrame.Angles(0, math.atan2(dx, dz), 0)
 		p.Parent = parent
 	end
 end
 
-function MapBuilder.terrain(mapName: string?)
+-- origin: where the middle of the map goes, in steps of 4 studs.
+function MapBuilder.terrain(mapName: string?, origin: Vector3?)
+	local middle = origin or Vector3.zero
 	local map = mapOf(mapName)
 	local ground = map.ground
 	local half = math.floor(map.terrain.half / 4) * 4
@@ -124,16 +126,17 @@ function MapBuilder.terrain(mapName: string?)
 					end
 				end
 			end
-			workspace.Terrain:WriteVoxels(Region3.new(Vector3.new(x0, low, z0), Vector3.new(x1, high, z1)), 4, mats, occ)
+			workspace.Terrain:WriteVoxels(Region3.new(middle + Vector3.new(x0, low, z0), middle + Vector3.new(x1, high, z1)), 4, mats, occ)
 			task.wait()
 		end
 	end
 end
 
-local function prepare(templates: Instance, map)
+local function prepare(templates: Instance, mapName: string)
+	local map = mapOf(mapName)
 	local rub, spl = templates:FindFirstChild(map.rubble), templates:FindFirstChild(map.splinters)
 	if rub then
-		Destruction.setRubble(rub)
+		Destruction.setRubble(rub, mapName)
 	end
 	if spl then
 		Destruction.setSplinters(spl)
@@ -176,7 +179,7 @@ end)
 
 -- Builds the training course on flat ground. start: CFrame of the start line, the course runs along its +Z side.
 function MapBuilder.training(templates: Instance, parent: Instance, start: CFrame, respawn: number?): Folder
-	prepare(templates, Desert)
+	prepare(templates, "Desert")
 	local folder = Instance.new("Folder")
 	folder.Name = "TrainingRun"
 	folder.Parent = parent
@@ -187,17 +190,23 @@ function MapBuilder.training(templates: Instance, parent: Instance, start: CFram
 	return folder
 end
 
-function MapBuilder.build(templates: Instance, parent: Instance, mapName: string?): Folder
+-- origin: where the middle of the map goes. respawn: seconds until damaged assets come back, never if left out.
+function MapBuilder.build(templates: Instance, parent: Instance, mapName: string?, origin: CFrame?, respawn: number?): Folder
+	local middle = origin or CFrame.identity
 	local map = mapOf(mapName)
 	local folder = Instance.new("Folder")
 	folder.Name = (mapName or "Desert") .. "Map"
 	folder.Parent = parent
-	prepare(templates, map)
+	prepare(templates, mapName or "Desert")
 	if map.ground and map.ground.stream then
-		addWater(map.ground.stream, folder)
+		addWater(map.ground.stream, folder, middle)
 	end
-	for _, item in map.items do
-		MapBuilder.place(templates, folder, item[1], CFrame.new(item[2], item[3], item[4]) * CFrame.Angles(0, math.rad(item[5]), 0))
+	for i, item in map.items do
+		local cf = middle * CFrame.new(item[2], item[3], item[4]) * CFrame.Angles(0, math.rad(item[5]), 0)
+		MapBuilder.place(templates, folder, item[1], cf, respawn)
+		if respawn and i % 10 == 0 then
+			task.wait() -- the game is running, don't hold it up
+		end
 	end
 	return folder
 end

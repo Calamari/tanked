@@ -1,5 +1,5 @@
 --!strict
--- Sends players from the garage to the training ground and back, and decides what their shots and their tank break,
+-- Sends players from the garage to the training ground or the village and back, and decides what their shots and their tank break,
 -- and how much damage tanks take.
 -- Each driver's own client moves the tank. Shells fly here.
 local HttpService = game:GetService("HttpService")
@@ -11,6 +11,7 @@ local shared_ = ReplicatedStorage:WaitForChild("Training")
 local TankStats = require(shared_.TankStats)
 local TankFactory = require(script.Parent.TankFactory)
 local TrainingGround = require(script.Parent.TrainingGround)
+local VillageGround = require(script.Parent.VillageGround)
 local Destruction = require(script.Parent.Destruction) :: any
 
 local DOOR_TIME = 1.7 -- the client opens the door and fades out meanwhile
@@ -26,7 +27,14 @@ local TARGET_BUILD = {
 	["Turret/Gun_1"] = "Gun_Puteaux37",
 }
 
-type Driver = { rig: TankFactory.Rig, spot: number, throttle: number, build: { [string]: string } }
+-- by the name of the lever that leads there
+type Ground = { spawn: (number) -> CFrame, target: () -> CFrame, build: () -> Folder }
+local grounds: { [string]: Ground } = { Lever = TrainingGround }
+if VillageGround.kit() then
+	grounds.VillageLever = VillageGround
+end
+
+type Driver = { ground: string, rig: TankFactory.Rig, spot: number, throttle: number, build: { [string]: string } }
 type Tank = { rig: TankFactory.Rig, health: number, again: () -> () }
 type Shell = { id: number, at: Vector3, velocity: Vector3, weapon: string, params: RaycastParams, left: number, shooter: Player }
 
@@ -40,7 +48,11 @@ local tanks = Instance.new("Folder")
 tanks.Name = "Tanks"
 tanks.Parent = workspace
 
-task.spawn(TrainingGround.build)
+task.spawn(function()
+	for _, ground in grounds do
+		ground.build()
+	end
+end)
 
 -- Damage --------------------------------------------------------------------------------------------
 
@@ -91,20 +103,26 @@ local function strike(tank: Tank, shell: Shell, hit: RaycastResult)
 	end
 end
 
-local function placeTarget()
-	local rig = TankFactory.create(TARGET_BUILD, TrainingGround.target()) -- stays anchored
+local function placeTarget(ground: Ground)
+	local rig = TankFactory.create(TARGET_BUILD, ground.target()) -- stays anchored
 	rig.model.Name = "Target tank"
 	rig.model.Parent = tanks
-	enlist(rig, placeTarget)
+	enlist(rig, function()
+		placeTarget(ground)
+	end)
 end
-task.spawn(placeTarget)
+for _, ground in grounds do
+	task.spawn(placeTarget, ground)
+end
 
 -- Going there and back ------------------------------------------------------------------------------
 
-local function freeSpot(): number
+local function freeSpot(ground: string): number
 	local taken = {}
 	for _, driver in drivers do
-		taken[driver.spot] = true
+		if driver.ground == ground then
+			taken[driver.spot] = true
+		end
 	end
 	local spot = 1
 	while taken[spot] do
@@ -113,23 +131,23 @@ local function freeSpot(): number
 	return spot
 end
 
-local function deploy(player: Player, build: { [string]: string }, spot: number)
-	local rig = TankFactory.create(build, TrainingGround.spawn(spot))
-	local driver: Driver = { rig = rig, spot = spot, throttle = 0, build = build }
+local function deploy(player: Player, build: { [string]: string }, ground: string, spot: number)
+	local rig = TankFactory.create(build, grounds[ground].spawn(spot))
+	local driver: Driver = { ground = ground, rig = rig, spot = spot, throttle = 0, build = build }
 	drivers[player] = driver
 	rig.model.Name = player.Name
 	rig.model:SetAttribute("Driver", player.UserId)
 	rig.model.Parent = tanks
 	enlist(rig, function()
 		if drivers[player] == driver then
-			deploy(player, build, spot)
+			deploy(player, build, ground, spot)
 		end
 	end)
 	player.ReplicationFocus = rig.chassis
 	shared_.Travel:FireClient(player, "tank")
 end
 
-local function toTraining(player: Player)
+local function driveOut(player: Player, ground: string)
 	local json = player:GetAttribute("TankBuild")
 	if drivers[player] or leaving[player] or type(json) ~= "string" then
 		return
@@ -138,7 +156,7 @@ local function toTraining(player: Player)
 		return -- the client says why
 	end
 	leaving[player] = true
-	shared_.Travel:FireClient(player, "opening")
+	shared_.Travel:FireClient(player, "opening", ground)
 	task.wait(DOOR_TIME)
 	leaving[player] = nil
 	if not player.Parent then
@@ -150,7 +168,7 @@ local function toTraining(player: Player)
 	if character then
 		character:Destroy()
 	end
-	deploy(player, build, freeSpot())
+	deploy(player, build, ground, freeSpot(ground))
 end
 
 local function toGarage(player: Player)
@@ -165,8 +183,13 @@ local function toGarage(player: Player)
 	player:LoadCharacterAsync()
 end
 
-local prompt = workspace:WaitForChild("Garage"):WaitForChild("Lever"):WaitForChild("Box"):WaitForChild("Prompt") :: ProximityPrompt
-prompt.Triggered:Connect(toTraining)
+for name in grounds do
+	local prompt = workspace:WaitForChild("Garage"):WaitForChild(name):WaitForChild("Box"):WaitForChild("Prompt") :: ProximityPrompt
+	prompt.Enabled = true
+	prompt.Triggered:Connect(function(player)
+		driveOut(player, name)
+	end)
+end
 shared_.Leave.OnServerEvent:Connect(toGarage)
 
 shared_.Ready.OnServerEvent:Connect(function(player: Player)

@@ -37,7 +37,7 @@ end
 -- Nothing breakable is solid for tanks. The server breaks it as they drive in and slows them down. If it were solid,
 -- the driver's own client would stop dead at every scarecrow, because it only hears later that it broke.
 -- Shells still hit it. They only pass through small debris, see Destruction.
-local function setUpCollisions(kit: Instance)
+function TrainingGround.setUpCollisions(kit: Instance)
 	for _, group in { "Breakable", "Shells" } do
 		if not PhysicsService:IsCollisionGroupRegistered(group) then
 			PhysicsService:RegisterCollisionGroup(group)
@@ -56,7 +56,7 @@ function TrainingGround.build(): Folder
 	local MapBuilder = require(script.Parent.MapBuilder)
 	local Map = require(script.Parent.DesertMap)
 	local kit = ReplicatedStorage:WaitForChild("DesertKit")
-	setUpCollisions(kit)
+	TrainingGround.setUpCollisions(kit)
 	local ground = Instance.new("Folder")
 	ground.Name = "TrainingGround"
 	ground.Parent = workspace

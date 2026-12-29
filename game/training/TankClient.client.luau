@@ -1,5 +1,5 @@
 --!strict
--- Driving: the lever in the garage, moving the own tank, turret and guns of all tanks, camera, crosshair.
+-- Driving: the levers in the garage, moving the own tank, turret and guns of all tanks, camera, crosshair.
 -- Left stick or WASD drives, right stick or mouse aims. The turret turns relative to the hull, and the camera
 -- looks where the turret should point, so it starts behind the tank.
 local ContentProvider = game:GetService("ContentProvider")
@@ -206,11 +206,18 @@ refreshHelp()
 -- Garage: lever and door ------------------------------------------------------------------------------
 
 local garage = workspace:WaitForChild("Garage")
-local lever = garage:WaitForChild("Lever")
-local arm = lever:WaitForChild("Arm") :: Model
-local prompt = lever:WaitForChild("Box"):WaitForChild("Prompt") :: ProximityPrompt
+local levers = { "Lever" }
+if ReplicatedStorage:FindFirstChild("VillageKit") then
+	table.insert(levers, "VillageLever") -- leads to the village, only there with its models
+end
+local prompts: { ProximityPrompt } = {}
+for _, name in levers do
+	table.insert(prompts, garage:WaitForChild(name):WaitForChild("Box"):WaitForChild("Prompt") :: ProximityPrompt)
+end
+local pulled = "Lever" -- the one the player used last
 
 local function swingLever(degrees: number)
+	local arm = garage:WaitForChild(pulled):WaitForChild("Arm") :: Model
 	local rest = arm:GetAttribute("Rest") :: CFrame
 	local angle = Instance.new("NumberValue")
 	angle.Value = -degrees
@@ -251,14 +258,19 @@ local function closeDoor()
 	end
 end
 
-prompt.Triggered:Connect(function()
+local function onPrompt()
 	local json = player:GetAttribute("TankBuild")
 	if type(json) == "string" and not TankStats.hasWeapon(HttpService:JSONDecode(json)) then
 		say("Your tank needs at least one gun or machine gun first")
 	end
-end)
+end
+for _, prompt in prompts do
+	prompt.Triggered:Connect(onPrompt)
+end
 garageInput:GetPropertyChangedSignal("Enabled"):Connect(function()
-	prompt.Enabled = not garageInput.Enabled -- E belongs to the parts menu while it is open
+	for _, prompt in prompts do
+		prompt.Enabled = not garageInput.Enabled -- E belongs to the parts menu while it is open
+	end
 end)
 
 -- Getting in and out ----------------------------------------------------------------------------------
@@ -355,8 +367,9 @@ local function leaveTank()
 	fade(1, 0.6, 0.3)
 end
 
-shared_.Travel.OnClientEvent:Connect(function(what: string)
+shared_.Travel.OnClientEvent:Connect(function(what: string, lever: string?)
 	if what == "opening" then
+		pulled = lever or "Lever"
 		swingLever(35)
 		openDoor()
 		fade(0, 0.7, 0.9)
@@ -718,5 +731,9 @@ RunService.PreRender:Connect(function(dt)
 	end
 end)
 
--- Load the desert ahead. Its broken pieces only enter the world when something is hit, and must not be missing then.
+-- Load the maps ahead. Their broken pieces only enter the world when something is hit, and must not be missing then.
 ContentProvider:PreloadAsync(ReplicatedStorage:WaitForChild("DesertKit"):GetChildren())
+local villageKit = ReplicatedStorage:FindFirstChild("VillageKit")
+if villageKit then
+	ContentProvider:PreloadAsync(villageKit:GetChildren())
+end
