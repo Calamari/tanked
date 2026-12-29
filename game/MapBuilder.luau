@@ -96,7 +96,7 @@ end
 
 -- origin: where the middle of the map goes, in steps of 4 studs.
 function MapBuilder.terrain(mapName: string?, origin: Vector3?)
-	local middle = origin or Vector3.zero
+	local middle = origin or Vector3.new(0, 0, 0)
 	local map = mapOf(mapName)
 	local ground = map.ground
 	local half = math.floor(map.terrain.half / 4) * 4
@@ -192,7 +192,7 @@ end
 
 -- origin: where the middle of the map goes. respawn: seconds until damaged assets come back, never if left out.
 function MapBuilder.build(templates: Instance, parent: Instance, mapName: string?, origin: CFrame?, respawn: number?): Folder
-	local middle = origin or CFrame.identity
+	local middle = origin or CFrame.new(0, 0, 0)
 	local map = mapOf(mapName)
 	local folder = Instance.new("Folder")
 	folder.Name = (mapName or "Desert") .. "Map"
