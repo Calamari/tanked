@@ -94,6 +94,9 @@ local function addWater(stream, parent: Instance, middle: CFrame)
 	end
 end
 
+-- Roblox draws the surface this much above the height the cells are filled to. Measured in Studio.
+MapBuilder.SURFACE = 2
+
 -- origin: where the middle of the map goes, in steps of 4 studs.
 function MapBuilder.terrain(mapName: string?, origin: Vector3?)
 	local middle = origin or Vector3.new(0, 0, 0)
@@ -113,7 +116,7 @@ function MapBuilder.terrain(mapName: string?, origin: Vector3?)
 				end
 				for k = 1, (z1 - z0) / 4 do
 					local x, z = x0 + i * 4 - 2, z0 + k * 4 - 2
-					local h = heightAt(x, z, mapName)
+					local h = heightAt(x, z, mapName) - MapBuilder.SURFACE
 					local material = Enum.Material.Sand
 					if ground then
 						local _, mud = cutAt(ground, x, z)

@@ -40,7 +40,7 @@ for x0 = -half, half - 1, TILE do
 				materials[i][j], fill[i][j] = {}, {}
 			end
 			for k = 1, (z1 - z0) / 4 do
-				local h = height(x0 + i * 4 - 2, z0 + k * 4 - 2)
+				local h = height(x0 + i * 4 - 2, z0 + k * 4 - 2) - MapBuilder.SURFACE
 				for j = 1, (HIGH - LOW) / 4 do
 					local share = math.clamp((h - (LOW + (j - 1) * 4)) / 4, 0, 1)
 					fill[i][j][k] = share
