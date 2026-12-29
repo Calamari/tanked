@@ -1,6 +1,6 @@
 --!strict
 -- Sends players from the garage to the training ground or the village and back, and decides what their shots and their tank break,
--- and how much damage tanks take.
+-- how much damage tanks take, and what fighting earns.
 -- Each driver's own client moves the tank. Shells fly here.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -14,35 +14,39 @@ local TrainingGround = require(script.Parent.TrainingGround)
 local VillageGround = require(script.Parent.VillageGround)
 local Destruction = require(script.Parent.Destruction) :: any
 local MapBuilder = require(script.Parent.MapBuilder) :: any
+local TargetTanks = require(script.Parent.TargetTanks)
+local SupplyDrops = require(script.Parent.SupplyDrops)
+local Progress = require(script.Parent.Parent.Progress)
+local garage = ReplicatedStorage:WaitForChild("Garage")
+local TechTree = require(garage.TechTree)
 
 local DOOR_TIME = 1.7 -- the client opens the door and fades out meanwhile
 local RELOAD_SLACK = 0.9 -- shots may arrive a little early, because the network is uneven
 local PUSH = 0.5 -- a tank held up by a wall presses with this share of its top speed
 
 local WRECK_TIME = 4 -- a destroyed tank stays this long, then its driver starts again
-local TARGET_BUILD = {
-	Base = "Base_A7V",
-	Hull = "Hull_A7V",
-	Turret = "Turret_A7V",
-	["Hull/Gun_1"] = "Gun_Nordenfelt57",
-	["Turret/Gun_1"] = "Gun_Puteaux37",
-}
+
+-- What fighting earns. A kill also gives research on every part of the destroyed tank, as a share of its price.
+type Pay = { damage: number, kill: number, research: number } -- scrap per damage point, scrap, share
+local PAY_PLAYER: Pay = { damage = 0.5, kill = 100, research = 0.15 }
+local PAY_TARGET: Pay = { damage = 0.1, kill = 20, research = 0.05 } -- it does not shoot back
 
 -- by the name of the lever that leads there
-type Ground = { spawn: (number) -> CFrame, target: () -> CFrame, build: () -> Folder }
+type Ground = { spawn: (number) -> CFrame, target: () -> CFrame, drop: () -> Vector3, build: () -> Folder }
 local grounds: { [string]: Ground } = { Lever = TrainingGround }
 if VillageGround.kit() then
 	grounds.VillageLever = VillageGround
 end
 
 type Driver = { ground: string, rig: TankFactory.Rig, spot: number, throttle: number, build: { [string]: string } }
-type Tank = { rig: TankFactory.Rig, health: number, again: () -> () }
+type Tank = { rig: TankFactory.Rig, build: { [string]: string }, pay: Pay, health: number, again: () -> () }
 type Shell = { id: number, at: Vector3, velocity: Vector3, weapon: string, params: RaycastParams, left: number, shooter: Player }
 
 local drivers: { [Player]: Driver } = {}
 local leaving: { [Player]: boolean } = {} -- on the way out of the garage
 local built: { [string]: Folder } = {} -- by ground, everything that stands there
 local targets: { [string]: Model } = {} -- by ground, the tank to shoot at
+local targetTurn: { [string]: number } = {} -- by ground, which of the TargetTanks stands there
 local alive: { [Instance]: Tank } = {} -- by model, everything that can take damage
 local shells: { Shell } = {}
 local lastShell = 0
@@ -60,8 +64,8 @@ end)
 -- Damage --------------------------------------------------------------------------------------------
 
 -- again: called when the wreck is gone
-local function enlist(rig: TankFactory.Rig, again: () -> ())
-	alive[rig.model] = { rig = rig, health = rig.base.health, again = again }
+local function enlist(rig: TankFactory.Rig, build: { [string]: string }, pay: Pay, again: () -> ())
+	alive[rig.model] = { rig = rig, build = build, pay = pay, health = rig.base.health, again = again }
 	rig.model.Destroying:Once(function()
 		alive[rig.model] = nil
 	end)
@@ -89,17 +93,33 @@ local function wreck(tank: Tank)
 	end)
 end
 
+local function reward(player: Player, tank: Tank, dealt: number, dead: boolean)
+	Progress.addScrap(player, dealt * tank.pay.damage + if dead then tank.pay.kill else 0)
+	if dead then
+		local seen = {}
+		for _, part in tank.build do
+			local id = TechTree.nodeOf(part)
+			if id and not seen[id] then
+				seen[id] = true
+				Progress.addResearch(player, id, TechTree.nodes[id].cost * tank.pay.research)
+			end
+		end
+	end
+end
+
 local function strike(tank: Tank, shell: Shell, hit: RaycastResult)
 	local frame = tank.rig.chassis.CFrame
 	local zone: TankStats.Zone = if hit.Instance.Name == "TurretArmor"
 		then "turret"
 		else TankStats.zone(frame:VectorToObjectSpace(hit.Normal), frame:VectorToObjectSpace(shell.velocity.Unit))
 	local damage = TankStats.damageTo(zone, TankStats.Weapons[shell.weapon])
-	tank.health = math.max(tank.health - damage, 0)
+	local dealt = math.min(damage, tank.health)
+	tank.health -= dealt
 	tank.rig.model:SetAttribute("Health", tank.health)
 	local dead = tank.health <= 0
 	if shell.shooter.Parent then
 		shared_.Effects:FireClient(shell.shooter, "damage", tank.rig.model, zone, damage, dead)
+		reward(shell.shooter, tank, dealt, dead)
 	end
 	if dead then
 		wreck(tank)
@@ -107,11 +127,14 @@ local function strike(tank: Tank, shell: Shell, hit: RaycastResult)
 end
 
 local function placeTarget(ground: string)
-	local rig = TankFactory.create(TARGET_BUILD, grounds[ground].target()) -- stays anchored
+	local turn = targetTurn[ground] or 1
+	local build = TargetTanks[turn]
+	local rig = TankFactory.create(build, grounds[ground].target()) -- stays anchored
 	rig.model.Name = "Target tank"
 	rig.model.Parent = tanks
 	targets[ground] = rig.model
-	enlist(rig, function()
+	enlist(rig, build, PAY_TARGET, function()
+		targetTurn[ground] = turn % #TargetTanks + 1 -- another tank, so there is something else to research
 		placeTarget(ground)
 	end)
 end
@@ -126,6 +149,7 @@ local function resetGround(ground: string)
 			return
 		end
 	end
+	SupplyDrops.clear(ground)
 	if built[ground] then
 		MapBuilder.reset(built[ground])
 	end
@@ -158,7 +182,7 @@ local function deploy(player: Player, build: { [string]: string }, ground: strin
 	rig.model.Name = player.Name
 	rig.model:SetAttribute("Driver", player.UserId)
 	rig.model.Parent = tanks
-	enlist(rig, function()
+	enlist(rig, build, PAY_PLAYER, function()
 		if drivers[player] == driver then
 			deploy(player, build, ground, spot)
 		end
@@ -339,7 +363,20 @@ local function ram()
 	end
 end
 
+-- Mends the tank by a share of its full health. Returns how much that was.
+local function repair(rig: TankFactory.Rig, share: number): number
+	local tank = alive[rig.model]
+	if not tank then
+		return 0
+	end
+	local mended = math.min(rig.base.health * share, rig.base.health - tank.health)
+	tank.health += mended
+	rig.model:SetAttribute("Health", tank.health)
+	return mended
+end
+
 RunService.Heartbeat:Connect(function(dt)
 	flyShells(dt)
 	ram()
+	SupplyDrops.step(drivers, grounds, repair)
 end)

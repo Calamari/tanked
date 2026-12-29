@@ -40,6 +40,10 @@ function VillageGround.target(): CFrame
 	return CFrame.new(onGround(VillageGround.ORIGIN + Vector3.new(0, 0, -175)))
 end
 
+function VillageGround.drop(): Vector3
+	return VillageGround.ORIGIN + Vector3.new(math.random(-190, 190), 0, math.random(-260, 260))
+end
+
 function VillageGround.build(): Folder
 	local kit = VillageGround.kit() :: Instance
 	TrainingGround.setUpCollisions(kit)

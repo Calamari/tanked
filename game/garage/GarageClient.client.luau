@@ -21,6 +21,8 @@ local Catalog = require(shared_:WaitForChild("TankCatalog"))
 local TankBuild = require(shared_:WaitForChild("TankBuild"))
 local TankAssembly = require(shared_:WaitForChild("TankAssembly"))
 local PartMenu = require(shared_:WaitForChild("PartMenu"))
+local TechTree = require(shared_:WaitForChild("TechTree"))
+local showInTree = shared_:WaitForChild("ShowInTree") :: BindableEvent -- opens the tech tree at a node
 local setPart = shared_:WaitForChild("SetPart") :: RemoteEvent
 local input = shared_:WaitForChild("GarageInput") :: InputContext
 local kit = shared_:WaitForChild("TankKit")
@@ -131,6 +133,20 @@ end
 
 -- Tank --------------------------------------------------------------------------------------------
 
+local research: TechTree.Research = {}
+
+-- What the parts menu writes on the parts that still have to be researched.
+local function locksOf(options: { string }): { [string]: string }
+	local locks = {}
+	for _, name in options do
+		local id = TechTree.nodeOf(name)
+		if id and not TechTree.unlocked(research, id) then
+			locks[name] = `Locked\n{TechTree.points(research, id)} / {TechTree.nodes[id].cost}`
+		end
+	end
+	return locks
+end
+
 local function refreshMenu()
 	local slot = selected and build and TankBuild.slot(build, selected)
 	if not slot then
@@ -140,13 +156,16 @@ local function refreshMenu()
 		return
 	end
 	input.Enabled = true
-	menu.show(KIND_NAMES[slot.kind], TankBuild.options(slot.kind), slot.part, slot.part ~= nil and slot.id ~= "Base")
+	local options = TankBuild.options(slot.kind)
+	menu.show(KIND_NAMES[slot.kind], options, slot.part, slot.part ~= nil and slot.id ~= "Base", locksOf(options))
 end
 
 local function refreshHint()
-	if not wrench then
+	if not build then
+		menu.setHint("Loading your tank")
+	elseif not wrench then
 		menu.setHint("Take the wrench in your hand to work on the tank")
-	elseif not build or not build.Hull then
+	elseif not build.Hull then
 		menu.setHint("Click the wheels to change them, then put a hull on top")
 	elseif not build.Turret then
 		menu.setHint("Now place a turret on the hull")
@@ -327,7 +346,9 @@ end
 
 local function request(partName: string?)
 	local slot = selected and build and TankBuild.slot(build, selected)
-	if slot and slot.part ~= partName then
+	if partName and not TechTree.owns(research, partName) then
+		showInTree:Fire(TechTree.nodeOf(partName))
+	elseif slot and slot.part ~= partName then
 		swingWrench()
 		setPart:FireServer(slot.id, partName)
 	end
@@ -336,7 +357,15 @@ end
 local function step(direction: number)
 	local slot = selected and build and TankBuild.slot(build, selected)
 	if slot then
-		local options = TankBuild.options(slot.kind)
+		local options = {} -- skips what is still locked
+		for _, name in TankBuild.options(slot.kind) do
+			if TechTree.owns(research, name) then
+				table.insert(options, name)
+			end
+		end
+		if #options == 0 then
+			return
+		end
 		local index = if slot.part then table.find(options, slot.part) or 0 else 0
 		if index == 0 and direction < 0 then
 			index = 1
@@ -459,6 +488,18 @@ player.CharacterAdded:Connect(watchCharacter)
 if player.Character then
 	watchCharacter(player.Character)
 end
+local function readResearch()
+	local json = player:GetAttribute("Research")
+	if type(json) == "string" then
+		research = HttpService:JSONDecode(json)
+		refreshMenu()
+	end
+end
+showInTree.Event:Connect(function()
+	select(nil) -- the tree covers the screen
+end)
+player:GetAttributeChangedSignal("Research"):Connect(readResearch)
+readResearch()
 player:GetAttributeChangedSignal("TankBuild"):Connect(readBuild)
 readBuild()
 refreshHint()

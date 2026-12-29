@@ -118,6 +118,16 @@ function TankBuild.slot(build: Build, id: string): Slot?
 	return nil
 end
 
+local function keepFitting(build: Build, allowed: ((string) -> boolean)?): Build
+	local result: Build = {}
+	for _, s in TankBuild.slots(build) do
+		if s.part and TankBuild.fits(s.part, s.kind) and (not allowed or allowed(s.part)) then
+			result[s.id] = s.part
+		end
+	end
+	return result
+end
+
 -- A new build with one slot changed (nil removes the part), or nil if that is not allowed.
 -- Mounted parts stay on when the new part has the same socket, otherwise they are dropped.
 function TankBuild.set(build: Build, id: string, partName: string?): Build?
@@ -134,13 +144,21 @@ function TankBuild.set(build: Build, id: string, partName: string?): Build?
 	end
 	local wanted = table.clone(build)
 	wanted[id] = partName :: any
-	local result: Build = {}
-	for _, s in TankBuild.slots(wanted) do
-		if s.part and TankBuild.fits(s.part, s.kind) then
-			result[s.id] = s.part
+	return keepFitting(wanted, nil)
+end
+
+-- What is left of a saved build: only parts that still exist, fit and are allowed. Nil without wheels.
+function TankBuild.clean(saved: { [any]: any }, allowed: (string) -> boolean): Build?
+	local build: Build = {}
+	for id, name in saved do
+		if type(id) == "string" and type(name) == "string" and Catalog[name] then
+			build[id] = name
 		end
 	end
-	return result
+	if not build.Base or not TankBuild.fits(build.Base, "Base") or not allowed(build.Base) then
+		return nil
+	end
+	return keepFitting(build, allowed)
 end
 
 return TankBuild

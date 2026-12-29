@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 
 local Catalog = require(script.Parent.TankCatalog)
+local preview = require(script.Parent.PartPreview)
 local TankStats = require(script.Parent.Parent:WaitForChild("Training"):WaitForChild("TankStats"))
 
 local PAPER = Color3.fromRGB(236, 226, 200)
@@ -17,7 +18,8 @@ local MAX_CARDS = 6 -- in view at once, the rest is reached by scrolling
 
 export type Menu = {
 	gui: ScreenGui,
-	show: (title: string, options: { string }, current: string?, removable: boolean) -> (),
+	-- locks: by part name, what to show on parts the player has not unlocked yet
+	show: (title: string, options: { string }, current: string?, removable: boolean, locks: { [string]: string }) -> (),
 	hide: () -> (),
 	setHint: (text: string) -> (),
 	setTip: (text: string?, at: Vector2?) -> (),
@@ -62,39 +64,6 @@ local function button(text: string, color: Color3, parent: Instance, props: { [s
 	end
 	make("UICorner", { CornerRadius = UDim.new(0, 6) }, item)
 	return item
-end
-
-local function preview(kit: Instance, partName: string, parent: Instance)
-	local source = kit:FindFirstChild(partName)
-	if not source or not source:IsA("Model") then
-		return
-	end
-	local view = make("ViewportFrame", {
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(6, 6),
-		Size = UDim2.new(1, -12, 0, 92),
-		Ambient = Color3.fromRGB(150, 145, 135),
-		LightColor = Color3.fromRGB(255, 240, 215),
-		LightDirection = Vector3.new(0.6, -1, 0.7),
-	}, parent)
-	local copy = source:Clone()
-	copy:PivotTo(CFrame.identity)
-	for _, mesh in copy:GetDescendants() do
-		-- ViewportFrames don't draw SurfaceAppearances, but they do draw the plain texture. Game scripts can't read
-		-- it from the SurfaceAppearance, so tools/import_tank_kit.luau leaves it in an attribute.
-		local texture = mesh:GetAttribute("Texture")
-		if texture and mesh:IsA("MeshPart") then
-			mesh.TextureID = texture
-			mesh:ClearAllChildren()
-		end
-	end
-	copy.Parent = view
-	local box, size = copy:GetBoundingBox()
-	local camera = make("Camera", { FieldOfView = 25 }, view)
-	-- From the front right and a bit above. The card is wider than high, so the height decides the distance.
-	local distance = math.max(size.Y, size.Magnitude * 0.62) / 2 / math.tan(math.rad(12.5))
-	camera.CFrame = CFrame.lookAt(box.Position + Vector3.new(0.75, 0.45, -0.8).Unit * distance, box.Position)
-	view.CurrentCamera = camera
 end
 
 local PartMenu = {}
@@ -204,10 +173,13 @@ function PartMenu.new(kit: Instance): Menu
 	menu.removed = removed.Event
 	menu.closed = closed.Event
 
-	function menu.show(titleText, options, current, removable)
+	function menu.show(titleText, options, current, removable, locks)
 		title.Text = titleText
 		remove.Visible = removable
-		local key = table.concat(options, ",")
+		local key = ""
+		for _, name in options do
+			key ..= name .. (locks[name] or "") .. ","
+		end
 		if key ~= shown then
 			shown = key
 			table.clear(strokes)
@@ -223,7 +195,16 @@ function PartMenu.new(kit: Instance): Menu
 					Color = ACCENT,
 					Thickness = 3,
 				}, card)
-				preview(kit, name, card)
+				preview(kit, name, card, 92)
+				local lock = locks[name]
+				if lock then
+					make("UICorner", { CornerRadius = UDim.new(0, 6) }, label(lock, 18, ACCENT, card, {
+						BackgroundColor3 = PANEL,
+						BackgroundTransparency = 0.35,
+						Size = UDim2.new(1, 0, 0, 98),
+						ZIndex = 2,
+					}))
+				end
 				label(Catalog[name].title, 20, PAPER, card, { Position = UDim2.fromOffset(0, 98), Size = UDim2.new(1, 0, 0, 24) })
 				label(TankStats.describe(name) or Catalog[name].blurb, 15, DIM, card, { Position = UDim2.fromOffset(0, 120), Size = UDim2.new(1, 0, 0, 20) })
 				card.Activated:Connect(function()

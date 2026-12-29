@@ -35,6 +35,13 @@ function TrainingGround.target(): CFrame
 	return CFrame.new(if hit then hit.Position else at)
 end
 
+-- Somewhere a supply crate may come down: mostly on the field, sometimes in the town.
+function TrainingGround.drop(): Vector3
+	local onField = math.random() < 0.7
+	local z = if onField then math.random(330, 660) else math.random(-150, 250)
+	return TrainingGround.ORIGIN + Vector3.new(math.random(-150, 150), 0, z)
+end
+
 -- Nothing breakable is solid for tanks. The server breaks it as they drive in and slows them down. If it were solid,
 -- the driver's own client would stop dead at every scarecrow, because it only hears later that it broke.
 -- Shells still hit it. They only pass through small debris, see Destruction.
