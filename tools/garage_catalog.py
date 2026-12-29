@@ -80,7 +80,7 @@ TEXT = {  # title and one line for the parts menu
     "Gun_ZiS85": ("ZiS 85", "85 mm gun"),
     "Gun_KwK42_75": ("KwK 42", "Very long 75 mm gun"),
     "Gun_17pdr": ("17-pounder", "Long 76 mm gun"),
-    "Gun_KwK36_88": ("KwK 36", "The famous 88"),
+    "Gun_KwK36_88": ("KwK 36", "Long 8.8 cm gun"),
     "Gun_D25_122": ("D-25", "122 mm gun"),
     "Gun_M10_152": ("M-10", "152 mm howitzer, huge blast"),
     "MG_DT": ("DT", "Machine gun"),

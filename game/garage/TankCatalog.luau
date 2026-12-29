@@ -913,7 +913,7 @@ C.Gun_Flamethrower = { slot = "Gun", title = "Flamethrower", blurb = "Short rang
 		Gun_Flamethrower_Body = { { 0, 0, -0.125 }, { 1.905, 1.905, 0.821 } },
 	},
 }
-C.Gun_KwK36_88 = { slot = "Gun", title = "KwK 36", blurb = "The famous 88",
+C.Gun_KwK36_88 = { slot = "Gun", title = "KwK 36", blurb = "Long 8.8 cm gun",
 	era = "WW2",
 	sockets = {
 	},

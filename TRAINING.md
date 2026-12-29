@@ -37,7 +37,7 @@ gun's damage times the armor share of the place it hits, and at least 1.
 | Flamethrower | reaches about 50 studs | 2.6 | 0.12 s |
 | M3 75, QF 75 | WW2, quick | 55, 65 | 2.2 s, 2.6 s |
 | ZiS 85, KwK 42 | WW2, ignore 45% and 65% | 75, 79 | 3 s, 3.2 s |
-| 17-pounder, KwK 36 (the 88) | WW2, ignore 70% and 65% | 88, 97 | 3.6 s, 3.8 s |
+| 17-pounder, KwK 36 | WW2, ignore 70% and 65% | 88, 97 | 3.6 s, 3.8 s |
 | D-25 | WW2, ignores 60% | 132 | 5.2 s |
 | M-10 howitzer | WW2, slow shell, largest blast of all | 145 | 6 s |
 | Calliope | roof rockets, not precise | 11 | 0.7 s |
