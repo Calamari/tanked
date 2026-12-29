@@ -28,8 +28,14 @@ gun's damage times the armor share of the place it hits, and at least 1.
 |---|---|---|---|
 | Puteaux 37 | light | 20 | 1 s |
 | Nordenfelt | medium | 36 | 1.8 s |
-| 6-pounder | heavy, ignores 40% of the armor | 62 | 3 s |
-| Machine guns | constant fire | 1.6 to 2.4 | 0.13 to 0.18 s |
+| Fiat 65 | medium, ignores 10% of the armor | 42 | 2.1 s |
+| Schneider 75 | medium, ignores 20% | 50 | 2.5 s |
+| 6-pounder | heavy, ignores 40% | 62 | 3 s |
+| Field gun 75 | heavy, ignores 40% | 70 | 3.4 s |
+| Krupp 77 | heavy, ignores 50% | 75 | 3.7 s |
+| Trench mortar | slow shell, largest blast on buildings | 55 | 4 s |
+| Flamethrower | reaches about 50 studs | 2.6 | 0.12 s |
+| Machine guns | constant fire | 1.6 to 2.7 | 0.13 to 0.2 s |
 
 All of these numbers are in `TankStats.luau`, and the parts menu in the garage shows them. Shells hit three kinds of
 hidden parts of a tank: `Body`, `Sponson` and `TurretArmor` (see `TankFactory`). The turret counts as round, because only
@@ -50,6 +56,7 @@ every client from the attributes `TurretYaw` and `GunPitch` of the tank model.
 | `ReplicatedStorage.Training.TouchSticks` | `TouchSticks.luau` | the two virtual sticks |
 | `ServerScriptService.Training.TankFactory` | `TankFactory.luau` | builds a drivable tank from a build |
 | `ServerScriptService.Training.TrainingGround` | `TrainingGround.luau` | where the desert is, what comes back and when |
+| `ServerScriptService.Training.VillageGround` | `VillageGround.luau` | the same for the village, see VILLAGE.md |
 | `ServerScriptService.Training.TrainingServer` | `TrainingServer.server.luau` | lever, shells, ramming |
 | `ServerScriptService.Training.*` | `game/*.luau` | map and destruction, see DESERT.md |
 | `StarterPlayerScripts.TankClient` | `TankClient.client.luau` | driving, camera, crosshair, door |

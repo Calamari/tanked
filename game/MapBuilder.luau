@@ -87,8 +87,8 @@ local function addWater(stream, parent: Instance, middle: CFrame)
 		local p = Instance.new("Part")
 		p.Name = "Water"
 		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
-		p.Material, p.Color, p.Transparency = Enum.Material.Glass, Color3.fromRGB(70, 104, 96), 0.3
-		p.Size = Vector3.new((stream.bed + stream.bank * 0.7) * 2, 0.4, math.sqrt(dx * dx + dz * dz) + 0.4)
+		p.Material, p.Color, p.Transparency = Enum.Material.Glass, Color3.fromRGB(70, 104, 96), 0 -- see-through parts would show where they overlap
+		p.Size = Vector3.new((stream.bed + stream.bank * 0.7) * 2, 0.4, math.sqrt(dx * dx + dz * dz) + 6) -- longer than needed, so bends have no gaps
 		p.CFrame = middle * CFrame.new((a[1] + b[1]) / 2, stream.water - 0.2, (a[2] + b[2]) / 2) * CFrame.Angles(0, math.atan2(dx, dz), 0)
 		p.Parent = parent
 	end

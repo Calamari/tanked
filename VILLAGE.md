@@ -33,7 +33,17 @@ Two halves, the second one rotated by 180 degrees, so both teams get equal groun
 Three bridges cross it. The church faces the town hall across the river.
 Around the centre are market squares, farms, orchards, vineyards, shell craters and poppy fields.
 
-## Setting it up in Studio
+## In the game
+
+The lever to the left of the garage door leads to the village, 3000 studs behind the garage. The lever and the map only
+appear once `ReplicatedStorage.VillageKit` holds the models. Tanks start on both sides in turns, a target tank stands on
+the road into the village. `game/training/VillageGround.luau` has the place, the starting points and the times.
+
+1. Upload the 36 `.glb` files and put their asset ids into `tools/import_village_kit.luau`, then run it.
+2. Run `tools/setup_training.luau` again for the lever.
+3. The ground is saved in the place already. `tools/village_terrain.luau` builds it again.
+
+## Setting it up elsewhere
 
 Import settings and collision are as in [DESERT.md](DESERT.md), with the models in `ServerStorage/VillageKit`.
 Also put `Splinters` from the desert kit in there, or barrels won't burst into planks.

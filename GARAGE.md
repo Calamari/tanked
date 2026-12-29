@@ -38,4 +38,7 @@ A build is a table such as `{ Base = "Base_A7V", Hull = "Hull_A7V", ["Hull/MG_1"
 JSON in the player attribute `TankBuild`. The tank itself exists only on the player's own client, so everyone in the
 garage sees their own. The battle can build the same tank on the server with `TankAssembly.assemble`.
 
+The menu only offers parts whose model is in `TankKit`. A new part needs its texts in `tools/garage_catalog.py` and its
+numbers in `game/training/TankStats.luau`. The Char 2C hull has a second turret mount, slot `Turret2`.
+
 Builds are not saved between visits yet.
