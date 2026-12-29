@@ -87,4 +87,4 @@ Run these in Studio's command bar, in this order: `tools/setup_training.luau` (r
 
 Nothing breakable is solid for tanks (collision group `Breakable`). Driving into it breaks it and slows the tank down.
 Crates in front of the tank burst, other loose pieces are thrown aside. Large loose pieces (`Wreck`) stop shells, small
-ones (`Debris`) don't. The limits are at the top of `game/Destruction.luau`.
+ones (`Debris`) don't. Pieces shot out of a wall (`Blown`) fly the way the shell did and only collide with the ground. The limits are at the top of `game/Destruction.luau`.

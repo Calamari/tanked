@@ -1,6 +1,6 @@
 -- Server-side destruction for all environment kits.
 --   Destruction.add(model)                               register a placed asset
---   Destruction.explode(position, radius, damage)        call when a shell hits
+--   Destruction.explode(position, radius, damage, flight)  call when a shell hits. flight: its velocity
 --   Destruction.ram(boxCFrame, boxSize, velocity)        call every step per moving tank; returns 0..1 speed to keep
 local PhysicsService = game:GetService("PhysicsService")
 local Support = require(script.Parent.Support)
@@ -68,6 +68,12 @@ end)
 pcall(function()
 	PhysicsService:RegisterCollisionGroup("Wreck") -- debris big enough to stop a shell
 	PhysicsService:CollisionGroupSetCollidable("Wreck", "Tanks", false)
+end)
+pcall(function()
+	PhysicsService:RegisterCollisionGroup("Blown") -- shot out of a wall: only the ground stops it, or it would stay wedged in
+	for _, group in { "Blown", "Wreck", "Debris", "Tanks" } do
+		PhysicsService:CollisionGroupSetCollidable("Blown", group, false)
+	end
 end)
 
 -- map: "Desert" or "Village", so both can be in the world at once. All maps if left out.
@@ -344,7 +350,20 @@ local function blowDebris(position: Vector3, radius: number, damage: number)
 	end
 end
 
-function Destruction.explode(position: Vector3, shellRadius: number, damage: number)
+-- Knocks a piece out of a wall, the way the shell flew, so that the hole shows at once and the piece falls over.
+local function blowOut(part: BasePart, away: Vector3, ahead: Vector3, share: number)
+	if part.CollisionGroup == "Debris" then
+		part.CanQuery = false -- shells fly through small debris
+	end
+	part.CollisionGroup = "Blown"
+	if part:CanSetNetworkOwnership() then
+		part:SetNetworkOwner(nil)
+	end
+	part.AssemblyLinearVelocity = away * 14 * share + ahead * (10 + 14 * share) + Vector3.new(0, 9, 0) * share
+	part.AssemblyAngularVelocity = Vector3.new(ahead.Z, 0, -ahead.X) * (1.5 + 2 * share) -- falls over forwards
+end
+
+function Destruction.explode(position: Vector3, shellRadius: number, damage: number, flight: Vector3?)
 	blowDebris(position, shellRadius, damage)
 	for _, b in buildings do
 		local radius = if b.asset.loose then shellRadius * LOOSE_RADIUS else shellRadius
@@ -361,6 +380,9 @@ function Destruction.explode(position: Vector3, shellRadius: number, damage: num
 			end
 			if #hits > 0 then
 				crack(b)
+				local into = flight or b.cf.Position - position
+				into = Vector3.new(into.X, 0, into.Z)
+				into = if into.Magnitude > 0.1 then into.Unit else Vector3.new(0, 0, 1)
 				for _, h in hits do
 					local i = h[1]
 					b.hp[i] -= damage * h[2]
@@ -370,8 +392,10 @@ function Destruction.explode(position: Vector3, shellRadius: number, damage: num
 						if away.Magnitude > 0.01 then
 							local kind = KIND[b.asset.chunks[i].k]
 							local v = (away.Unit * 35 * h[2] + Vector3.new(0, 12, 0)) * (kind.blast or 1)
-							part.AssemblyLinearVelocity = v
-							if kind.blast then
+							if not kind.blast then
+								blowOut(part, away.Unit, into, h[2])
+							else
+								part.AssemblyLinearVelocity = v
 								part.AssemblyAngularVelocity = Vector3.new(away.Z, 0, -away.X).Unit * 6 * h[2] -- tumble
 							end
 							if kind == KIND.Crate and h[2] > SPLINTER_AT then

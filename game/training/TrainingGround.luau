@@ -46,12 +46,13 @@ end
 -- the driver's own client would stop dead at every scarecrow, because it only hears later that it broke.
 -- Shells still hit it. They only pass through small debris, see Destruction.
 function TrainingGround.setUpCollisions(kit: Instance)
-	for _, group in { "Breakable", "Shells" } do
+	for _, group in { "Breakable", "Shells", "Blown" } do
 		if not PhysicsService:IsCollisionGroupRegistered(group) then
 			PhysicsService:RegisterCollisionGroup(group)
 		end
 	end
 	PhysicsService:CollisionGroupSetCollidable("Breakable", "Tanks", false)
+	PhysicsService:CollisionGroupSetCollidable("Breakable", "Blown", false)
 	PhysicsService:CollisionGroupSetCollidable("Shells", "Debris", false)
 	for _, part in kit:GetDescendants() do
 		if part:IsA("BasePart") then

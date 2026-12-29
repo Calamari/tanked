@@ -329,7 +329,7 @@ local function flyShells(dt: number)
 		shell.left -= dt
 		if hit then
 			shared_.Effects:FireAllClients("hit", shell.id, hit.Position, hit.Normal, weapon.big, hit.Material, weapon.flame)
-			Destruction.explode(hit.Position, weapon.radius, weapon.damage)
+			Destruction.explode(hit.Position, weapon.radius, weapon.damage, shell.velocity)
 			table.remove(shells, i)
 			local tank = hit.Instance.Parent and alive[hit.Instance.Parent]
 			if tank then
