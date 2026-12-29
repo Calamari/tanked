@@ -286,7 +286,7 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 
 	local function resize()
 		local screen = gui.AbsoluteSize
-		local size = math.clamp(screen.Y / 760, 0.6, 1.3)
+		local size = math.clamp(screen.Y / 760, 0.72, 1.3)
 		if screen.X / WIDE > 0.8 then
 			size = math.min(size, screen.X / WIDE) -- so that two lanes fit side by side
 		end
