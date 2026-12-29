@@ -1,5 +1,6 @@
 """blender -b -P tools/build.py -- <stage> [part ...]
-stages: preview (untextured renders) | check (fit test of every combination) | bake [parts] | export | render"""
+stages: preview (untextured renders) | check [bases] (fit test of every combination) | check-twin | bake [parts] | export | render
+export = export-parts [parts] + export-tanks [tanks] + blend [tanks|tank_kit], which can run side by side"""
 import bpy, bmesh, sys, os, json, math, itertools, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -8,6 +9,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform
 from meshlib import *
 from parts import PARTS, TANKS, FAR
+from parts2 import BEASTS
 import materials as MT
 from build_export import export_sel
 
@@ -118,7 +120,7 @@ def load_kit(textured):
 def smat(s): return Matrix.Translation(s[2]) @ Matrix.Rotation(math.radians(s[3]), 4, 'Z')
 
 
-def resolve(sp, M=Matrix(), yaw=0):
+def resolve(sp, M=Matrix(), yaw=0, yaw2=180):
     """Same rule the game needs: hull drops into the well if it is narrow enough, else it rides on top."""
     out = [(sp['base'], M)]; base = {s[0]: s for s in SOCK[sp['base']]}; B, H = PARTS[sp['base']], PARTS[sp['hull']]
     low = H['bottomWidth'] <= B['wellWidth']; hm = M @ smat(base['Hull_Low' if low else 'Hull_High'])
@@ -127,10 +129,18 @@ def resolve(sp, M=Matrix(), yaw=0):
     if sp.get('turret'):
         t = next(s for s in SOCK[sp['hull']] if s[1] == 'Turret'); tm = hm @ smat(t) @ Matrix.Rotation(math.radians(yaw), 4, 'Z')
         out.append((sp['turret'], tm)); holders.append((sp['turret'], tm))
+    if sp.get('turret2'):
+        t = next((s for s in SOCK[sp['hull']] if s[0] == 'Turret_2'), None)
+        if t: tm = hm @ smat(t) @ Matrix.Rotation(math.radians(yaw2), 4, 'Z'); out.append((sp['turret2'], tm)); holders.append((sp['turret2'], tm))
     if sp.get('sponson'):
-        for s in 'LR': sm = M @ smat(base['Sponson_'+s]); out.append((f"{sp['sponson']}_{s}", sm)); holders.append((f"{sp['sponson']}_{s}", sm))
-    for h, m in holders:
+        for s in 'LR':
+            q = base['Sponson_'+s]
+            if B.get('sponsonFollowsHull'): q = (*q[:2], (math.copysign(max(abs(q[2][0]), H['sideX']), q[2][0]), *q[2][1:]), q[3])
+            sm = M @ smat(q); out.append((f"{sp['sponson']}_{s}", sm)); holders.append((f"{sp['sponson']}_{s}", sm))
+    for hi, (h, m) in enumerate(holders):
+        second = sp.get('turret2') and hi == 1+bool(sp.get('turret')) and h == sp['turret2']
         for s in SOCK[h]:
+            if s[1] == 'Gun' and second and sp.get('turret2Gun'): out.append((sp['turret2Gun'], m @ smat(s))); continue
             if s[1] == 'Gun' and h.startswith('Turret') and sp.get('turretGun') is False: continue
             if s[1] == 'Gun' and sp.get('gun'): out.append(((sp.get('turretGunPart') or sp['gun']) if h.startswith('Turret') else sp['gun'], m @ smat(s)))
             if s[1] == 'MG' and sp.get('mg'): out.append((sp['mg'], m @ smat(s)))
@@ -170,7 +180,9 @@ def stage(cam, target, lens=50, res=(1400, 900), spp=48, ground=60):
     c = bpy.data.cameras.new('C'); c.lens = lens; co = bpy.data.objects.new('C', c); co.location = cam; co.rotation_euler = (Vector(target)-Vector(cam)).to_track_quat('-Z', 'Y').to_euler(); s.collection.objects.link(co); s.camera = co
 
 
+DRAFT = os.environ.get('DRAFT')
 def shoot(path):
+    if DRAFT: bpy.context.scene.render.resolution_percentage = 60; bpy.context.scene.cycles.samples = 5
     os.makedirs(os.path.dirname(path), exist_ok=True); bpy.context.scene.render.filepath = path; bpy.ops.render.render(write_still=True)
 
 
@@ -178,20 +190,27 @@ def clear():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 
 
+DIST = {'RenaultFT': 7.6, 'MarkIV': 12.6, 'A7V': 11.6, 'SaintChamond': 15, 'SchneiderCA1': 9.6, 'Whippet': 9.6, 'Fiat2000': 12.4, 'LKII': 8.2, 'MarkVIII': 14.8, 'Char2C': 15.2, 'MarkI': 13.4}
+
+
+def lineup(items, path, cols, dx, dy, cam, target, lens, res, spp, turn=-32):
+    clear(); 
+    for i, (n, sp) in enumerate(items.items()): place(resolve(sp), name=n).matrix_world = Matrix.Translation(((i % cols)*dx, -(i//cols)*dy, 0)) @ Rz(turn)
+    stage(cam, target, lens=lens, res=res, spp=spp, ground=200); shoot(path)
+
+
 def renders(outdir, spp=48, only=None):
-    D = {'RenaultFT': 7.6, 'MarkIV': 12.6, 'A7V': 11.6}
-    for t, sp in TANKS.items():
-        if only and t not in only: continue
+    """only: tank names, front | rear, lineup, beasts, or one beast's name"""
+    only = only or []; pick = [t for t in only if t in TANKS] or (list(TANKS) if not only or not {'lineup', 'beasts'} & set(only) and not any(o in BEASTS for o in only) else [])
+    for t in pick:
         for v, a in (('front', 48), ('rear', 215)):
-            if only and v not in only and {'front', 'rear'} & set(only): continue
-            clear(); place(resolve(sp)); d = D[t]; r = math.radians(a)
-            stage((d*math.cos(r), d*math.sin(r), d*.36), (0, 0, 1.05), res=(1300, 850), spp=spp); shoot(f'{outdir}/{t}_{v}.png')
-    if only and 'grid' not in only: return
-    clear(); i = 0
-    for r, (b, h) in enumerate(itertools.product(KIND('Base'), KIND('Hull'))):
-        for c, t in enumerate(KIND('Turret')):
-            place(resolve(combo(b, h, t, i)), name=f'C{i}').matrix_world = Matrix.Translation(((r//3)*17+c*5.6, -(r % 3)*10.5, 0)) @ Rz(-28); i += 1
-    stage((22.5, 42, 33), (22.5, -9, 0), lens=33, res=(2400, 1150), spp=spp, ground=200); shoot(f'{outdir}/all_27_combinations.png')
+            if {'front', 'rear'} & set(only) and v not in only: continue
+            clear(); place(resolve(TANKS[t])); d = DIST[t]; r = math.radians(a)
+            stage((d*math.cos(r), d*math.sin(r), d*.36), (0, 0, 1.05 if d < 14 else 1.4), res=(1300, 850), spp=spp); shoot(f'{outdir}/{t}_{v}.png')
+    for t in only:
+        if t in BEASTS: clear(); place(resolve(BEASTS[t])); r = math.radians(48); stage((13*math.cos(r), 13*math.sin(r), 4.7), (0, 0, 1.4), res=(1300, 850), spp=spp); shoot(f'{outdir}/beast_{t}.png')
+    if not only or 'lineup' in only: lineup(TANKS, f'{outdir}/all_tanks.png', 4, 8.6, 12.5, (12.5, 31, 21), (12.5, -9.5, 0), 34, (2400, 1500), spp)
+    if not only or 'beasts' in only: lineup(BEASTS, f'{outdir}/beasts.png', 3, 9.0, 12, (9, 21, 12.5), (9, -5.0, .6), 34, (2200, 1250), spp)
 
 
 # ------------------------------------------------------------------ fit test
@@ -204,34 +223,50 @@ def world_bvh(items):
     return BVHTree.FromPolygons(vs, fs)
 
 
-def check():
-    bad = 0; n = 0
-    for b, h in itertools.product(KIND('Base'), KIND('Hull')):
-        sp = dict(base=b, hull=h); asm = resolve(sp); hull = world_bvh([a for a in asm if a[0] == h and True])
-        tr = BVHTree.FromPolygons(*(lambda L: ([v.co for me in L for v in me.vertices], [[i+k for i in p.vertices] for me, k in zip(L, [0, len(L[0].vertices)]) for p in me.polygons]))([me for s, me, _ in OBJ[b] if s in ('Track_L', 'Track_R')]))
-        hit = len(hull.overlap(tr)); print(f'{b:16s} {h:15s} hull/track overlaps: {hit}'); bad += bool(hit)
+MOV = {}
+def swept(t, g, yaw, lift=.025):
+    """Turret with its guns, turned by yaw, in the coordinates of its ring."""
+    if (t, g, yaw) not in MOV:
+        items = [(t, Matrix())]+[(g if s[1] == 'Gun' else 'MG_Lewis', smat(s)) for s in SOCK[t]]
+        R = Matrix.Translation((0, 0, lift)) @ Matrix.Rotation(math.radians(yaw), 4, 'Z'); MOV[t, g, yaw] = world_bvh([(p, R @ m) for p, m in items])
+    return MOV[t, g, yaw]
+
+
+def check(bases):
+    bad = n = 0; pairs = list(itertools.product(bases, KIND('Hull')))
+    for b, h in pairs:
+        sp = dict(base=b, hull=h); asm = resolve(sp); hull = world_bvh([a for a in asm if a[0] == h])
+        vs, fs = [], []
+        for sfx, me, _ in OBJ[b]:
+            if sfx in ('Track_L', 'Track_R'): k = len(vs); vs += [v.co for v in me.vertices]; fs += [[i+k for i in p.vertices] for p in me.polygons]
+        hit = len(hull.overlap(BVHTree.FromPolygons(vs, fs))); print(f'{b:18s} {h:18s} hull/track overlaps: {hit}'); bad += bool(hit)
         for s in KIND('Sponson'):
-            a2 = resolve(dict(sp, sponson=s, gun='Gun_Nordenfelt57', mg='MG_Lewis')); 
-            i = [a[0].startswith('Sponson') for a in a2].index(True)
-            mv = []   # sponsons and their guns, nudged 11 cm outward: door handles and straps on the hull side may vanish inside a sponson
-            for p, m in a2:
-                x = m.translation.x; own = p.startswith('Sponson') or (not p.startswith(('Base', 'Hull', 'Riser')) and any((sm.inverted() @ m).translation.length < 1.3 and abs(m.translation.z-sm.translation.z) < .1 for q_, sm in a2 if q_.startswith('Sponson')))
+            a2 = resolve(dict(sp, sponson=s, gun='Gun_FieldGun75', mg='MG_Lewis')); mv = []
+            for p, m in a2:   # sponsons and their guns, nudged 11 cm outward: door handles and straps on the hull side may vanish inside a sponson
+                x = m.translation.x; own = p.startswith('Sponson') or (not p.startswith(('Base', 'Hull', 'Riser')) and any((sm.inverted() @ m).translation.length < 1.35 and abs(m.translation.z-sm.translation.z) < .1 and (m.translation.x > 0) == (sm.translation.x > 0) and abs(x) > abs(sm.translation.x) for q_, sm in a2 if q_.startswith('Sponson')))
                 if own: mv.append((p, Matrix.Translation((.11 if x > 0 else -.11, 0, 0)) @ m))
-            rest = [a for a in a2 if not a[0].startswith('Base') and not any(a[0] == p and (a[1].translation-m.translation).length < .12 for p, m in mv)]
-            wb = world_bvh(rest); q = len(world_bvh(mv).overlap(wb))
-            if q:
-                near = {rp: len(world_bvh(mv).overlap(world_bvh([(rp, rm)]))) for rp, rm in rest}
-                print(f'   {s} touches: ', {k: v for k, v in near.items() if v}); bad += 1
-        for t, g in itertools.product(KIND('Turret'), KIND('Gun')):
-            st = world_bvh([a for a in resolve(dict(sp, extras={}, mg='MG_Lewis')) if a[0] != 'x']); hits = []
-            for yaw in range(0, 360, 10):
-                al = resolve(dict(sp, turret=t, gun=g, mg='MG_Lewis'), yaw=yaw); i = [a[0] for a in al].index(t); tm = al[i][1]
-                mv = [al[i]] + [(p, m) for p, m in al[i+1:] if (tm.inverted() @ m).translation.length < 1.2]
-                lift = Matrix.Translation((0, 0, .025)); n += 1
-                mvb = world_bvh([(p, lift @ m) for p, m in mv])
-                if mvb.overlap(st): hits.append(yaw)
-            if hits: bad += 1; print(f'   BLOCKED {t} + {g}: yaw {hits}')
-    print(f'checked {n} turret poses, problems: {bad}')
+            rest = [a for a in a2 if not a[0].startswith('Base') and not any(a[0] == p and (a[1].translation-m.translation).length < .12 for p, m in mv)]; mb = world_bvh(mv)
+            near = {rp: k for rp, rm in rest if (k := len(mb.overlap(world_bvh([(rp, rm)]))))}
+            if near: print(f'   SPONSON {s} touches:', near); bad += 1
+        # turrets: everything else, seen from each turret ring. Sponsons are always below, so they are left out here
+        hm = next(m for p, m in asm if p == h); full = resolve(dict(sp, gun='Gun_FieldGun75', mg='MG_Lewis'))
+        for q in [s for s in SOCK[h] if s[1] == 'Turret']:
+            inv = (hm @ smat(q)).inverted(); st = world_bvh([(p, inv @ m) for p, m in full])
+            for t, g in itertools.product(KIND('Turret'), KIND('Gun')):
+                hits = [y for y in range(0, 360, 10) if swept(t, g, y).overlap(st)]; n += 36
+                if hits: bad += 1; print(f'   BLOCKED {q[0]} {t} + {g}: yaw {hits}')
+    print(f'checked {len(pairs)} base/hull pairs, {n} turret poses, problems: {bad}')
+
+
+def check_twin():
+    """Two-turret hulls: the front turret's gun at every angle against the rear turret pointing at it, and the other way round."""
+    bad = 0; h = 'Hull_Char2C'; A, B = [Vector(s[2]) for s in SOCK[h] if s[1] == 'Turret']; T = KIND('Turret')
+    for t1, t2 in itertools.product(T, T):
+        for g in KIND('Gun'):
+            def at(o, t, y): return world_bvh([(p, Matrix.Translation(o) @ Matrix.Rotation(math.radians(y), 4, 'Z') @ m) for p, m in [(t, Matrix())]+[(g if s[1] == 'Gun' else 'MG_Lewis', smat(s)) for s in SOCK[t]]])
+            f = [at(A, t1, y) for y in (0, 150, 165, 180, 195, 210)]; r = [at(B, t2, y) for y in (180, -30, -15, 0, 15, 30)]
+            if any(x.overlap(y) for x in f for y in r): bad += 1; print('TWIN', t1, t2, g)
+    print('twin turret problems:', bad)
 
 
 # ------------------------------------------------------------------ baking
@@ -283,26 +318,29 @@ def full_part(part, coll):
     return root
 
 
-def export_tanks():
+def export_tanks(only=()):
     os.makedirs(f'{OUT}/tanks', exist_ok=True)
     for t, sp in TANKS.items():
+        if only and t not in only: continue
         clear(); r = place(resolve(sp), name=t); bpy.context.view_layer.update(); tris = sum(sum(len(f.vertices)-2 for f in o.data.polygons) for o in r.children_recursive if o.type == 'MESH'); print('TANK', t, 'tris', tris, 'meshes', sum(o.type == 'MESH' for o in r.children_recursive))
         # FBX axis conversion breaks on nested empties: hang every mesh directly under the root
         for o in [o for o in r.children_recursive if o.type == 'MESH']: m = o.matrix_world.copy(); o.parent = r; o.matrix_parent_inverse = Matrix(); o.matrix_basis = m
         for o in [o for o in r.children_recursive if o.type != 'MESH']: bpy.data.objects.remove(o)
         bpy.ops.object.select_all(action='DESELECT'); studs(r); export_sel(f'{OUT}/tanks/{t}')
 
-def export():
-    reset(); load_kit(True); cat = dict(unitsPerStudMetres=STUD, axes='Roblox: +X right, +Y up, -Z forward. Positions in studs, yaw in degrees about +Y.', parts={}, tanks=TANKS,
+def export_parts(only=()):
+    """Always writes the full catalog; only = parts whose model files to write."""
+    reset(); load_kit(True); cat = dict(unitsPerStudMetres=STUD, axes='Roblox: +X right, +Y up, -Z forward. Positions in studs, yaw in degrees about +Y.', parts={}, tanks=TANKS, beasts=BEASTS,
         rules=dict(hull='bottomWidth <= base.wellWidth -> mount at Hull_Low, else at Hull_High and add base.riser at Hull_Low',
-                   sockets='a part fits a socket when part.slot equals socket.type; MGs also fit Gun sockets; Sponson_*_L/_R go on SponsonL/SponsonR'))
+                   sockets='a part fits a socket when part.slot equals socket.type; MGs also fit Gun sockets; Roof parts fit an empty Turret socket; Sponson_*_L/_R go on SponsonL/SponsonR',
+                   sponsons='if base.sponsonFollowsHull, move each sponson out to |x| = max(socket x, hull.sideX)', turret2='only hulls with a Turret_2 socket take a second turret'))
     big = 0
     for part in OBJ:
         key = part if part in PARTS else part[:-2]; p = PARTS[key]; clear(); r = full_part(part, bpy.context.scene.collection)
         for o in r.children:
             if o.name.endswith('TrackLink'): o.location = (0, 0, 0)
         tl = [o for o in r.children if o.name.endswith('TrackLink')]
-        d = f"{OUT}/parts/{p['slot']}"; os.makedirs(d, exist_ok=True); bpy.context.view_layer.update()
+        d = f"{OUT}/parts/{p['slot']}"; skip = only and key not in only; os.makedirs(d, exist_ok=True); bpy.context.view_layer.update()
         meshes = {}
         for sfx, me, lm in OBJ[part]:
             t = sum(len(f.vertices)-2 for f in me.polygons); big = max(big, t); assert t < 20000, (part, sfx, t)
@@ -311,16 +349,20 @@ def export():
         a = np.array(cs); size = (a.max(0)-a.min(0))/STUD
         cat['parts'][part] = dict(slot={'L': 'SponsonL', 'R': 'SponsonR'}[part[-1]] if p.get('mirror') else p['slot'], file=f"parts/{p['slot']}/{part}", texture=key, size=[round(float(size[i]), 2) for i in (0, 2, 1)],
             tris=sum(m['tris'] for k, m in meshes.items() if not k.endswith('TrackLink')), meshes=meshes, sockets=[dict(name=s[0], type=s[1], pos=rbx(s[2]), yaw=s[3]) for s in SOCK[part]],
-            **{k: round(p[k]/STUD, 3) for k in ('bottomWidth', 'wellWidth') if k in p}, **({'riser': p['riser']} if 'riser' in p else {}))
+            **{k: round(p[k]/STUD, 3) for k in ('bottomWidth', 'wellWidth', 'sideX') if k in p}, **({'sponsonFollowsHull': True} if p.get('sponsonFollowsHull') else {}), **({'riser': p['riser']} if 'riser' in p else {}))
         if 'track' in p:
             tr = p['track']; cat['parts'][part]['trackPath'] = dict(x=round(tr['x']/STUD, 3), linkMesh=f'{part}_TrackLink', points=[rbx((0, q.x, q.y))[1:] for q in belt_nodes(tr['circles'], tr['pitch'])], pointAxes='[Y, Z]')
+        if skip: continue
         bpy.ops.object.select_all(action='DESELECT'); studs(r)
         for o in tl: o.hide_render = False
         export_sel(f'{d}/{part}')
-    json.dump(cat, open(f'{OUT}/catalog.json', 'w'), indent=1); print('largest mesh tris', big)
-    export_tanks()
-    # editable sources, in metres
+    tmp = f'{OUT}/catalog.{os.getpid()}.tmp'; json.dump(cat, open(tmp, 'w'), indent=1); os.replace(tmp, f'{OUT}/catalog.json'); print('largest mesh tris', big)
+
+
+def blends(only=()):
+    """Editable sources, in metres."""
     for t, sp in list(TANKS.items())+[('tank_kit', None)]:
+        if only and t not in only: continue
         reset(); load_kit(True); clear()
         if sp: place(resolve(sp), name=t)
         else:
@@ -328,7 +370,7 @@ def export():
             for part in OBJ:
                 sl = PARTS[part if part in PARTS else part[:-2]]['slot']; c = bpy.data.collections.get(sl)
                 if not c: c = bpy.data.collections.new(sl); bpy.context.scene.collection.children.link(c)
-                i = x.get(sl, 0); x[sl] = i+1; r = full_part(part, c); r.location = (i*5, -10*['Base', 'Riser', 'Hull', 'Turret', 'Sponson', 'Gun', 'MG'].index(sl) if sl in ('Base', 'Riser', 'Hull', 'Turret', 'Sponson', 'Gun', 'MG') else -70-3*len(x), 0)
+                i = x.get(sl, 0); x[sl] = i+1; r = full_part(part, c); r.location = (i*5.5, -14*['Base', 'Riser', 'Hull', 'Turret', 'Sponson', 'Gun', 'MG'].index(sl) if sl in ('Base', 'Riser', 'Hull', 'Turret', 'Sponson', 'Gun', 'MG') else -100-3*len(x), 0)
         bpy.ops.outliner.orphans_purge(do_recursive=True); 
         path = f'{OUT}/tanks/{t}.blend' if sp else f'{OUT}/tank_kit.blend'
         bpy.context.preferences.filepaths.save_version = 0; bpy.ops.wm.save_as_mainfile(filepath=path, compress=True)
@@ -336,9 +378,12 @@ def export():
 
 
 a = sys.argv[sys.argv.index('--')+1:]
-if a[0] == 'preview': reset(); load_kit(False); renders(a[1], 16)
-if a[0] == 'check': reset(); load_kit(False); check()
+if a[0] == 'preview': reset(); load_kit(False); renders(a[1], 16, a[2:])
+if a[0] == 'check': reset(); load_kit(False); check(a[1:] or KIND('Base')); (len(a) > 1 or check_twin())
+if a[0] == 'check-twin': reset(); load_kit(False); check_twin()
 if a[0] == 'bake': bake(a[1:] or list(PARTS))
-if a[0] == 'export': export()
-if a[0] == 'export-tanks': reset(); load_kit(True); export_tanks()
+if a[0] == 'export' and not a[1:]: export_parts(); export_tanks(); blends()
+if a[0] == 'export-parts': export_parts(a[1:])
+if a[0] == 'export-tanks': reset(); load_kit(True); export_tanks(a[1:])
+if a[0] == 'blend': blends(a[1:])
 if a[0] == 'render': reset(); load_kit(True); renders(PREV, 16, a[1:])
