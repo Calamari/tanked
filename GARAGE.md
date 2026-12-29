@@ -6,7 +6,8 @@ and builds a tank on it. The place is saved on Roblox (place id 91242042086117),
 
 ## Playing
 
-Point at a part or at a round marker and click. A menu shows every part that fits there.
+Point at a part or at a round marker and click. A menu shows every part that fits there,
+unlocked ones first. Clicking a locked part opens the tech tree at that part.
 
 | | Keyboard and mouse | Gamepad | Touch |
 |---|---|---|---|
@@ -41,4 +42,4 @@ garage sees their own. The battle can build the same tank on the server with `Ta
 The menu only offers parts whose model is in `TankKit`. A new part needs its texts in `tools/garage_catalog.py` and its
 numbers in `game/training/TankStats.luau`. The Char 2C hull has a second turret mount, slot `Turret2`.
 
-Builds are not saved between visits yet.
+The tank is saved between visits, together with the parts a player has earned: see [PROGRESS.md](PROGRESS.md).

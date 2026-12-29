@@ -192,12 +192,15 @@ player:GetAttributeChangedSignal("Scrap"):Connect(function()
 	refresh()
 end)
 player:GetAttributeChangedSignal("Research"):Connect(refresh)
-player:GetAttributeChangedSignal("ProgressSaved"):Connect(function()
+
+local function warnUnsaved()
 	if player:GetAttribute("ProgressSaved") == false then
 		letGo(say("Your progress can't be saved right now", Color3.fromRGB(255, 130, 90)))
 	end
-end)
+end
+player:GetAttributeChangedSignal("ProgressSaved"):Connect(warnUnsaved)
 readScrap()
 refresh()
 place()
 label()
+warnUnsaved() -- it may have been set before this script ran
