@@ -52,6 +52,124 @@ C.Base_A7V = { slot = "Base", title = "A7V", blurb = "Wide armoured skirt",
 		Base_A7V_Track_R = { { 3.571, 1.893, 0.071 }, { 1.786, 3.75, 19.743 } },
 	},
 }
+C.Base_SaintChamond = { slot = "Base", title = "Saint-Chamond", blurb = "Short tracks",
+	wellWidth = 0,
+	sponsonFollowsHull = true,
+	sockets = {
+		{ "Hull_High", "Hull", { 0, 4, 0 }, 0 },
+		{ "Sponson_L", "SponsonL", { -4.75, 4, 0 }, 0 },
+		{ "Sponson_R", "SponsonR", { 4.75, 4, 0 }, 0 },
+	},
+	meshes = {
+		Base_SaintChamond_Body = { { 0, 2.146, 0.226 }, { 9.529, 3.707, 20.096 } },
+		Base_SaintChamond_Idler_L = { { -3.571, 2.143, -8.214 }, { 0.723, 2.679, 2.679 } },
+		Base_SaintChamond_Idler_R = { { 3.571, 2.143, -8.214 }, { 0.723, 2.679, 2.679 } },
+		Base_SaintChamond_Sprocket_L = { { -3.571, 2.143, 8.393 }, { 0.723, 2.8, 2.8 } },
+		Base_SaintChamond_Sprocket_R = { { 3.571, 2.143, 8.393 }, { 0.723, 2.8, 2.8 } },
+		Base_SaintChamond_Track_L = { { -3.571, 1.938, 0.086 }, { 1.5, 3.875, 19.852 } },
+		Base_SaintChamond_Track_R = { { 3.571, 1.938, 0.086 }, { 1.5, 3.875, 19.852 } },
+	},
+}
+C.Base_Schneider = { slot = "Base", title = "Schneider CA1", blurb = "Narrow tractor tracks",
+	wellWidth = 0,
+	sponsonFollowsHull = true,
+	sockets = {
+		{ "Hull_High", "Hull", { 0, 3.929, 0 }, 0 },
+		{ "Sponson_L", "SponsonL", { -3.571, 4, 0 }, 0 },
+		{ "Sponson_R", "SponsonR", { 3.571, 4, 0 }, 0 },
+	},
+	meshes = {
+		Base_Schneider_Body = { { 0, 2.11, 0.089 }, { 7.143, 3.637, 16.25 } },
+		Base_Schneider_Idler_L = { { -2.714, 2.143, -6.786 }, { 0.723, 2.536, 2.536 } },
+		Base_Schneider_Idler_R = { { 2.714, 2.143, -6.786 }, { 0.723, 2.536, 2.536 } },
+		Base_Schneider_Sprocket_L = { { -2.714, 1.929, 6.429 }, { 0.723, 2.386, 2.386 } },
+		Base_Schneider_Sprocket_R = { { 2.714, 1.929, 6.429 }, { 0.723, 2.386, 2.386 } },
+		Base_Schneider_Track_L = { { -2.714, 1.897, -0.227 }, { 1.286, 3.759, 16.285 } },
+		Base_Schneider_Track_R = { { 2.714, 1.897, -0.227 }, { 1.286, 3.759, 16.285 } },
+	},
+}
+C.Base_Whippet = { slot = "Base", title = "Whippet", blurb = "Quick, with mud chutes",
+	wellWidth = 5.071,
+	riser = "Riser_Whippet",
+	sockets = {
+		{ "Hull_Low", "Hull", { 0, 2.214, 0 }, 0 },
+		{ "Hull_High", "Hull", { 0, 5.214, 0 }, 0 },
+		{ "Sponson_L", "SponsonL", { -4.75, 3, 0.357 }, 0 },
+		{ "Sponson_R", "SponsonR", { 4.75, 3, 0.357 }, 0 },
+	},
+	meshes = {
+		Base_Whippet_Body = { { 0, 2.473, 0.036 }, { 10.107, 3.768, 20.643 } },
+		Base_Whippet_Track_L = { { -3.679, 2.468, 0.039 }, { 1.786, 4.828, 21.69 } },
+		Base_Whippet_Track_R = { { 3.679, 2.468, 0.039 }, { 1.786, 4.828, 21.69 } },
+	},
+}
+C.Base_Fiat2000 = { slot = "Base", title = "Fiat 2000", blurb = "Slow and sturdy",
+	wellWidth = 0,
+	sponsonFollowsHull = true,
+	sockets = {
+		{ "Hull_High", "Hull", { 0, 5, 0 }, 0 },
+		{ "Sponson_L", "SponsonL", { -5.429, 5, 0 }, 0 },
+		{ "Sponson_R", "SponsonR", { 5.429, 5, 0 }, 0 },
+	},
+	meshes = {
+		Base_Fiat2000_Body = { { 0, 2.647, 0 }, { 11.4, 4.706, 25.357 } },
+		Base_Fiat2000_Idler_L = { { -4.357, 2.929, -10.786 }, { 0.723, 3.036, 3.036 } },
+		Base_Fiat2000_Idler_R = { { 4.357, 2.929, -10.786 }, { 0.723, 3.036, 3.036 } },
+		Base_Fiat2000_Sprocket_L = { { -4.357, 2.929, 10.786 }, { 0.723, 3.145, 3.145 } },
+		Base_Fiat2000_Sprocket_R = { { 4.357, 2.929, 10.786 }, { 0.723, 3.145, 3.145 } },
+		Base_Fiat2000_Track_L = { { -4.357, 2.42, -0.014 }, { 1.607, 4.839, 25.193 } },
+		Base_Fiat2000_Track_R = { { 4.357, 2.42, -0.014 }, { 1.607, 4.839, 25.193 } },
+	},
+}
+C.Base_LKII = { slot = "Base", title = "LK II", blurb = "Light, armoured sides",
+	wellWidth = 3.643,
+	riser = "Riser_LKII",
+	sockets = {
+		{ "Hull_Low", "Hull", { 0, 1.714, 0 }, 0 },
+		{ "Hull_High", "Hull", { 0, 4.714, 0 }, 0 },
+		{ "Sponson_L", "SponsonL", { -3.393, 2.857, 0.357 }, 0 },
+		{ "Sponson_R", "SponsonR", { 3.393, 2.857, 0.357 }, 0 },
+	},
+	meshes = {
+		Base_LKII_Body = { { 0, 2.345, 0.145 }, { 7.329, 4.131, 14.932 } },
+		Base_LKII_Idler_L = { { -2.571, 2.357, -7.071 }, { 0.723, 2.536, 2.536 } },
+		Base_LKII_Idler_R = { { 2.571, 2.357, -7.071 }, { 0.723, 2.536, 2.536 } },
+		Base_LKII_Sprocket_L = { { -2.571, 2.143, 7.143 }, { 0.723, 2.662, 2.662 } },
+		Base_LKII_Sprocket_R = { { 2.571, 2.143, 7.143 }, { 0.723, 2.662, 2.662 } },
+		Base_LKII_Track_L = { { -2.571, 2.008, 0.057 }, { 1.071, 3.979, 17.436 } },
+		Base_LKII_Track_R = { { 2.571, 2.008, 0.057 }, { 1.071, 3.979, 17.436 } },
+	},
+}
+C.Base_MarkVIII = { slot = "Base", title = "Mark VIII", blurb = "The longest rhomboid",
+	wellWidth = 7.071,
+	riser = "Riser_MarkVIII",
+	sockets = {
+		{ "Hull_Low", "Hull", { 0, 4.929, 0 }, 0 },
+		{ "Hull_High", "Hull", { 0, 9.071, 0 }, 0 },
+		{ "Sponson_L", "SponsonL", { -6.357, 5.071, -1.607 }, 0 },
+		{ "Sponson_R", "SponsonR", { 6.357, 5.071, -1.607 }, 0 },
+	},
+	meshes = {
+		Base_MarkVIII_Body = { { 0, 4.5, 0.125 }, { 13.321, 7.786, 35.679 } },
+		Base_MarkVIII_Track_L = { { -4.946, 4.495, 0.139 }, { 2.357, 8.846, 36.707 } },
+		Base_MarkVIII_Track_R = { { 4.946, 4.495, 0.139 }, { 2.357, 8.846, 36.707 } },
+	},
+}
+C.Base_Char2C = { slot = "Base", title = "Char 2C", blurb = "For the biggest tanks",
+	wellWidth = 6.214,
+	riser = "Riser_Char2C",
+	sockets = {
+		{ "Hull_Low", "Hull", { 0, 3.929, 0 }, 0 },
+		{ "Hull_High", "Hull", { 0, 7.5, 0 }, 0 },
+		{ "Sponson_L", "SponsonL", { -5.357, 5, -0.714 }, 0 },
+		{ "Sponson_R", "SponsonR", { 5.357, 5, -0.714 }, 0 },
+	},
+	meshes = {
+		Base_Char2C_Body = { { 0, 3.482, 0.214 }, { 11.321, 6.392, 34.929 } },
+		Base_Char2C_Track_L = { { -4.214, 3.684, 0.202 }, { 1.786, 7.368, 36.189 } },
+		Base_Char2C_Track_R = { { 4.214, 3.684, 0.202 }, { 1.786, 7.368, 36.189 } },
+	},
+}
 C.Riser_RenaultFT = { slot = "Riser", title = "Riser_RenaultFT", blurb = "",
 	sockets = {
 	},
@@ -66,8 +184,37 @@ C.Riser_MarkIV = { slot = "Riser", title = "Riser_MarkIV", blurb = "",
 		Riser_MarkIV_Body = { { 0, 2, 0.714 }, { 7.071, 4, 19.643 } },
 	},
 }
+C.Riser_Whippet = { slot = "Riser", title = "Riser_Whippet", blurb = "",
+	sockets = {
+	},
+	meshes = {
+		Riser_Whippet_Body = { { 0, 1.5, 0.179 }, { 5.286, 3, 16.429 } },
+	},
+}
+C.Riser_LKII = { slot = "Riser", title = "Riser_LKII", blurb = "",
+	sockets = {
+	},
+	meshes = {
+		Riser_LKII_Body = { { 0, 1.5, 0.179 }, { 3.857, 3, 12.857 } },
+	},
+}
+C.Riser_MarkVIII = { slot = "Riser", title = "Riser_MarkVIII", blurb = "",
+	sockets = {
+	},
+	meshes = {
+		Riser_MarkVIII_Body = { { 0, 2.071, 0.714 }, { 7.214, 4.143, 24.643 } },
+	},
+}
+C.Riser_Char2C = { slot = "Riser", title = "Riser_Char2C", blurb = "",
+	sockets = {
+	},
+	meshes = {
+		Riser_Char2C_Body = { { 0, 1.786, 0.179 }, { 6.357, 3.571, 27.857 } },
+	},
+}
 C.Hull_RenaultFT = { slot = "Hull", title = "Renault FT", blurb = "Narrow and low",
 	bottomWidth = 3.571,
+	sideX = 1.768,
 	sockets = {
 		{ "Turret", "Turret", { 0, 3.929, -1.071 }, 0 },
 	},
@@ -77,6 +224,7 @@ C.Hull_RenaultFT = { slot = "Hull", title = "Renault FT", blurb = "Narrow and lo
 }
 C.Hull_MarkIV = { slot = "Hull", title = "Mark IV", blurb = "Cab with 1 MG mount",
 	bottomWidth = 6.857,
+	sideX = 3.393,
 	sockets = {
 		{ "Turret", "Turret", { 0, 4.071, 1.964 }, 0 },
 		{ "MG_1", "MG", { 0, 3.321, -8.679 }, 0 },
@@ -87,6 +235,7 @@ C.Hull_MarkIV = { slot = "Hull", title = "Mark IV", blurb = "Cab with 1 MG mount
 }
 C.Hull_A7V = { slot = "Hull", title = "A7V", blurb = "1 gun, 6 MG mounts",
 	bottomWidth = 10.857,
+	sideX = 5.429,
 	sockets = {
 		{ "Turret", "Turret", { 0, 5.179, -0.893 }, 0 },
 		{ "Gun_1", "Gun", { 0, 2.214, -12.5 }, 0 },
@@ -99,6 +248,105 @@ C.Hull_A7V = { slot = "Hull", title = "A7V", blurb = "1 gun, 6 MG mounts",
 	},
 	meshes = {
 		Hull_A7V_Body = { { 0, 2.654, 0 }, { 11.436, 5.307, 25.946 } },
+	},
+}
+C.Hull_SaintChamond = { slot = "Hull", title = "Saint-Chamond", blurb = "1 gun, 4 MG mounts",
+	bottomWidth = 8.929,
+	sideX = 4.75,
+	sockets = {
+		{ "Turret", "Turret", { 0, 4.893, 1.25 }, 0 },
+		{ "Gun_1", "Gun", { 0, 2.607, -14.821 }, 0 },
+		{ "MG_1", "MG", { 2.536, 2.5, -14.821 }, 0 },
+		{ "MG_2", "MG", { 4.75, 2.643, -3.393 }, -90 },
+		{ "MG_3", "MG", { -4.75, 2.643, -3.393 }, 90 },
+		{ "MG_4", "MG", { 0, 2.607, 12.857 }, 180 },
+	},
+	meshes = {
+		Hull_SaintChamond_Body = { { 0, 2.612, -0.903 }, { 10.079, 5.348, 28.098 } },
+	},
+}
+C.Hull_Schneider = { slot = "Hull", title = "Schneider CA1", blurb = "1 gun, 2 MG mounts",
+	bottomWidth = 7.143,
+	sideX = 3.571,
+	sockets = {
+		{ "Turret", "Turret", { 0, 4.571, -0.179 }, 0 },
+		{ "Gun_1", "Gun", { 2.179, 2, -7.571 }, 0 },
+		{ "MG_1", "MG", { 3.786, 2.607, 0.536 }, -90 },
+		{ "MG_2", "MG", { -3.786, 2.607, 0.536 }, 90 },
+	},
+	meshes = {
+		Hull_Schneider_Body = { { 0, 2.388, -0.105 }, { 7.643, 4.775, 22.218 } },
+	},
+}
+C.Hull_Whippet = { slot = "Hull", title = "Whippet", blurb = "Rear cab, 4 MG mounts",
+	bottomWidth = 4.929,
+	sideX = 3,
+	sockets = {
+		{ "Turret", "Turret", { 0, 7.179, 5.536 }, 0 },
+		{ "MG_1", "MG", { 0.357, 5.25, 2.143 }, 0 },
+		{ "MG_2", "MG", { 3, 5.179, 6.071 }, -90 },
+		{ "MG_3", "MG", { -3, 5.179, 6.071 }, 90 },
+		{ "MG_4", "MG", { 0, 5.25, 8.929 }, 180 },
+	},
+	meshes = {
+		Hull_Whippet_Body = { { 0, 3.611, -0.179 }, { 6.301, 7.221, 19.132 } },
+	},
+}
+C.Hull_Fiat2000 = { slot = "Hull", title = "Fiat 2000", blurb = "7 MG mounts",
+	bottomWidth = 10.714,
+	sideX = 5.429,
+	sockets = {
+		{ "Turret", "Turret", { 0, 4.714, -0.893 }, 0 },
+		{ "MG_1", "MG", { 4.143, 2.286, -11.554 }, -47 },
+		{ "MG_2", "MG", { -4.143, 2.286, -11.554 }, 47 },
+		{ "MG_3", "MG", { 5.393, 2.571, 0 }, -90 },
+		{ "MG_4", "MG", { -5.393, 2.571, 0 }, 90 },
+		{ "MG_5", "MG", { 4.143, 2.286, 11.554 }, -133 },
+		{ "MG_6", "MG", { -4.143, 2.286, 11.554 }, 133 },
+		{ "MG_7", "MG", { 0, 2.357, 12.786 }, 180 },
+	},
+	meshes = {
+		Hull_Fiat2000_Body = { { 0, 2.379, -0.545 }, { 11.364, 4.757, 26.923 } },
+	},
+}
+C.Hull_LKII = { slot = "Hull", title = "LK II", blurb = "1 rear MG mount",
+	bottomWidth = 3.571,
+	sideX = 2.929,
+	sockets = {
+		{ "Turret", "Turret", { 0, 5.071, 4 }, 0 },
+		{ "MG_1", "MG", { 0, 3.75, 7.643 }, 180 },
+	},
+	meshes = {
+		Hull_LKII_Body = { { 0, 2.557, -0.254 }, { 6.436, 5.114, 16.993 } },
+	},
+}
+C.Hull_MarkVIII = { slot = "Hull", title = "Mark VIII", blurb = "5 MG mounts",
+	bottomWidth = 6.929,
+	sideX = 3.429,
+	sockets = {
+		{ "Turret", "Turret", { 0, 6, -0.357 }, 0 },
+		{ "MG_1", "MG", { 1.429, 4.536, -9.5 }, 0 },
+		{ "MG_2", "MG", { -1.429, 4.536, -9.5 }, 0 },
+		{ "MG_3", "MG", { 3.214, 4.75, 3.571 }, -90 },
+		{ "MG_4", "MG", { -3.214, 4.75, 3.571 }, 90 },
+		{ "MG_5", "MG", { 0, 4.643, 7.714 }, 180 },
+	},
+	meshes = {
+		Hull_MarkVIII_Body = { { 0, 3.125, 0.375 }, { 6.929, 6.25, 28.964 } },
+	},
+}
+C.Hull_Char2C = { slot = "Hull", title = "Char 2C", blurb = "2 turrets, 3 MG mounts",
+	bottomWidth = 6.071,
+	sideX = 3.036,
+	sockets = {
+		{ "Turret", "Turret", { 0, 5.786, -5.536 }, 0 },
+		{ "Turret_2", "Turret", { 0, 4.036, 12.321 }, 0 },
+		{ "MG_1", "MG", { 1.5, 4.5, -11.143 }, 0 },
+		{ "MG_2", "MG", { 3.036, 4.143, -8.75 }, -90 },
+		{ "MG_3", "MG", { -3.036, 4.143, -8.75 }, 90 },
+	},
+	meshes = {
+		Hull_Char2C_Body = { { 0.055, 2.93, 0.357 }, { 6.539, 5.861, 34.714 } },
 	},
 }
 C.Turret_RenaultFT = { slot = "Turret", title = "Renault FT", blurb = "1 gun mount",
@@ -125,6 +373,47 @@ C.Turret_A7V = { slot = "Turret", title = "A7V cupola", blurb = "1 gun, 1 rear M
 	},
 	meshes = {
 		Turret_A7V_Body = { { 0, 1.522, 0 }, { 5.755, 3.043, 6.18 } },
+	},
+}
+C.Turret_Fiat2000 = { slot = "Turret", title = "Fiat 2000", blurb = "Dome, 1 gun mount",
+	sockets = {
+		{ "Gun_1", "Gun", { 0, 1.5, -3.429 }, 0 },
+	},
+	meshes = {
+		Turret_Fiat2000_Body = { { 0, 2.054, 0 }, { 6.894, 4.107, 6.911 } },
+	},
+}
+C.Turret_LKII = { slot = "Turret", title = "LK II", blurb = "1 gun mount",
+	sockets = {
+		{ "Gun_1", "Gun", { 0, 1.321, -2.643 }, 0 },
+	},
+	meshes = {
+		Turret_LKII_Body = { { -0.007, 1.466, 0.098 }, { 5.871, 2.932, 5.966 } },
+	},
+}
+C.Turret_Char2C = { slot = "Turret", title = "Char 2C", blurb = "1 gun, 1 rear MG",
+	sockets = {
+		{ "Gun_1", "Gun", { 0, 1.5, -3.214 }, 0 },
+		{ "MG_1", "MG", { 0, 1.571, 3.071 }, 180 },
+	},
+	meshes = {
+		Turret_Char2C_Body = { { 0, 2.161, 0 }, { 6.753, 4.321, 6.784 } },
+	},
+}
+C.Turret_Char2CRear = { slot = "Turret", title = "Char 2C rear", blurb = "1 gun mount",
+	sockets = {
+		{ "Gun_1", "Gun", { 0, 1.321, -2.357 }, 0 },
+	},
+	meshes = {
+		Turret_Char2CRear_Body = { { 0, 1.661, 0.067 }, { 5.118, 3.321, 5.271 } },
+	},
+}
+C.Turret_Girod = { slot = "Turret", title = "Girod", blurb = "1 gun mount",
+	sockets = {
+		{ "Gun_1", "Gun", { 0, 1.214, -2.5 }, 0 },
+	},
+	meshes = {
+		Turret_Girod_Body = { { 0, 1.696, 0.093 }, { 5.479, 3.393, 5.664 } },
 	},
 }
 C.Sponson_MarkIVMale_L = { slot = "SponsonL", title = "Mark IV Male", blurb = "1 gun, 1 MG",
@@ -154,6 +443,24 @@ C.Sponson_A7VU_L = { slot = "SponsonL", title = "A7V-U", blurb = "1 gun, 1 MG",
 		Sponson_A7VU_L_Body = { { -1.637, 0, 0.178 }, { 3.416, 3.5, 7.405 } },
 	},
 }
+C.Sponson_MarkVIII_L = { slot = "SponsonL", title = "Mark VIII", blurb = "1 gun, 1 MG",
+	sockets = {
+		{ "Gun_1", "Gun", { -1.464, 0, -3.929 }, 0 },
+		{ "MG_1", "MG", { -2.571, 0.143, 1.607 }, 90 },
+	},
+	meshes = {
+		Sponson_MarkVIII_L_Body = { { -1.439, 0, 0.26 }, { 3.021, 3.571, 8.734 } },
+	},
+}
+C.Sponson_KWagen_L = { slot = "SponsonL", title = "K-Wagen", blurb = "1 gun, 1 MG",
+	sockets = {
+		{ "Gun_1", "Gun", { -1.607, 0, -3.821 }, 0 },
+		{ "MG_1", "MG", { -2.786, 0.071, 2.357 }, 130 },
+	},
+	meshes = {
+		Sponson_KWagen_L_Body = { { -1.792, 0, -0.063 }, { 3.727, 3.571, 7.648 } },
+	},
+}
 C.Sponson_MarkIVMale_R = { slot = "SponsonR", title = "Mark IV Male", blurb = "1 gun, 1 MG",
 	sockets = {
 		{ "Gun_1", "Gun", { 1.571, 0, -3.571 }, 0 },
@@ -181,6 +488,24 @@ C.Sponson_A7VU_R = { slot = "SponsonR", title = "A7V-U", blurb = "1 gun, 1 MG",
 		Sponson_A7VU_R_Body = { { 1.637, 0, 0.178 }, { 3.416, 3.5, 7.405 } },
 	},
 }
+C.Sponson_MarkVIII_R = { slot = "SponsonR", title = "Mark VIII", blurb = "1 gun, 1 MG",
+	sockets = {
+		{ "Gun_1", "Gun", { 1.464, 0, -3.929 }, 0 },
+		{ "MG_1", "MG", { 2.571, 0.143, 1.607 }, -90 },
+	},
+	meshes = {
+		Sponson_MarkVIII_R_Body = { { 1.439, 0, 0.26 }, { 3.021, 3.571, 8.734 } },
+	},
+}
+C.Sponson_KWagen_R = { slot = "SponsonR", title = "K-Wagen", blurb = "1 gun, 1 MG",
+	sockets = {
+		{ "Gun_1", "Gun", { 1.607, 0, -3.821 }, 0 },
+		{ "MG_1", "MG", { 2.786, 0.071, 2.357 }, -130 },
+	},
+	meshes = {
+		Sponson_KWagen_R_Body = { { 1.792, 0, -0.063 }, { 3.727, 3.571, 7.648 } },
+	},
+}
 C.Gun_Puteaux37 = { slot = "Gun", title = "Puteaux 37", blurb = "Light 37 mm gun",
 	sockets = {
 	},
@@ -205,6 +530,54 @@ C.Gun_Nordenfelt57 = { slot = "Gun", title = "Nordenfelt", blurb = "57 mm gun",
 		Gun_Nordenfelt57_Body = { { 0, 0, -0.214 }, { 2.376, 2.376, 1.286 } },
 	},
 }
+C.Gun_Schneider75 = { slot = "Gun", title = "Schneider 75", blurb = "Short 75 mm gun",
+	sockets = {
+	},
+	meshes = {
+		Gun_Schneider75_Barrel = { { 0, -0.152, -1.857 }, { 0.879, 1.196, 3.714 } },
+		Gun_Schneider75_Body = { { 0, 0, -0.25 }, { 2.192, 2.214, 1.071 } },
+	},
+}
+C.Gun_FieldGun75 = { slot = "Gun", title = "Field gun 75", blurb = "Long 75 mm gun",
+	sockets = {
+	},
+	meshes = {
+		Gun_FieldGun75_Barrel = { { 0, -0.089, -2.964 }, { 0.774, 1.107, 5.929 } },
+		Gun_FieldGun75_Body = { { 0, 0, -0.321 }, { 2.214, 2.214, 1.214 } },
+	},
+}
+C.Gun_Fiat65 = { slot = "Gun", title = "Fiat 65", blurb = "65 mm gun",
+	sockets = {
+	},
+	meshes = {
+		Gun_Fiat65_Barrel = { { 0, -0.009, -1.786 }, { 0.952, 0.875, 3.571 } },
+		Gun_Fiat65_Body = { { 0, 0, -0.143 }, { 1.714, 2.143, 1.34 } },
+	},
+}
+C.Gun_Krupp77 = { slot = "Gun", title = "Krupp 77", blurb = "77 mm gun",
+	sockets = {
+	},
+	meshes = {
+		Gun_Krupp77_Barrel = { { 0, 0.131, -2.893 }, { 0.844, 1.119, 5.786 } },
+		Gun_Krupp77_Body = { { 0, 0, -0.25 }, { 2.244, 2.244, 1.357 } },
+	},
+}
+C.Gun_TrenchMortar = { slot = "Gun", title = "Trench mortar", blurb = "Slow, huge blast",
+	sockets = {
+	},
+	meshes = {
+		Gun_TrenchMortar_Barrel = { { 0, 0.563, -1.246 }, { 1.414, 2.178, 2.945 } },
+		Gun_TrenchMortar_Body = { { 0, 0, -0.536 }, { 2.242, 2.357, 1.786 } },
+	},
+}
+C.Gun_Flamethrower = { slot = "Gun", title = "Flamethrower", blurb = "Short range",
+	sockets = {
+	},
+	meshes = {
+		Gun_Flamethrower_Barrel = { { -0.026, -0.054, -2.107 }, { 0.786, 0.704, 4.214 } },
+		Gun_Flamethrower_Body = { { 0, 0, -0.125 }, { 1.905, 1.905, 0.821 } },
+	},
+}
 C.MG_Hotchkiss8 = { slot = "MG", title = "Hotchkiss", blurb = "8 mm machine gun",
 	sockets = {
 	},
@@ -227,6 +600,38 @@ C.MG_MG08 = { slot = "MG", title = "MG 08", blurb = "Heavy machine gun",
 	meshes = {
 		MG_MG08_Barrel = { { 0, 0, -1.536 }, { 0.964, 0.786, 2.714 } },
 		MG_MG08_Body = { { 0, 0, -0.068 }, { 1.32, 1.32, 0.707 } },
+	},
+}
+C.MG_Vickers = { slot = "MG", title = "Vickers", blurb = "Machine gun",
+	sockets = {
+	},
+	meshes = {
+		MG_Vickers_Barrel = { { 0, 0, -1.536 }, { 0.487, 0.714, 2.714 } },
+		MG_Vickers_Body = { { 0, 0, -0.068 }, { 1.337, 1.357, 0.707 } },
+	},
+}
+C.MG_Fiat14 = { slot = "MG", title = "Fiat 14", blurb = "Machine gun",
+	sockets = {
+	},
+	meshes = {
+		MG_Fiat14_Barrel = { { 0, -0.156, -1.536 }, { 0.631, 0.943, 2.714 } },
+		MG_Fiat14_Body = { { 0, 0, -0.068 }, { 1.337, 1.357, 0.707 } },
+	},
+}
+C.MG_Browning = { slot = "MG", title = "Browning", blurb = "Machine gun",
+	sockets = {
+	},
+	meshes = {
+		MG_Browning_Barrel = { { 0.047, 0.033, -1.518 }, { 0.598, 0.756, 2.679 } },
+		MG_Browning_Body = { { 0, 0, -0.068 }, { 1.337, 1.357, 0.707 } },
+	},
+}
+C.MG_Schwarzlose = { slot = "MG", title = "Schwarzlose", blurb = "Machine gun",
+	sockets = {
+	},
+	meshes = {
+		MG_Schwarzlose_Barrel = { { 0, 0, -1.411 }, { 0.546, 0.786, 2.464 } },
+		MG_Schwarzlose_Body = { { 0, 0, -0.068 }, { 1.32, 1.32, 0.707 } },
 	},
 }
 return C

@@ -445,8 +445,8 @@ shared_.Effects.OnClientEvent:Connect(function(what: string, ...)
 		local list = if model then muzzles(model) else {}
 		for _, shot in shots do
 			local muzzle = list[shot[2]]
-			local big = muzzle ~= nil and TankStats.Weapons[muzzle:GetAttribute("Weapon") :: string].big
-			TankEffects.shot(shot[1], muzzle, shot[3], shot[4], big)
+			local weapon = muzzle and TankStats.Weapons[muzzle:GetAttribute("Weapon") :: string]
+			TankEffects.shot(shot[1], muzzle, shot[3], shot[4], weapon)
 		end
 	elseif what == "hit" then
 		TankEffects.hit(...)
@@ -478,7 +478,7 @@ local function landing(me: Mine, muzzle: Attachment): Vector3
 	local at = TankStats.shellStart(muzzle.WorldCFrame, me.chassis.Position)
 	local velocity = muzzle.WorldCFrame.LookVector * weapon.speed
 	local dt = 0.07
-	for _ = 1, 26 do
+	for _ = 1, math.ceil(math.min(weapon.life or 1.8, 1.8) / dt) do
 		local hit = workspace:Raycast(at, velocity * dt, me.sight)
 		if hit then
 			return hit.Position

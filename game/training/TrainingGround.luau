@@ -20,7 +20,7 @@ function TrainingGround.spawn(index: number): CFrame
 	local column = (index - 1) % PER_ROW + 1
 	local row = (index - 1) // PER_ROW
 	local side = column // 2 * (if column % 2 == 0 then 1 else -1)
-	local at = TrainingGround.ORIGIN + Vector3.new(side * 24, 0.5, 290 + row * 26)
+	local at = TrainingGround.ORIGIN + Vector3.new(side * 24, 0.5, 290 + row * 42)
 	return CFrame.new(at) * CFrame.Angles(0, math.pi, 0)
 end
 

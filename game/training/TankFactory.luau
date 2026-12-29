@@ -14,7 +14,7 @@ local ROOT_HEIGHT = 1.6 -- a low centre of mass keeps it from tipping over
 
 export type Gun = {
 	name: string,
-	onTurret: boolean,
+	turret: string?, -- slot id of the turret it is on
 	forward: boolean, -- only guns that look ahead go up and down
 	rest: CFrame, -- mounting point, relative to the turret ring or to the chassis
 	muzzle: CFrame, -- relative to the mounting point
@@ -23,7 +23,7 @@ export type Gun = {
 export type Rig = {
 	model: Model,
 	chassis: BasePart,
-	ring: CFrame?, -- turret ring relative to the chassis
+	rings: { [string]: CFrame }, -- turret rings relative to the chassis, looking ahead
 	guns: { Gun },
 	boxCenter: CFrame, -- the whole tank without gun barrels, relative to the chassis
 	boxSize: Vector3,
@@ -82,10 +82,18 @@ function TankFactory.create(build: TankBuild.Build, ground: CFrame): Rig
 
 	local low, high = Vector3.one * math.huge, -Vector3.one * math.huge -- everything but barrels
 	local bodyLow, bodyHigh = low, high -- wheels and hull
-	local ringFrame = tank.parts.Turret and tank.frames.Turret
-	local ringPart = if ringFrame then hidden("TurretRing", Vector3.one, ringFrame, model) else nil
-	if ringPart and ringFrame then
-		joint("TurretJoint", chassis, ringPart, ringFrame)
+	-- The rear turret looks back in the garage. Here every turret looks where the player aims.
+	local ringParts: { [string]: Part } = {}
+	local rings: { [string]: CFrame } = {}
+	for _, id in { "Turret", "Turret2" } do
+		if tank.parts[id] then
+			local frame = tank.frames[id]
+			local ring = hidden(if id == "Turret" then "TurretRing" else "RearTurretRing", Vector3.one, frame, model)
+			ringParts[id] = ring
+			rings[id] = chassis.CFrame:ToObjectSpace(frame) * CFrame.Angles(0, if id == "Turret2" then math.pi else 0, 0)
+			local weld = joint("TurretJoint", chassis, ring, frame)
+			weld:SetAttribute("Rest", weld.C0 * CFrame.Angles(0, if id == "Turret2" then math.pi else 0, 0))
+		end
 	end
 
 	local function armor(name: string, size: Vector3, at: CFrame, host: BasePart): Part
@@ -102,8 +110,9 @@ function TankFactory.create(build: TankBuild.Build, ground: CFrame): Rig
 		if not partName or not placed then
 			continue
 		end
-		local onTurret = slot.kind == "Turret" or slot.host == "Turret"
-		local host = if onTurret and ringPart then ringPart else chassis
+		local turretId = if slot.kind == "Turret" then slot.id else slot.host
+		local ringPart: Part? = if turretId then ringParts[turretId] else nil
+		local host: BasePart = ringPart or chassis
 		local frame = tank.frames[slot.id]
 		local weapon = TankStats.Weapons[partName]
 		if not weapon then
@@ -153,7 +162,7 @@ function TankFactory.create(build: TankBuild.Build, ground: CFrame): Rig
 				mark.WorldCFrame = frame * muzzle
 				table.insert(guns, {
 					name = partName,
-					onTurret = host == ringPart,
+					turret = if ringPart then turretId else nil,
 					forward = forward,
 					rest = host.CFrame:ToObjectSpace(frame),
 					muzzle = muzzle,
@@ -203,7 +212,7 @@ function TankFactory.create(build: TankBuild.Build, ground: CFrame): Rig
 	return {
 		model = model,
 		chassis = chassis,
-		ring = if ringFrame then chassis.CFrame:ToObjectSpace(ringFrame) else nil,
+		rings = rings,
 		guns = guns,
 		boxCenter = CFrame.new((low + high) / 2 - Vector3.new(0, ROOT_HEIGHT, 0)),
 		boxSize = high - low,
@@ -214,8 +223,8 @@ end
 -- Where a gun's muzzle is right now, looking along the shot.
 function TankFactory.muzzle(rig: Rig, gun: Gun, yaw: number, pitch: number): CFrame
 	local host = rig.chassis.CFrame
-	if gun.onTurret and rig.ring then
-		host = host * rig.ring * CFrame.Angles(0, yaw, 0)
+	if gun.turret then
+		host = host * rig.rings[gun.turret] * CFrame.Angles(0, yaw, 0)
 	end
 	return host * gun.rest * CFrame.Angles(if gun.forward then pitch else 0, 0, 0) * gun.muzzle
 end

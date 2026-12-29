@@ -26,6 +26,37 @@ TEXT = {  # title and one line for the parts menu
     "MG_Hotchkiss8": ("Hotchkiss", "8 mm machine gun"),
     "MG_Lewis": ("Lewis", "Light machine gun"),
     "MG_MG08": ("MG 08", "Heavy machine gun"),
+    "Base_SaintChamond": ("Saint-Chamond", "Short tracks"),
+    "Base_Schneider": ("Schneider CA1", "Narrow tractor tracks"),
+    "Base_Whippet": ("Whippet", "Quick, with mud chutes"),
+    "Base_Fiat2000": ("Fiat 2000", "Slow and sturdy"),
+    "Base_LKII": ("LK II", "Light, armoured sides"),
+    "Base_MarkVIII": ("Mark VIII", "The longest rhomboid"),
+    "Base_Char2C": ("Char 2C", "For the biggest tanks"),
+    "Hull_SaintChamond": ("Saint-Chamond", "1 gun, 4 MG mounts"),
+    "Hull_Schneider": ("Schneider CA1", "1 gun, 2 MG mounts"),
+    "Hull_Whippet": ("Whippet", "Rear cab, 4 MG mounts"),
+    "Hull_Fiat2000": ("Fiat 2000", "7 MG mounts"),
+    "Hull_LKII": ("LK II", "1 rear MG mount"),
+    "Hull_MarkVIII": ("Mark VIII", "5 MG mounts"),
+    "Hull_Char2C": ("Char 2C", "2 turrets, 3 MG mounts"),
+    "Turret_Fiat2000": ("Fiat 2000", "Dome, 1 gun mount"),
+    "Turret_LKII": ("LK II", "1 gun mount"),
+    "Turret_Char2C": ("Char 2C", "1 gun, 1 rear MG"),
+    "Turret_Char2CRear": ("Char 2C rear", "1 gun mount"),
+    "Turret_Girod": ("Girod", "1 gun mount"),
+    "Sponson_MarkVIII": ("Mark VIII", "1 gun, 1 MG"),
+    "Sponson_KWagen": ("K-Wagen", "1 gun, 1 MG"),
+    "Gun_Schneider75": ("Schneider 75", "Short 75 mm gun"),
+    "Gun_FieldGun75": ("Field gun 75", "Long 75 mm gun"),
+    "Gun_Fiat65": ("Fiat 65", "65 mm gun"),
+    "Gun_Krupp77": ("Krupp 77", "77 mm gun"),
+    "Gun_TrenchMortar": ("Trench mortar", "Slow, huge blast"),
+    "Gun_Flamethrower": ("Flamethrower", "Short range"),
+    "MG_Vickers": ("Vickers", "Machine gun"),
+    "MG_Fiat14": ("Fiat 14", "Machine gun"),
+    "MG_Browning": ("Browning", "Machine gun"),
+    "MG_Schwarzlose": ("Schwarzlose", "Machine gun"),
 }
 
 
@@ -62,9 +93,11 @@ def main():
             continue
         title, blurb = TEXT.get(name) or TEXT.get(name[:-2]) or (name, "")
         out.append(f'C.{name} = {{ slot = "{p["slot"]}", title = "{title}", blurb = "{blurb}",')
-        for key, field in (("wellWidth", "wellWidth"), ("bottomWidth", "bottomWidth")):
+        for key, field in (("wellWidth", "wellWidth"), ("bottomWidth", "bottomWidth"), ("sideX", "sideX")):
             if key in p:
                 out.append(f"\t{field} = {num(p[key])},")
+        if p.get("sponsonFollowsHull"):
+            out.append("\tsponsonFollowsHull = true,")
         if p.get("riser"):
             out.append(f'\triser = "{p["riser"]}",')
         out.append("\tsockets = {")

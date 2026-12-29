@@ -13,6 +13,7 @@ local ACCENT = Color3.fromRGB(240, 160, 50)
 local RED = Color3.fromRGB(150, 58, 44)
 local FONT = Font.fromEnum(Enum.Font.Oswald)
 local CARD_WIDTH = 150
+local MAX_CARDS = 6 -- in view at once, the rest is reached by scrolling
 
 export type Menu = {
 	gui: ScreenGui,
@@ -161,14 +162,20 @@ function PartMenu.new(kit: Instance): Menu
 		Position = UDim2.new(1, -12, 0, 8),
 		Size = UDim2.fromOffset(32, 32),
 	})
-	local row = make("Frame", {
+	local row = make("ScrollingFrame", {
+		AnchorPoint = Vector2.new(0.5, 0),
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(12, 48),
-		Size = UDim2.new(1, -24, 0, 150),
+		BorderSizePixel = 0,
+		Position = UDim2.new(0.5, 0, 0, 45),
+		ScrollingDirection = Enum.ScrollingDirection.X,
+		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = ACCENT,
+		CanvasSize = UDim2.new(),
 	}, panel)
+	make("UIPadding", { PaddingLeft = UDim.new(0, 3), PaddingTop = UDim.new(0, 3) }, row) -- room for the frame of a card
 	make("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
-		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		HorizontalAlignment = Enum.HorizontalAlignment.Left,
 		Padding = UDim.new(0, 10),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, row)
@@ -223,7 +230,22 @@ function PartMenu.new(kit: Instance): Menu
 					picked:Fire(name)
 				end)
 			end
-			panel.Size = UDim2.fromOffset(math.max(#options * (CARD_WIDTH + 10) + 14, 420), 206)
+			local all = #options * (CARD_WIDTH + 10) - 4
+			local seen = math.min(#options, MAX_CARDS) * (CARD_WIDTH + 10) - 4
+			if #options > MAX_CARDS then
+				seen += CARD_WIDTH // 3 -- half a card more, so everyone sees that the row goes on
+			end
+			row.Size = UDim2.fromOffset(seen, 158)
+			row.CanvasSize = UDim2.fromOffset(all, 0)
+			row.CanvasPosition = Vector2.zero
+			panel.Size = UDim2.fromOffset(math.max(seen + 18, 420), 208)
+		end
+		local at = current and table.find(options, current)
+		if at then -- keep the current part in view
+			local left = (at - 1) * (CARD_WIDTH + 10)
+			local shownWidth = row.Size.X.Offset
+			local x = math.clamp(row.CanvasPosition.X, left + CARD_WIDTH + 10 - shownWidth, left)
+			row.CanvasPosition = Vector2.new(math.max(x, 0), 0)
 		end
 		for name, stroke in strokes do
 			stroke.Enabled = name == current

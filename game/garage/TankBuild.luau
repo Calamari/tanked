@@ -1,5 +1,5 @@
 --!strict
--- What a tank consists of, and which parts may go where. No instances here: server and client both use it.
+-- What a tank consists of, and which parts may go where. Server and client both use it.
 -- A build maps slot ids to part names: { Base = "Base_A7V", Hull = "Hull_A7V", ["Hull/MG_1"] = "MG_Lewis" }.
 local Catalog = require(script.Parent.TankCatalog)
 
@@ -23,9 +23,15 @@ local function vec(p: { number }): Vector3
 	return Vector3.new(p[1], p[2], p[3])
 end
 
+-- Parts whose model is not in the place yet can't be picked.
+local function present(partName: string): boolean
+	local kit = script.Parent:FindFirstChild("TankKit")
+	return kit == nil or kit:FindFirstChild(partName) ~= nil
+end
+
 function TankBuild.fits(partName: string, kind: string): boolean
 	local part = Catalog[partName]
-	return part ~= nil and (part.slot == kind or (part.slot == "MG" and kind == "Gun"))
+	return part ~= nil and present(partName) and (part.slot == kind or (part.slot == "MG" and kind == "Gun"))
 end
 
 -- Part names that fit a socket type: guns before machine guns, then alphabetical.
@@ -89,7 +95,14 @@ function TankBuild.slots(build: Build): { Slot }
 				continue
 			end
 			local id = if kind == "Gun" or kind == "MG" then slot.id .. "/" .. name else kind
-			visit({ id = id, kind = kind, part = build[id], host = slot.id, pos = vec(s[3]), yaw = s[4] })
+			local pos, yaw = vec(s[3]), s[4]
+			if name == "Turret_2" then
+				id, yaw = "Turret2", 180 -- the rear turret looks back until the tank drives
+			elseif part.sponsonFollowsHull and build.Hull and Catalog[build.Hull] then
+				-- Side mounts sit on the outside of a hull that is wider than the wheels.
+				pos = Vector3.new(math.sign(pos.X) * math.max(math.abs(pos.X), Catalog[build.Hull].sideX), pos.Y, pos.Z)
+			end
+			visit({ id = id, kind = kind, part = build[id], host = slot.id, pos = pos, yaw = yaw })
 		end
 	end
 	visit({ id = "Base", kind = "Base", part = build.Base, pos = Vector3.zero, yaw = 0 })

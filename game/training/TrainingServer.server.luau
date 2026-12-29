@@ -239,7 +239,7 @@ shared_.Fire.OnServerEvent:Connect(function(player: Player, yaw: unknown, pitch:
 			velocity = velocity,
 			weapon = gun.name,
 			params = params,
-			left = TankStats.SHELL_LIFE,
+			left = weapon.life or TankStats.SHELL_LIFE,
 			shooter = player,
 		})
 		table.insert(shots, { lastShell, index, muzzle.Position, velocity })
@@ -257,7 +257,7 @@ local function flyShells(dt: number)
 		local hit = workspace:Raycast(shell.at, step, shell.params)
 		shell.left -= dt
 		if hit then
-			shared_.Effects:FireAllClients("hit", shell.id, hit.Position, hit.Normal, weapon.big, hit.Material)
+			shared_.Effects:FireAllClients("hit", shell.id, hit.Position, hit.Normal, weapon.big, hit.Material, weapon.flame)
 			Destruction.explode(hit.Position, weapon.radius, weapon.damage)
 			table.remove(shells, i)
 			local tank = hit.Instance.Parent and alive[hit.Instance.Parent]

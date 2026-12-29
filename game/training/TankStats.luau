@@ -11,6 +11,8 @@ export type Weapon = {
 	hit: number,
 	pierce: number,
 	big: boolean,
+	life: number?, -- seconds its shells fly, SHELL_LIFE if left out
+	flame: boolean?, -- looks like fire instead of a shell
 }
 
 local TankStats = {}
@@ -19,6 +21,13 @@ TankStats.Bases = {
 	Base_RenaultFT = { speed = 30, reverse = 16, accel = 22, turn = 1.1, health = 100 },
 	Base_MarkIV = { speed = 21, reverse = 12, accel = 13, turn = 0.7, health = 200 },
 	Base_A7V = { speed = 25, reverse = 13, accel = 16, turn = 0.8, health = 160 },
+	Base_LKII = { speed = 29, reverse = 15, accel = 20, turn = 1, health = 110 },
+	Base_Whippet = { speed = 28, reverse = 15, accel = 19, turn = 0.95, health = 130 },
+	Base_Schneider = { speed = 25, reverse = 13, accel = 17, turn = 0.9, health = 130 },
+	Base_SaintChamond = { speed = 23, reverse = 12, accel = 15, turn = 0.8, health = 150 },
+	Base_Fiat2000 = { speed = 20, reverse = 11, accel = 13, turn = 0.7, health = 210 },
+	Base_MarkVIII = { speed = 20, reverse = 11, accel = 12, turn = 0.65, health = 230 },
+	Base_Char2C = { speed = 18, reverse = 10, accel = 11, turn = 0.6, health = 260 },
 } :: { [string]: Base }
 
 -- A hull adds health and slows the wheels down: speed is the share of the base's speed that is left.
@@ -26,6 +35,13 @@ TankStats.Hulls = {
 	Hull_RenaultFT = { health = 100, speed = 1 },
 	Hull_MarkIV = { health = 180, speed = 0.92 },
 	Hull_A7V = { health = 240, speed = 0.85 },
+	Hull_LKII = { health = 110, speed = 1 },
+	Hull_Whippet = { health = 130, speed = 0.97 },
+	Hull_Schneider = { health = 140, speed = 0.95 },
+	Hull_SaintChamond = { health = 190, speed = 0.9 },
+	Hull_MarkVIII = { health = 220, speed = 0.88 },
+	Hull_Fiat2000 = { health = 260, speed = 0.84 },
+	Hull_Char2C = { health = 300, speed = 0.8 },
 } :: { [string]: Hull }
 
 -- Share of a gun's damage a tank takes, by where it is hit.
@@ -34,14 +50,24 @@ TankStats.MIN_HIT = 1 -- every hit does at least this much
 
 -- hit is the damage to tanks. pierce is the share of the armor it ignores.
 -- radius and damage are for buildings and go to Destruction.explode, see the hit points in Destruction.luau.
--- Light, medium and heavy cannon do about the same damage per second to a side. The heavy one is best against fronts.
+-- All cannons do about the same damage per second to a side. The heavy ones are best against fronts.
 TankStats.Weapons = {
 	Gun_Puteaux37 = { reload = 1, speed = 300, radius = 4, damage = 110, hit = 20, pierce = 0, big = true },
 	Gun_6pdr57 = { reload = 3, speed = 280, radius = 6, damage = 190, hit = 62, pierce = 0.4, big = true },
 	Gun_Nordenfelt57 = { reload = 1.8, speed = 280, radius = 5.5, damage = 150, hit = 36, pierce = 0, big = true },
+	Gun_Fiat65 = { reload = 2.1, speed = 280, radius = 5.5, damage = 160, hit = 42, pierce = 0.1, big = true },
+	Gun_Schneider75 = { reload = 2.5, speed = 230, radius = 6.5, damage = 190, hit = 50, pierce = 0.2, big = true },
+	Gun_FieldGun75 = { reload = 3.4, speed = 310, radius = 6.5, damage = 210, hit = 70, pierce = 0.4, big = true },
+	Gun_Krupp77 = { reload = 3.7, speed = 300, radius = 7, damage = 220, hit = 75, pierce = 0.5, big = true },
+	Gun_TrenchMortar = { reload = 4, speed = 120, radius = 11, damage = 300, hit = 55, pierce = 0, big = true },
+	Gun_Flamethrower = { reload = 0.12, speed = 85, radius = 2, damage = 7, hit = 2.6, pierce = 0, big = false, life = 0.6, flame = true },
 	MG_Hotchkiss8 = { reload = 0.16, speed = 450, radius = 1, damage = 16, hit = 2, pierce = 0, big = false },
 	MG_Lewis = { reload = 0.13, speed = 450, radius = 1, damage = 13, hit = 1.6, pierce = 0, big = false },
 	MG_MG08 = { reload = 0.18, speed = 450, radius = 1, damage = 19, hit = 2.4, pierce = 0, big = false },
+	MG_Fiat14 = { reload = 0.14, speed = 450, radius = 1, damage = 14, hit = 1.7, pierce = 0, big = false },
+	MG_Browning = { reload = 0.15, speed = 450, radius = 1, damage = 15, hit = 1.9, pierce = 0, big = false },
+	MG_Vickers = { reload = 0.17, speed = 450, radius = 1, damage = 17, hit = 2.2, pierce = 0, big = false },
+	MG_Schwarzlose = { reload = 0.2, speed = 450, radius = 1, damage = 21, hit = 2.7, pierce = 0, big = false },
 } :: { [string]: Weapon }
 
 TankStats.TURRET_SPEED = 1.6

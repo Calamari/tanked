@@ -47,9 +47,25 @@ local function along(at: Vector3, direction: Vector3): CFrame
 	return CFrame.lookAlong(at, direction) * CFrame.Angles(-math.pi / 2, 0, 0)
 end
 
-function TankEffects.shot(id: number, muzzle: Attachment?, from: Vector3, velocity: Vector3, big: boolean)
+function TankEffects.shot(id: number, muzzle: Attachment?, from: Vector3, velocity: Vector3, weapon: TankStats.Weapon?)
 	local direction = velocity.Unit
+	local big = weapon ~= nil and weapon.big
 	local at = if muzzle then muzzle.WorldPosition else from
+	if weapon and weapon.flame then
+		burst(along(at, direction), 7, {
+			Texture = FIRE,
+			Color = ColorSequence.new(Color3.fromRGB(255, 210, 110), Color3.fromRGB(220, 60, 20)),
+			LightEmission = 0.8,
+			Transparency = NumberSequence.new(0.2, 1),
+			Size = NumberSequence.new(1, 7),
+			Lifetime = NumberRange.new(0.4, weapon.life or 0.6),
+			Speed = NumberRange.new(velocity.Magnitude * 0.8, velocity.Magnitude),
+			Acceleration = Vector3.new(0, -TankStats.SHELL_GRAVITY / 2, 0),
+			SpreadAngle = Vector2.new(5, 5),
+		})
+		light(at + direction * 12, 4, 30, 0.12)
+		return
+	end
 	burst(along(at, direction), if big then 10 else 3, {
 		Texture = FIRE,
 		Color = ColorSequence.new(Color3.fromRGB(255, 220, 140), Color3.fromRGB(255, 120, 40)),
@@ -88,11 +104,24 @@ function TankEffects.shot(id: number, muzzle: Attachment?, from: Vector3, veloci
 	flying[id] = { part = shell, velocity = velocity, left = TankStats.SHELL_LIFE }
 end
 
-function TankEffects.hit(id: number, at: Vector3, normal: Vector3, big: boolean, material: Enum.Material)
+function TankEffects.hit(id: number, at: Vector3, normal: Vector3, big: boolean, material: Enum.Material, flame: boolean?)
 	local shell = flying[id]
 	if shell then
 		flying[id] = nil
 		shell.part:Destroy()
+	end
+	if flame then
+		burst(along(at, normal), 3, {
+			Texture = FIRE,
+			Color = ColorSequence.new(Color3.fromRGB(255, 190, 90), Color3.fromRGB(200, 50, 20)),
+			LightEmission = 0.8,
+			Size = NumberSequence.new(3, 1),
+			Lifetime = NumberRange.new(0.3, 0.8),
+			Speed = NumberRange.new(2, 6),
+			Acceleration = Vector3.new(0, 8, 0),
+			SpreadAngle = Vector2.new(50, 50),
+		})
+		return
 	end
 	local dust = if material == Enum.Material.Sand then Color3.fromRGB(222, 190, 140) elseif material == Enum.Material.Metal then Color3.fromRGB(84, 82, 80) else Color3.fromRGB(196, 178, 150)
 	burst(along(at, normal), if big then 26 else 4, {
