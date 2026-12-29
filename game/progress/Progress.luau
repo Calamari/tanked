@@ -127,8 +127,8 @@ local function save(player: Player, profile: Profile, release: boolean)
 	local data = profile.data
 	local ok, problem = update(player.UserId, function(old)
 		local lock: Lock? = old and old.lock
-		if lock and lock.id ~= server then
-			profile.safe = false -- another server has taken over
+		if not lock or lock.id ~= server then
+			profile.safe = false -- another server has taken over, or already finished after doing so
 			return nil
 		end
 		return {
