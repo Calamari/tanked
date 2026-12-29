@@ -546,7 +546,7 @@ RunService.PreSimulation:Connect(function(dt)
 	end
 
 	local grounded = false
-	for _, z in { -0.35, 0, 0.35 } do
+	for _, z in { -0.45, -0.2, 0, 0.2, 0.45 } do -- across a ditch only the two ends touch the ground
 		if workspace:Raycast(frame * Vector3.new(0, 0, z * me.length), -up * 3.2, me.ground) then
 			grounded = true
 		end

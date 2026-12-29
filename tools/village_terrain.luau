@@ -8,10 +8,10 @@ MapBuilder.terrain("Village", Ground.ORIGIN)
 
 -- a slow, slightly muddy brook. These settings count for all water in the place.
 local terrain = workspace.Terrain
-terrain.WaterColor = Color3.fromRGB(62, 88, 76)
-terrain.WaterTransparency = 0.55
-terrain.WaterReflectance = 0.6
-terrain.WaterWaveSize = 0.08
+terrain.WaterColor = Color3.fromRGB(46, 78, 72)
+terrain.WaterTransparency = 0.6
+terrain.WaterReflectance = 0.5
+terrain.WaterWaveSize = 0.07
 terrain.WaterWaveSpeed = 7
 
 local old = workspace:FindFirstChild("VillageBorder")
