@@ -147,7 +147,8 @@ local function prepare(templates: Instance, mapName: string)
 	end
 end
 
-local respawning = {}
+local respawning = {} -- model -> puts it back in one piece
+local damaged = {} -- the same for those that are damaged and wait for it
 
 -- Puts one asset into the world. With respawn (seconds) it comes back that long after it was first damaged.
 function MapBuilder.place(templates: Instance, parent: Instance, name: string, cf: CFrame, respawn: number?): Model?
@@ -161,14 +162,16 @@ function MapBuilder.place(templates: Instance, parent: Instance, name: string, c
 	m.Parent = parent
 	Destruction.add(m)
 	if respawn then
-		respawning[m] = function()
-			task.delay(respawn, function()
+		respawning[m] = {
+			after = respawn,
+			restore = function()
+				damaged[m] = nil
 				if m.Parent then -- skip if the map was cleared meanwhile
 					Destruction.remove(m)
 					MapBuilder.place(templates, parent, name, cf, respawn)
 				end
-			end)
-		end
+			end,
+		}
 	end
 	return m
 end
@@ -177,9 +180,27 @@ Destruction.Damaged.Event:Connect(function(model)
 	local again = respawning[model]
 	if again then
 		respawning[model] = nil
-		again()
+		damaged[model] = again.restore
+		task.delay(again.after, function()
+			if damaged[model] then
+				again.restore()
+			end
+		end)
 	end
 end)
+
+-- Puts everything damaged in this folder back at once, instead of after its respawn time.
+function MapBuilder.reset(folder: Instance)
+	local restores = {}
+	for model, restore in damaged do
+		if model:IsDescendantOf(folder) then
+			table.insert(restores, restore)
+		end
+	end
+	for _, restore in restores do
+		restore()
+	end
+end
 
 -- Builds the training course on flat ground. start: CFrame of the start line, the course runs along its +Z side.
 function MapBuilder.training(templates: Instance, parent: Instance, start: CFrame, respawn: number?): Folder

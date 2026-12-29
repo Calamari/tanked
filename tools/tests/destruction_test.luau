@@ -38,6 +38,7 @@ function I.PivotTo(s, c)
 	s.pivot = c
 	for _, k in s.kids do if k.rel then k.Position = c:PointToWorldSpace(k.rel) end end
 end
+function I.IsDescendantOf(s, other) return s.Parent == other end
 function I.GetPivot(s) return s.pivot end
 function I.GetAttribute() return nil end
 function I.CanSetNetworkOwnership() return true end
@@ -160,6 +161,14 @@ D.explode(vec(500, 5, -2), 5, 150)
 local again = 0
 for _, t in timers do if t[1] == 15 then again += 1 end end
 expect(again == 2, "second hit must trigger a second respawn")
+local elsewhere = inst("Folder")
+MB.reset(elsewhere)
+expect(#added == 2, "resetting one map must leave the others alone")
+MB.reset(world)
+expect(#added == 3 and not added[3].cracked, "a reset brings a damaged stack back at once")
+for _, t in table.clone(timers) do if t[1] == 15 then t[2]() end end
+MB.reset(world)
+expect(#added == 3, "after a reset the old timer must not bring it back again")
 
 -- a tank rams a stack: crates in its way burst, the rest is thrown ahead of it
 MB.place(kit, world, "CrateStack_Pyramid", cf(vec(900, 0, 0)))

@@ -13,6 +13,7 @@ local TankFactory = require(script.Parent.TankFactory)
 local TrainingGround = require(script.Parent.TrainingGround)
 local VillageGround = require(script.Parent.VillageGround)
 local Destruction = require(script.Parent.Destruction) :: any
+local MapBuilder = require(script.Parent.MapBuilder) :: any
 
 local DOOR_TIME = 1.7 -- the client opens the door and fades out meanwhile
 local RELOAD_SLACK = 0.9 -- shots may arrive a little early, because the network is uneven
@@ -40,6 +41,8 @@ type Shell = { id: number, at: Vector3, velocity: Vector3, weapon: string, param
 
 local drivers: { [Player]: Driver } = {}
 local leaving: { [Player]: boolean } = {} -- on the way out of the garage
+local built: { [string]: Folder } = {} -- by ground, everything that stands there
+local targets: { [string]: Model } = {} -- by ground, the tank to shoot at
 local alive: { [Instance]: Tank } = {} -- by model, everything that can take damage
 local shells: { Shell } = {}
 local lastShell = 0
@@ -49,8 +52,8 @@ tanks.Name = "Tanks"
 tanks.Parent = workspace
 
 task.spawn(function()
-	for _, ground in grounds do
-		ground.build()
+	for name, ground in grounds do
+		built[name] = ground.build()
 	end
 end)
 
@@ -103,16 +106,33 @@ local function strike(tank: Tank, shell: Shell, hit: RaycastResult)
 	end
 end
 
-local function placeTarget(ground: Ground)
-	local rig = TankFactory.create(TARGET_BUILD, ground.target()) -- stays anchored
+local function placeTarget(ground: string)
+	local rig = TankFactory.create(TARGET_BUILD, grounds[ground].target()) -- stays anchored
 	rig.model.Name = "Target tank"
 	rig.model.Parent = tanks
+	targets[ground] = rig.model
 	enlist(rig, function()
 		placeTarget(ground)
 	end)
 end
-for _, ground in grounds do
-	task.spawn(placeTarget, ground)
+for name in grounds do
+	task.spawn(placeTarget, name)
+end
+
+-- Makes the ground as good as new for a player who drives out, unless somebody else is still there.
+local function resetGround(ground: string)
+	for _, driver in drivers do
+		if driver.ground == ground then
+			return
+		end
+	end
+	if built[ground] then
+		MapBuilder.reset(built[ground])
+	end
+	if targets[ground] then
+		targets[ground]:Destroy()
+		placeTarget(ground)
+	end
 end
 
 -- Going there and back ------------------------------------------------------------------------------
@@ -157,6 +177,7 @@ local function driveOut(player: Player, ground: string)
 	end
 	leaving[player] = true
 	shared_.Travel:FireClient(player, "opening", ground)
+	resetGround(ground)
 	task.wait(DOOR_TIME)
 	leaving[player] = nil
 	if not player.Parent then

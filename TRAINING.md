@@ -40,6 +40,8 @@ gun's damage times the armor share of the place it hits, and at least 1.
 All of these numbers are in `TankStats.luau`, and the parts menu in the garage shows them. Shells hit three kinds of
 hidden parts of a tank: `Body`, `Sponson` and `TurretArmor` (see `TankFactory`). The turret counts as round, because only
 the clients turn it. A destroyed tank starts again after 4 seconds. The target tank on the field does the same.
+Each time somebody drives out of the garage, the ground they go to is reset at once: the target tank is whole again and everything broken
+is back (`resetGround` in the server script). If another player is still there, nothing is reset.
 
 ## Who decides what
 
