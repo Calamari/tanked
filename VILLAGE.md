@@ -39,8 +39,9 @@ The lever to the left of the garage door leads to the village, 3000 studs behind
 appear once `ReplicatedStorage.VillageKit` holds the models. Tanks start on both sides in turns, a target tank stands on
 the road into the village. `game/training/VillageGround.luau` has the place, the starting points and the times.
 
-1. Upload the 36 `.glb` files and put their asset ids into `tools/import_village_kit.luau`, then run it.
-2. Run `tools/setup_training.luau` again for the lever.
+1. The models are uploaded, their asset ids are in `tools/import_village_kit.luau`. After changing one, upload it again,
+   put in the new id and run the tool. The town hall has too many meshes for one upload, see `tools/split_glb.py`.
+2. `tools/setup_training.luau` makes the lever.
 3. The ground is saved in the place already. `tools/village_terrain.luau` builds it again.
 
 ## Setting it up elsewhere
@@ -66,8 +67,8 @@ Tested outside Studio with the real Luau files: everything stands when intact, a
 nothing floating, a tank clears its path, the bridge carries a tank, the tower falls when rammed.
 The map has no overlaps, nothing stands in the stream, and a Mark IV can cross all three bridges and both flanks without touching anything.
 
-Not tested: anything inside Studio, including import, real physics, network load and phone performance.
-Both maps are built around the origin, so build one of them per round.
+Tested in Studio with one player: import, driving, the middle bridge, shooting and ramming the church tower, 60 frames per second on a PC.
+Not tested: several players, phone performance. `MapBuilder.build` takes an origin, so both maps can exist at once.
 
 ## Changing it
 
