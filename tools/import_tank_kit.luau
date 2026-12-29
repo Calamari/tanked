@@ -1,5 +1,6 @@
 -- Fills ReplicatedStorage.Garage.TankKit with the uploaded tank parts. Run it in Studio's command bar (edit mode).
--- After changing a model: upload its .glb again (assetType Model) and put the new id here.
+-- It only adds parts that are not in TankKit yet. After changing a model: upload its .glb again (assetType Model),
+-- put the new id here and delete the part from TankKit.
 -- The importer turns models by 180 degrees around Y. Every mesh is checked against TankCatalog.
 local ASSETS = {
 	Base_RenaultFT = 70518116046285,
@@ -25,6 +26,43 @@ local ASSETS = {
 	Sponson_MarkIVFemale_R = 80561828313838,
 	Sponson_A7VU_L = 105680827960913,
 	Sponson_A7VU_R = 106225116616249,
+	Base_Whippet = 90055516038062,
+	Base_SaintChamond = 106861177889965,
+	Base_Schneider = 112644926248808,
+	Base_Fiat2000 = 85854638237549,
+	Base_LKII = 116238292526151,
+	Base_MarkVIII = 128073569849172,
+	Base_Char2C = 87723637522440,
+	Riser_Whippet = 86684988574461,
+	Riser_LKII = 104398982486969,
+	Riser_MarkVIII = 124795530942680,
+	Riser_Char2C = 92899362399212,
+	Hull_SaintChamond = 123620274597793,
+	Hull_Schneider = 140380234192123,
+	Hull_Whippet = 118509950386603,
+	Hull_Fiat2000 = 115238469746620,
+	Hull_LKII = 111591441653056,
+	Hull_MarkVIII = 97211706216713,
+	Hull_Char2C = 104454711147795,
+	Turret_Fiat2000 = 85577624934758,
+	Turret_LKII = 132849811603078,
+	Turret_Char2C = 98269078023187,
+	Turret_Char2CRear = 134293953564446,
+	Turret_Girod = 117390241522589,
+	Sponson_MarkVIII_L = 92220124348721,
+	Sponson_MarkVIII_R = 80976222256915,
+	Sponson_KWagen_L = 117148855929442,
+	Sponson_KWagen_R = 80427094956232,
+	Gun_Schneider75 = 103119184822525,
+	Gun_FieldGun75 = 132720709243647,
+	Gun_Fiat65 = 87175994228305,
+	Gun_Krupp77 = 71028591873805,
+	Gun_TrenchMortar = 102755742210701,
+	Gun_Flamethrower = 85754750329540,
+	MG_Vickers = 128326663041401,
+	MG_Fiat14 = 101830481949229,
+	MG_Browning = 85709945889475,
+	MG_Schwarzlose = 137173455926290,
 }
 
 local garage = game:GetService("ReplicatedStorage").Garage
@@ -32,6 +70,9 @@ local Catalog = require(garage.TankCatalog:Clone())
 local problems = {}
 
 for name, id in ASSETS do
+	if garage.TankKit:FindFirstChild(name) then
+		continue
+	end
 	local loaded = game:GetService("InsertService"):LoadAsset(id)
 	local source = loaded:FindFirstChildWhichIsA("Model") or loaded
 	local toKit = CFrame.Angles(0, math.pi, 0) * source:GetPivot():Inverse()
@@ -70,10 +111,6 @@ for name, id in ASSETS do
 		table.insert(problems, `{name}: {meshName} is missing`)
 	end
 	kitModel.WorldPivot = CFrame.identity
-	local old = garage.TankKit:FindFirstChild(name)
-	if old then
-		old:Destroy()
-	end
 	kitModel.Parent = garage.TankKit
 	loaded:Destroy()
 	task.wait()
