@@ -26,6 +26,7 @@ local STICK_AIM = Vector2.new(1.5, 0.7) -- radians per second at full deflection
 local MOUSE_AIM = 0.0035 -- radians per pixel
 local STICK_DEAD = 0.12
 local SEND_EVERY = 1 / 20
+local CRAWL = 6 -- studs per second a tank has at once, otherwise it could not start uphill, for example out of the stream
 local FLIPPED_AFTER = 2 -- seconds on its side until the tank is put back on its tracks
 local PAPER = Color3.fromRGB(236, 226, 200)
 local PANEL = Color3.fromRGB(33, 31, 27)
@@ -557,10 +558,14 @@ RunService.PreSimulation:Connect(function(dt)
 	local drive = wantedDrive()
 	local velocity = chassis.AssemblyLinearVelocity
 	local speed = velocity:Dot(ahead) * keep
+	local free = keep == 1 -- not pushing through something
 	keep = 1
 	local target = drive.Y * (if drive.Y >= 0 then me.base.speed else me.base.reverse)
 	local braking = target == 0 or target * speed < 0
 	speed = approach(speed, target, me.base.accel * (if braking then 2 else 1) * dt)
+	if free and not braking and math.abs(speed) < CRAWL then
+		speed = math.sign(target) * math.min(CRAWL, math.abs(target))
+	end
 	chassis.AssemblyLinearVelocity = ahead * speed + up * velocity:Dot(up) -- tracks don't slide sideways
 
 	local spin = chassis.AssemblyAngularVelocity
