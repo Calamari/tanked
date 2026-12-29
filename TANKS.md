@@ -1,8 +1,8 @@
-# WW1 tank roster
+# Tank roster
 
 Figures are from each tank's Wikipedia article. "Brings to the kit" is our design call.
 
-## Built
+## World War I, built
 
 | Tank | Year | Size L×W×H (m) | Weight | Real armament | Brings to the kit |
 |---|---|---|---|---|---|
@@ -20,7 +20,23 @@ Figures are from each tank's Wikipedia article. "Brings to the kit" is our desig
 
 \* The article gives no height; 2.49 m is from memory and should be checked.
 
-## Next candidate
+## World War II, built
+
+| Tank | Year | Size L×W×H (m) | Weight | Real armament | Brings to the kit |
+|---|---|---|---|---|---|
+| **Tiger I** (DE) | 1942 | 8.45 (hull 6.32) × 3.56 × 3.00 | 57 t | 88 mm KwK 36, 2 MG 34 | Heavy flat-sided hull, overlapping wheels, the famous 88 |
+| **Panther** (DE) | 1943 | 8.66 (hull 6.87) × 3.27 × 2.99 | 44.8 t | 75 mm KwK 42, 2 MG 34 | Sloped hull, very long gun |
+| **T-34-85** (SU) | 1944 | 8.15 (hull 6.10)* × 3.00 × 2.7* | 32.4 t | 85 mm ZiS-S-53, 2 DT | Low sloped hull, big wheels, rounded turret |
+| **M4A3 Sherman** (US) | 1942 | 5.84 × 2.62 × 2.74† | 30.3 t† | 75 mm M3, .50 cal, 2-3 M1919 | Tall hull, round chin, roof machine gun |
+| **KV-2** (SU) | 1940 | 6.67 × 3.35 × 3.25 | 52 t | 152 mm M-10 howitzer, 2 DT | The giant box turret |
+| **Churchill VII** (UK) | 1944 | 7.44 × 3.25 × 2.49 | 40.7 t | 75 mm, Besa | All-round tracks with a well, so narrow WW1 hulls sink in |
+
+\* From memory; the article only gives figures for the 1941 T-34. † Smallest value of the range given for all Shermans.
+
+Next WW2 candidates: IS-2 (its 122 mm gun is already in the kit), Sherman Firefly (needs only a preset: Sherman plus `Gun_17pdr`),
+King Tiger, Panzer IV, Cromwell, StuG III.
+
+## Next WW1 candidate
 
 | Tank | Year | Size L×W×H (m) | Weight | Armament | Why add it |
 |---|---|---|---|---|---|
@@ -46,3 +62,7 @@ Figures are from each tank's Wikipedia article. "Brings to the kit" is our desig
 - `Turret_Char2C` carries our 75 mm field gun and the rear turret an MG, as on the real tank.
 - `Extra_Ram` and `Extra_Searchlight` on a tank are invented. Tank-mounted trench mortars and flamethrowers are too.
 - Camouflage colours are period-flavoured, not matched to a particular vehicle.
+- The Mark IV's turret pedestal was raised by 10 cm so WW2 guns clear the driver's cab.
+- German WW2 tanks carry only numbers, no crosses or other emblems, to stay clear of Roblox's rules on Nazi symbols. The Tiger's 131 is the surviving one at Bovington.
+- Coaxial and bow machine guns stick out more than on the real tanks, so players can see them.
+- The Churchill's and Sherman's suspension is simplified and does not move.

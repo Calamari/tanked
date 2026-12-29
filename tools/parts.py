@@ -129,7 +129,7 @@ def base_mk(b):
 
 A7_C = [(2.28, .56, .43), (-2.32, .56, .43), (1.75, .26, .19), (-1.8, .26, .19)]
 def octo(w, c, L, s, z): return [(c, L, z), (w, s, z), (w, -s, z), (c, -L, z), (-c, -L, z), (-w, -s, z), (-w, s, z), (-c, L, z)]
-@part('Base_A7V', 'Base', 'german', mud=.6, wellWidth=0, track=dict(circles=A7_C, pitch=.25, x=1.0), riser=None,
+@part('Base_A7V', 'Base', 'german', mud=.6, wellWidth=0, sponsonFollowsHull=True, track=dict(circles=A7_C, pitch=.25, x=1.0), riser=None,
       copies=[('Idler_L', 'Idler', (-1.0, 2.28, .56)), ('Idler_R', 'Idler', (1.0, 2.28, .56)),
               ('Sprocket_L', 'Sprocket', (-1.0, -2.32, .56)), ('Sprocket_R', 'Sprocket', (1.0, -2.32, .56))],
       sockets=[('Hull_High', 'Hull', (0, 0, 1.10), 0),
@@ -210,7 +210,7 @@ def hull_ft(b):
 
 
 @part('Hull_MarkIV', 'Hull', 'british', bottomWidth=1.92, sockets=[
-    ('Turret', 'Turret', (0, -.55, 1.14), 0), ('MG_1', 'MG', (0, 2.43, .93), 0),
+    ('Turret', 'Turret', (0, -.55, 1.24), 0), ('MG_1', 'MG', (0, 2.43, .93), 0),
     ('Deck', 'Deck', (0, -2.15, .97), 0), ('Side_L', 'Side', (-.95, -1.6, .65), 90), ('Side_R', 'Side', (.95, -1.6, .65), -90),
     ('Lamp', 'Lamp', (.68, 2.45, .60), 0)])
 def hull_mk(b):
@@ -232,9 +232,9 @@ def hull_mk(b):
     b.hatch((0, 1.72, 1.32), (0, 0, 1), .55, .5, (0, 1, 0))
     b.lathe([(.12, 0), (.12, .05), (.09, .08)], (-.45, 2.0, 1.31), (0, 0, 1), 12)
     # turret pedestal, reads as a roof hatch when the slot is empty
-    b.lathe([(.80, 0), (.72, .16), (.66, .16), (.66, .195)], (0, -.55, .94), (0, 0, 1), 28)
-    b.rcircle((0, -.55, 1.10), (0, 0, 1), .69, 24, .016)
-    b.lathe([(.4, 0), (.4, .02), (.36, .03)], (0, -.55, 1.125), (0, 0, 1), 20)
+    b.lathe([(.80, 0), (.74, .06), (.72, .26), (.66, .26), (.66, .295)], (0, -.55, .94), (0, 0, 1), 28)
+    b.rcircle((0, -.55, 1.20), (0, 0, 1), .69, 24, .016)
+    b.lathe([(.4, 0), (.4, .02), (.36, .03)], (0, -.55, 1.225), (0, 0, 1), 20)
     # roof exhausts with baffles
     for x, y in ((.55, .12), (-.55, .12), (.55, -1.75), (-.55, -1.75)):
         b.tube([(x, y, .94), (x, y, 1.06), (x, y-.28, 1.06)], .045, 10); b.box((x-.09, y-.33, 1.0), (x+.09, y-.31, 1.13), 'steel')

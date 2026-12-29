@@ -15,11 +15,16 @@ SCHEMES = {  # base paint, camo patch A, camo patch B, outline between patches
  'italian': dict(paint='6F7560', a=None, b=None, line=None, scale=1),
  'american': dict(paint='5C5B39', a=None, b=None, line=None, scale=1),
  'char': dict(paint='646B4C', a='8A7649', b='4A3B2A', line=None, scale=.5),
+ 'tiger': dict(paint='B09A66', a='5F6B42', b='B09A66', line=None, scale=.55),
+ 'panther': dict(paint='AE9860', a='4F5F3C', b='7A4630', line=None, scale=.8),
+ 'soviet': dict(paint='4C5A38', a=None, b=None, line=None, scale=1),
+ 'olive': dict(paint='575A3A', a=None, b=None, line=None, scale=1),
+ 'scc15': dict(paint='4F5539', a='3A3B2C', b='4F5539', line=None, scale=.5),
  'pennant': dict(paint='A3261E', a=None, b=None, line=None, scale=1),
 }
 KIND = {  # colour, roughness, metalness, variation
  'steel': ('55534F', .48, .85, .25), 'track': ('4C443B', .6, .75, .45), 'wood': ('7D5F3C', .85, 0, .4), 'rubber': ('26241F', .9, 0, .2),
- 'dark': ('0B0A09', .9, 0, 0), 'brass': ('B08A45', .35, .9, .2), 'canvas': ('8C7F5E', .95, 0, .2)}
+ 'dark': ('0B0A09', .9, 0, 0), 'brass': ('B08A45', .35, .9, .2), 'canvas': ('8C7F5E', .95, 0, .2), 'white': ('D8D4C8', .8, 0, .06)}
 
 
 class G:
@@ -121,4 +126,4 @@ def flat(name, c, r=.7, m=0):
 
 
 def clay():
-    return [flat('paint', lin('8A8A6A'))]+[flat(k, lin(KIND[k][0]), KIND[k][1], KIND[k][2]*.5) for k in ('steel', 'track', 'wood', 'rubber', 'dark', 'brass', 'canvas')]
+    return [flat('paint', lin('8A8A6A'))]+[flat(k, lin(KIND[k][0]), KIND[k][1], KIND[k][2]*.5) for k in ('steel', 'track', 'wood', 'rubber', 'dark', 'brass', 'canvas', 'white')]
