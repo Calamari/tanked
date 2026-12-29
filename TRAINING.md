@@ -35,12 +35,18 @@ gun's damage times the armor share of the place it hits, and at least 1.
 | Krupp 77 | heavy, ignores 50% | 75 | 3.7 s |
 | Trench mortar | slow shell, largest blast on buildings | 55 | 4 s |
 | Flamethrower | reaches about 50 studs | 2.6 | 0.12 s |
-| Machine guns | constant fire | 1.6 to 2.7 | 0.13 to 0.2 s |
+| M3 75, QF 75 | WW2, quick | 55, 65 | 2.2 s, 2.6 s |
+| ZiS 85, KwK 42 | WW2, ignore 45% and 65% | 75, 79 | 3 s, 3.2 s |
+| 17-pounder, KwK 36 (the 88) | WW2, ignore 70% and 65% | 88, 97 | 3.6 s, 3.8 s |
+| D-25 | WW2, ignores 60% | 132 | 5.2 s |
+| M-10 howitzer | WW2, slow shell, largest blast of all | 145 | 6 s |
+| Calliope | roof rockets, not precise | 11 | 0.7 s |
+| Machine guns | constant fire | 1.6 to 3.6 | 0.11 to 0.22 s |
 
 All of these numbers are in `TankStats.luau`, and the parts menu in the garage shows them. Shells hit three kinds of
 hidden parts of a tank: `Body`, `Sponson` and `TurretArmor` (see `TankFactory`). The turret counts as round, because only
 the clients turn it. A destroyed tank starts again after 4 seconds. The target tank on the field
-comes back too, each time as the next of nine builds (`TargetTanks.luau`). Hits, kills and supply crates pay: see [PROGRESS.md](PROGRESS.md).
+comes back too, each time as the next of fifteen builds (`TargetTanks.luau`). Hits, kills and supply crates pay: see [PROGRESS.md](PROGRESS.md).
 Each time somebody drives out of the garage, the ground they go to is reset at once: the target tank is whole again and everything broken
 is back (`resetGround` in the server script). If another player is still there, nothing is reset.
 

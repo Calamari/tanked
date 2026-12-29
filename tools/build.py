@@ -10,6 +10,7 @@ from mathutils.geometry import barycentric_transform
 from meshlib import *
 from parts import PARTS, TANKS, FAR
 from parts2 import BEASTS
+import parts3
 import materials as MT
 from build_export import export_sel
 
@@ -79,7 +80,7 @@ def split(b, o, name, mats, single):
     for gi, g in enumerate(b.groups):
         vs, fs, us, mi = data[g]
         if not fs: continue
-        srcs = [x for x in b.groups if x in ('Link', 'Idler', 'Sprocket')]
+        srcs = [x for x in b.groups if x in ('Link', 'Idler', 'Sprocket', 'Wheel')]
         if g in srcs: vs = [v - Vector((FAR*(srcs.index(g)+1), 0, .6)) for v in vs]
         if g == 'Link':
             tr = p['track']
@@ -107,8 +108,17 @@ def register(name, parts):
     OBJ[name+'_L'] = left; SOCK[name+'_L'] = [(n, t, (-x, y, z), -a) for n, t, (x, y, z), a in so]
 
 
-def load_kit(textured):
+def needed(names):
+    """Parts used by the given tanks or beasts; None = everything."""
+    if not names or any(n not in TANKS and n not in BEASTS for n in names): return None
+    out = {'Turret_Adapter'}
+    for sp in [TANKS.get(n) or BEASTS[n] for n in names]: out |= {v for v in sp.values() if isinstance(v, str)} | set(sp.get('extras', {}).values()) | {PARTS[sp['base']].get('riser')}
+    return out
+
+
+def load_kit(textured, only=None):
     for name in PARTS:
+        if only is not None and name not in only: continue
         tx = textured and os.path.exists(f'{TEX}/{name}_Normal.png')
         if textured and not tx: print('WARNING no textures for', name)
         b = raw(name); o = unwrapped(b, name, textured)
@@ -127,7 +137,9 @@ def resolve(sp, M=Matrix(), yaw=0, yaw2=180):
     if not low and B.get('riser'): out.append((B['riser'], M @ smat(base['Hull_Low'])))
     out.append((sp['hull'], hm)); ex = sp.get('extras', {}); holders = [(sp['hull'], hm)]
     if sp.get('turret'):
-        t = next(s for s in SOCK[sp['hull']] if s[1] == 'Turret'); tm = hm @ smat(t) @ Matrix.Rotation(math.radians(yaw), 4, 'Z')
+        t = next(s for s in SOCK[sp['hull']] if s[1] == 'Turret'); tm = hm @ smat(t)
+        if PARTS[sp['turret']].get('wide') and not H.get('wideRing'): out.append(('Turret_Adapter', tm)); tm = tm @ Matrix.Translation((0, 0, PARTS['Turret_Adapter']['height']))
+        tm = tm @ Matrix.Rotation(math.radians(yaw), 4, 'Z')
         out.append((sp['turret'], tm)); holders.append((sp['turret'], tm))
     if sp.get('turret2'):
         t = next((s for s in SOCK[sp['hull']] if s[0] == 'Turret_2'), None)
@@ -190,7 +202,7 @@ def clear():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 
 
-DIST = {'RenaultFT': 7.6, 'MarkIV': 12.6, 'A7V': 11.6, 'SaintChamond': 15, 'SchneiderCA1': 9.6, 'Whippet': 9.6, 'Fiat2000': 12.4, 'LKII': 8.2, 'MarkVIII': 14.8, 'Char2C': 15.2, 'MarkI': 13.4}
+DIST = {'RenaultFT': 7.6, 'MarkIV': 12.6, 'A7V': 11.6, 'SaintChamond': 15, 'SchneiderCA1': 9.6, 'Whippet': 9.6, 'Fiat2000': 12.4, 'LKII': 8.2, 'MarkVIII': 14.8, 'Char2C': 15.2, 'MarkI': 13.4, 'Tiger': 13.5, 'Panther': 13.8, 'T34_85': 12.4, 'Sherman': 10.6, 'KV2': 12.2, 'Churchill': 12.6}
 
 
 def lineup(items, path, cols, dx, dy, cam, target, lens, res, spp, turn=-32):
@@ -201,7 +213,7 @@ def lineup(items, path, cols, dx, dy, cam, target, lens, res, spp, turn=-32):
 
 def renders(outdir, spp=48, only=None):
     """only: tank names, front | rear, lineup, beasts, or one beast's name"""
-    only = only or []; pick = [t for t in only if t in TANKS] or (list(TANKS) if not only or not {'lineup', 'beasts'} & set(only) and not any(o in BEASTS for o in only) else [])
+    only = only or []; pick = [t for t in only if t in TANKS] or (list(TANKS) if not only or not {'lineup', 'lineup2', 'beasts', 'beasts2'} & set(only) and not any(o in BEASTS for o in only) else [])
     for t in pick:
         for v, a in (('front', 48), ('rear', 215)):
             if {'front', 'rear'} & set(only) and v not in only: continue
@@ -209,8 +221,11 @@ def renders(outdir, spp=48, only=None):
             stage((d*math.cos(r), d*math.sin(r), d*.36), (0, 0, 1.05 if d < 14 else 1.4), res=(1300, 850), spp=spp); shoot(f'{outdir}/{t}_{v}.png')
     for t in only:
         if t in BEASTS: clear(); place(resolve(BEASTS[t])); r = math.radians(48); stage((13*math.cos(r), 13*math.sin(r), 4.7), (0, 0, 1.4), res=(1300, 850), spp=spp); shoot(f'{outdir}/beast_{t}.png')
-    if not only or 'lineup' in only: lineup(TANKS, f'{outdir}/all_tanks.png', 4, 8.6, 12.5, (12.5, 31, 21), (12.5, -9.5, 0), 34, (2400, 1500), spp)
-    if not only or 'beasts' in only: lineup(BEASTS, f'{outdir}/beasts.png', 3, 9.0, 12, (9, 21, 12.5), (9, -5.0, .6), 34, (2200, 1250), spp)
+    era = lambda D, e: {n: sp for n, sp in D.items() if ('WW2' in {PARTS[v]['era'] for v in list(sp.values())+list(sp.get('extras', {}).values()) if isinstance(v, str)}) == (e == 2)}
+    if not only or 'lineup' in only: lineup(era(TANKS, 1), f'{outdir}/all_tanks.png', 4, 8.6, 12.5, (12.5, 31, 21), (12.5, -9.5, 0), 34, (2400, 1500), spp)
+    if not only or 'lineup2' in only: lineup(era(TANKS, 2), f'{outdir}/ww2_tanks.png', 3, 8.6, 11.5, (8.0, 26, 13.5), (7.4, -4.4, .4), 36, (2200, 1250), spp)
+    if not only or 'beasts' in only: lineup(era(BEASTS, 1), f'{outdir}/beasts.png', 3, 9.0, 12, (9, 21, 12.5), (9, -5.0, .6), 34, (2200, 1250), spp)
+    if not only or 'beasts2' in only: lineup(era(BEASTS, 2), f'{outdir}/ww2_beasts.png', 3, 9.0, 12, (8.6, 26, 14), (7.7, -4.4, .7), 35, (2200, 1250), spp)
 
 
 # ------------------------------------------------------------------ fit test
@@ -227,13 +242,39 @@ MOV = {}
 def swept(t, g, yaw, lift=.025):
     """Turret with its guns, turned by yaw, in the coordinates of its ring."""
     if (t, g, yaw) not in MOV:
-        items = [(t, Matrix())]+[(g if s[1] == 'Gun' else 'MG_Lewis', smat(s)) for s in SOCK[t]]
+        items = [(t, Matrix())]+[(g if s[1] == 'Gun' else 'MG_Lewis', smat(s)) for s in SOCK[t] if s[1] in ('Gun', 'MG')]
         R = Matrix.Translation((0, 0, lift)) @ Matrix.Rotation(math.radians(yaw), 4, 'Z'); MOV[t, g, yaw] = world_bvh([(p, R @ m) for p, m in items])
     return MOV[t, g, yaw]
 
 
+ONE = {}
+def one_bvh(items):
+    k = tuple((p, tuple(round(x, 4) for r in m for x in r)) for p, m in items)
+    if k not in ONE: ONE[k] = world_bvh(items)
+    return ONE[k]
+
+
+RB = np.arange(0, 9, .05); FACES = {}; LOW = {}
+def profile(items, upper):
+    """Highest (or lowest) surface of a set of parts at each distance from the ring's axis; never underestimates."""
+    out = np.full(len(RB), -9.0 if upper else 9.0)
+    for part, m in items:
+        for sfx, me, lm in OBJ[part]:
+            if lm is None: continue
+            if me.name not in FACES:
+                v = np.empty(len(me.vertices)*3); me.vertices.foreach_get('co', v); st = np.empty(len(me.polygons), int); me.polygons.foreach_get('loop_start', st); li = np.empty(len(me.loops), int); me.loops.foreach_get('vertex_index', li); FACES[me.name] = v.reshape(-1, 3), st, li
+            v, st, li = FACES[me.name]; M = np.array(m @ lm); w = (v @ M[:3, :3].T+M[:3, 3])[li]; cnt = np.diff(np.append(st, len(li)))
+            c = np.add.reduceat(w[:, :2], st)/cnt[:, None]; d = np.maximum.reduceat(np.hypot(*(w[:, :2]-np.repeat(c, cnt, 0)).T), st); rc = np.hypot(*c.T); r0, r1 = rc-d, np.maximum.reduceat(np.hypot(w[:, 0], w[:, 1]), st)
+            z = (np.maximum if upper else np.minimum).reduceat(w[:, 2], st); hit = (r0[None] <= RB[:, None]+.05) & (r1[None] >= RB[:, None])
+            out = np.maximum(out, np.where(hit, z, -9).max(1)) if upper else np.minimum(out, np.where(hit, z, 9).min(1))
+    return out
+def low_profile(t, g):
+    if (t, g) not in LOW: LOW[t, g] = profile([(t, Matrix())]+[(g if s[1] == 'Gun' else 'MG_Lewis', smat(s)) for s in SOCK[t] if s[1] in ('Gun', 'MG')], False)
+    return LOW[t, g]
+
+
 def check(bases):
-    bad = n = 0; pairs = list(itertools.product(bases, KIND('Hull')))
+    bad = n = near_ = 0; pairs = list(itertools.product(bases, KIND('Hull')))
     for b, h in pairs:
         sp = dict(base=b, hull=h); asm = resolve(sp); hull = world_bvh([a for a in asm if a[0] == h])
         vs, fs = [], []
@@ -245,24 +286,29 @@ def check(bases):
             for p, m in a2:   # sponsons and their guns, nudged 11 cm outward: door handles and straps on the hull side may vanish inside a sponson
                 x = m.translation.x; own = p.startswith('Sponson') or (not p.startswith(('Base', 'Hull', 'Riser')) and any((sm.inverted() @ m).translation.length < 1.35 and abs(m.translation.z-sm.translation.z) < .1 and (m.translation.x > 0) == (sm.translation.x > 0) and abs(x) > abs(sm.translation.x) for q_, sm in a2 if q_.startswith('Sponson')))
                 if own: mv.append((p, Matrix.Translation((.11 if x > 0 else -.11, 0, 0)) @ m))
-            rest = [a for a in a2 if not a[0].startswith('Base') and not any(a[0] == p and (a[1].translation-m.translation).length < .12 for p, m in mv)]; mb = world_bvh(mv)
-            near = {rp: k for rp, rm in rest if (k := len(mb.overlap(world_bvh([(rp, rm)]))))}
+            rest = [a for a in a2 if not a[0].startswith('Base') and not any(a[0] == p and (a[1].translation-m.translation).length < .12 for p, m in mv)]; mb = one_bvh(mv)
+            near = {rp: k for rp, rm in rest if (k := len(mb.overlap(one_bvh([(rp, rm)]))))}
             if near: print(f'   SPONSON {s} touches:', near); bad += 1
         # turrets: everything else, seen from each turret ring. Sponsons are always below, so they are left out here
-        hm = next(m for p, m in asm if p == h); full = resolve(dict(sp, gun='Gun_FieldGun75', mg='MG_Lewis'))
+        hm = next(m for p, m in asm if p == h); full = resolve(dict(sp, gun='Gun_FieldGun75', mg='MG_Lewis')); lift = PARTS['Turret_Adapter']['height']
         for q in [s for s in SOCK[h] if s[1] == 'Turret']:
-            inv = (hm @ smat(q)).inverted(); st = world_bvh([(p, inv @ m) for p, m in full])
-            for t, g in itertools.product(KIND('Turret'), KIND('Gun')):
-                hits = [y for y in range(0, 360, 10) if swept(t, g, y).overlap(st)]; n += 36
-                if hits: bad += 1; print(f'   BLOCKED {q[0]} {t} + {g}: yaw {hits}')
-    print(f'checked {len(pairs)} base/hull pairs, {n} turret poses, problems: {bad}')
+            for wide in (False, True):
+                T = [t for t in KIND('Turret') if bool(PARTS[t].get('wide')) == wide and (q[0] == 'Turret' or PARTS[t]['era'] == 'WW1')]; G_ = [g for g in KIND('Gun') if q[0] == 'Turret' or PARTS[g]['era'] == 'WW1']
+                raised = wide and not PARTS[h].get('wideRing'); rm = hm @ smat(q); st = full+([('Turret_Adapter', rm)] if raised else []); inv = (rm @ Matrix.Translation((0, 0, lift if raised else 0))).inverted()
+                items = [(p, inv @ m) for p, m in st]; top = profile(items, True); tree = None
+                for t, g in itertools.product(T, G_):
+                    n += 1
+                    if (low := low_profile(t, g)) is not None and (low+.025 > top).all(): continue      # clear at every angle
+                    near_ += 1; tree = tree or world_bvh(items); hits = [y for y in range(0, 360, 10) if swept(t, g, y).overlap(tree)]
+                    if hits: bad += 1; print(f'   BLOCKED {q[0]} {t} + {g}: yaw {hits}')
+    print(f'checked {len(pairs)} base/hull pairs, {n} turret/gun fits ({near_} of them angle by angle), problems: {bad}')
 
 
 def check_twin():
     """Two-turret hulls: the front turret's gun at every angle against the rear turret pointing at it, and the other way round."""
-    bad = 0; h = 'Hull_Char2C'; A, B = [Vector(s[2]) for s in SOCK[h] if s[1] == 'Turret']; T = KIND('Turret')
+    bad = 0; h = 'Hull_Char2C'; A, B = [Vector(s[2]) for s in SOCK[h] if s[1] == 'Turret']; T = [t for t in KIND('Turret') if PARTS[t]['era'] == 'WW1']
     for t1, t2 in itertools.product(T, T):
-        for g in KIND('Gun'):
+        for g in [g for g in KIND('Gun') if PARTS[g]['era'] == 'WW1']:
             def at(o, t, y): return world_bvh([(p, Matrix.Translation(o) @ Matrix.Rotation(math.radians(y), 4, 'Z') @ m) for p, m in [(t, Matrix())]+[(g if s[1] == 'Gun' else 'MG_Lewis', smat(s)) for s in SOCK[t]]])
             f = [at(A, t1, y) for y in (0, 150, 165, 180, 195, 210)]; r = [at(B, t2, y) for y in (180, -30, -15, 0, 15, 30)]
             if any(x.overlap(y) for x in f for y in r): bad += 1; print('TWIN', t1, t2, g)
@@ -333,7 +379,8 @@ def export_parts(only=()):
     reset(); load_kit(True); cat = dict(unitsPerStudMetres=STUD, axes='Roblox: +X right, +Y up, -Z forward. Positions in studs, yaw in degrees about +Y.', parts={}, tanks=TANKS, beasts=BEASTS,
         rules=dict(hull='bottomWidth <= base.wellWidth -> mount at Hull_Low, else at Hull_High and add base.riser at Hull_Low',
                    sockets='a part fits a socket when part.slot equals socket.type; MGs also fit Gun sockets; Roof parts fit an empty Turret socket; Sponson_*_L/_R go on SponsonL/SponsonR',
-                   sponsons='if base.sponsonFollowsHull, move each sponson out to |x| = max(socket x, hull.sideX)', turret2='only hulls with a Turret_2 socket take a second turret'))
+                   sponsons='if base.sponsonFollowsHull, move each sponson out to |x| = max(socket x, hull.sideX)', turret2='only hulls with a Turret_2 socket take a second turret; then both turrets and their guns must have era WW1',
+                   wide='a wide turret on a hull without wideRing needs Turret_Adapter at the Turret socket; the turret then sits adapter.height higher'))
     big = 0
     for part in OBJ:
         key = part if part in PARTS else part[:-2]; p = PARTS[key]; clear(); r = full_part(part, bpy.context.scene.collection)
@@ -349,7 +396,7 @@ def export_parts(only=()):
         a = np.array(cs); size = (a.max(0)-a.min(0))/STUD
         cat['parts'][part] = dict(slot={'L': 'SponsonL', 'R': 'SponsonR'}[part[-1]] if p.get('mirror') else p['slot'], file=f"parts/{p['slot']}/{part}", texture=key, size=[round(float(size[i]), 2) for i in (0, 2, 1)],
             tris=sum(m['tris'] for k, m in meshes.items() if not k.endswith('TrackLink')), meshes=meshes, sockets=[dict(name=s[0], type=s[1], pos=rbx(s[2]), yaw=s[3]) for s in SOCK[part]],
-            **{k: round(p[k]/STUD, 3) for k in ('bottomWidth', 'wellWidth', 'sideX') if k in p}, **({'sponsonFollowsHull': True} if p.get('sponsonFollowsHull') else {}), **({'riser': p['riser']} if 'riser' in p else {}))
+            **{k: round(p[k]/STUD, 3) for k in ('bottomWidth', 'wellWidth', 'sideX', 'height') if k in p}, era=p['era'], **{k: True for k in ('wide', 'wideRing') if p.get(k)}, **({'sponsonFollowsHull': True} if p.get('sponsonFollowsHull') else {}), **({'riser': p['riser']} if 'riser' in p else {}))
         if 'track' in p:
             tr = p['track']; cat['parts'][part]['trackPath'] = dict(x=round(tr['x']/STUD, 3), linkMesh=f'{part}_TrackLink', points=[rbx((0, q.x, q.y))[1:] for q in belt_nodes(tr['circles'], tr['pitch'])], pointAxes='[Y, Z]')
         if skip: continue
@@ -363,7 +410,7 @@ def blends(only=()):
     """Editable sources, in metres."""
     for t, sp in list(TANKS.items())+[('tank_kit', None)]:
         if only and t not in only: continue
-        reset(); load_kit(True); clear()
+        reset(); load_kit(True, needed([t]) if sp else None); clear()
         if sp: place(resolve(sp), name=t)
         else:
             x = {}
@@ -378,12 +425,12 @@ def blends(only=()):
 
 
 a = sys.argv[sys.argv.index('--')+1:]
-if a[0] == 'preview': reset(); load_kit(False); renders(a[1], 16, a[2:])
+if a[0] == 'preview': reset(); load_kit(False, needed([x for x in a[2:] if x not in ('front', 'rear')])); renders(a[1], 16, a[2:])
 if a[0] == 'check': reset(); load_kit(False); check(a[1:] or KIND('Base')); (len(a) > 1 or check_twin())
 if a[0] == 'check-twin': reset(); load_kit(False); check_twin()
 if a[0] == 'bake': bake(a[1:] or list(PARTS))
 if a[0] == 'export' and not a[1:]: export_parts(); export_tanks(); blends()
 if a[0] == 'export-parts': export_parts(a[1:])
-if a[0] == 'export-tanks': reset(); load_kit(True); export_tanks(a[1:])
+if a[0] == 'export-tanks': reset(); load_kit(True, needed(a[1:])); export_tanks(a[1:])
 if a[0] == 'blend': blends(a[1:])
-if a[0] == 'render': reset(); load_kit(True); renders(PREV, 16, a[1:])
+if a[0] == 'render': reset(); load_kit(True, needed([x for x in a[1:] if x not in ('front', 'rear')])); renders(PREV, 16, a[1:])

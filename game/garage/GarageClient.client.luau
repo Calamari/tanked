@@ -39,14 +39,16 @@ local KIND_NAMES = {
 	SponsonR = "Side mount (right)",
 	Gun = "Gun",
 	MG = "Machine gun",
+	Top = "Roof gun",
 }
-local MARKER_NAMES = { SponsonL = "SIDE", SponsonR = "SIDE", MG = "MG", Gun = "GUN", Hull = "HULL", Turret = "TURRET" }
+local MARKER_NAMES = { SponsonL = "SIDE", SponsonR = "SIDE", MG = "MG", Gun = "GUN", Hull = "HULL", Turret = "TURRET", Top = "ROOF" }
 -- How far the empty mounting points float off the armour, in the socket's own axes.
 local MARKER_OFFSET = {
 	Turret = Vector3.new(0, 1.6, 0),
 	SponsonL = Vector3.new(-1.3, 0, 0),
 	SponsonR = Vector3.new(1.3, 0, 0),
 	Gun = Vector3.new(0, 0, -1),
+	Top = Vector3.new(0, 0.8, 0),
 	MG = Vector3.new(0, 0, -1),
 }
 
@@ -136,9 +138,9 @@ end
 local research: TechTree.Research = {}
 
 -- Everything that fits, with what the player can use in front. Second result: how many those are.
-local function optionsFor(kind: string): ({ string }, number)
+local function optionsFor(slot: TankBuild.Slot): ({ string }, number)
 	local list, locked = {}, {}
-	for _, name in TankBuild.options(kind) do
+	for _, name in TankBuild.options(slot) do
 		table.insert(if TechTree.owns(research, name) then list else locked, name)
 	end
 	local usable = #list
@@ -167,7 +169,7 @@ local function refreshMenu()
 		return
 	end
 	input.Enabled = true
-	local options = optionsFor(slot.kind)
+	local options = optionsFor(slot)
 	menu.show(KIND_NAMES[slot.kind], options, slot.part, slot.part ~= nil and slot.id ~= "Base", locksOf(options))
 end
 
@@ -272,7 +274,7 @@ local function render(new: TankBuild.Build)
 		if not part then
 			addMarker(slot, frame, menu.gui.Parent :: Instance)
 		elseif old and old[slot.id] ~= slot.part then
-			local small = slot.kind == "Gun" or slot.kind == "MG"
+			local small = slot.kind == "Gun" or slot.kind == "MG" or slot.kind == "Top"
 			moved[slot.id] = if small then frame.LookVector * 2.5 else Vector3.new(0, 4, 0)
 			animateIn(part, frame, moved[slot.id], true)
 		elseif slot.host and moved[slot.host] then
@@ -368,7 +370,7 @@ end
 local function step(direction: number)
 	local slot = selected and build and TankBuild.slot(build, selected)
 	if slot then
-		local options, usable = optionsFor(slot.kind)
+		local options, usable = optionsFor(slot)
 		if usable == 0 then
 			return
 		end

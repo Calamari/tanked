@@ -1,6 +1,6 @@
-# Roblox WW1 tank kit
+# Roblox tank kit
 
-Eleven WW1 tanks split into interchangeable parts. See [TANKS.md](TANKS.md) for the roster, [PROGRESS.md](PROGRESS.md) for how players earn parts, [DESERT.md](DESERT.md) for the destructible desert town, [VILLAGE.md](VILLAGE.md) for the French village.
+Eleven WW1 and six WW2 tanks split into interchangeable parts. See [TANKS.md](TANKS.md) for the roster, [PROGRESS.md](PROGRESS.md) for how players earn parts, [DESERT.md](DESERT.md) for the destructible desert town, [VILLAGE.md](VILLAGE.md) for the French village.
 
     models/tanks/       complete tanks: .blend (metres), .fbx / .glb (1 unit = 1 stud)
     models/parts/<slot> every part on its own: .fbx / .glb
@@ -29,13 +29,31 @@ Eleven WW1 tanks split into interchangeable parts. See [TANKS.md](TANKS.md) for 
 
 `catalog.json` lists eleven historical builds under `tanks` and six made-up mixes under `beasts`.
 
+### World War II parts
+
+They use the same slots, so the two eras mix freely. Every part has an `era` field in case you want to keep them apart.
+
+| Slot | Parts |
+|---|---|
+| Base (6) | Tiger, Panther, T34, Sherman, KV, Churchill |
+| Hull (6) | same names |
+| Turret (6) | Tiger, Panther, T34_85, Sherman, KV2, Churchill |
+| Gun (8) | KwK36_88, KwK42_75, ZiS85, M3_75, M10_152, QF75, 17pdr, D25_122 |
+| MG (4) | MG34, DT, M1919, Besa |
+| **Top** (new: turret roof, WW2 turrets only) | M2Browning, MG34AA, DShK, Calliope (60 rockets) |
+| Side | Jerrycans, Log, SideDrum |
+| Nose | HedgerowCutter, DozerBlade, TrackArmour |
+| Lamp / Deck | Headlamp, Antenna / SpareWheel |
+
+`catalog.json` has the six tanks under `tanks` and six more mixes under `beasts`.
+
 ## How parts go together
 
 Each part's origin is its own mounting point. To attach one, set its CFrame to
 `parent.CFrame * CFrame.new(socket.pos) * CFrame.Angles(0, math.rad(socket.yaw), 0)`
 with `pos` and `yaw` from `catalog.json`.
 
-There are three special rules.
+There are four special rules.
 
 **Hull height.** If `hull.bottomWidth <= base.wellWidth`, the hull drops between the
 tracks at `Hull_Low`. Otherwise it sits on top at `Hull_High`, and the base's `riser` fills the gap at `Hull_Low`.
@@ -43,9 +61,14 @@ tracks at `Hull_Low`. Otherwise it sits on top at `Hull_High`, and the base's `r
 **Sponsons on tractor-style bases.** If the base has `sponsonFollowsHull`, set the sponson's sideways position to
 `max(|socket x|, hull.sideX)`, so it always sits on the outside of a wide hull.
 
-**Two turrets.** Only the Char 2C hull has a `Turret_2` socket. It takes any turret, and it starts out facing backwards.
+**Two turrets.** Only the Char 2C hull has a `Turret_2` socket. It starts out facing backwards.
+While a second turret is fitted, both turrets and their guns must be WW1 parts; the long WW2 guns would hit each other.
 
-Separate meshes where the game needs them: left/right track, idler and sprocket wheels (all bases except the Mark IV, Whippet, Mark VIII and Char 2C), and gun barrels
+**Wide turrets.** WW2 turrets are marked `wide`. On a hull without `wideRing` (all WW1 hulls), put `Turret_Adapter` on the
+turret socket and raise the turret by its `height`. Everything else goes straight on.
+
+Separate meshes where the game needs them: left/right track, idler and sprocket wheels (all bases except the Mark IV, Whippet, Mark VIII, Char 2C and Churchill), every road wheel of the
+WW2 bases (`Wheel_L1`... , all copies of one mesh, so they can spin), and gun barrels
 (pivot at the trunnion, for elevation and recoil). For moving tracks, clone `*_TrackLink` along `trackPath`,
 or simply swap the static track mesh.
 
@@ -55,6 +78,7 @@ Not yet tested in Studio, so try one part first.
 
 - Use the 3D Importer with Scale Unit = Studs. Front is -Z.
 - If the PBR maps do not come through, add a SurfaceAppearance and assign the files from `models/textures`.
+- White numbers and stars are not on the paint mask, so they stay white under any team colour.
 - `Extra_Pennant`'s cloth is painted, so tinting it gives a team flag.
 - For player paint colours use `*_Tint.png` as ColorMap with AlphaMode = TintMask and set `SurfaceAppearance.Color`.
   Only the paint is tinted, not metal, wood or mud. The docs say SurfaceAppearance generally can't be changed
@@ -67,9 +91,9 @@ Not yet tested in Studio, so try one part first.
     blender -b -P tools/build.py -- check         # fit test of all combinations
     blender -b -P tools/build.py -- bake [part]   # textures
     blender -b -P tools/build.py -- export        # fbx, glb, blend, catalog
-    blender -b -P tools/build.py -- render [tank|lineup|beasts]
+    blender -b -P tools/build.py -- render [tank|lineup|lineup2|beasts|beasts2]
 
 The export runs as three stages that can go side by side: `export-parts [parts]`, `export-tanks [tanks]`, `blend [tanks]`.
 A `DRAFT=1` in front of a render makes it small and quick.
 
-The first three tanks are in `tools/parts.py`, all later ones in `tools/parts2.py`. New parts go there.
+The first three tanks are in `tools/parts.py`, the later WW1 ones in `tools/parts2.py`, WW2 in `tools/parts3.py`.

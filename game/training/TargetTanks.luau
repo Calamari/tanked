@@ -57,4 +57,43 @@ return {
 		["Turret2/Gun_1"] = "Gun_Puteaux37",
 		["Hull/MG_1"] = "MG_Schwarzlose",
 	}),
+	tank("Sherman", {
+		Turret = "Turret_Sherman",
+		["Turret/Gun_1"] = "Gun_M3_75",
+		["Turret/MG_1"] = "MG_M1919",
+		["Turret/Top"] = "Top_M2Browning",
+		["Hull/MG_1"] = "MG_M1919",
+	}),
+	tank("T34", {
+		Turret = "Turret_T34_85",
+		["Turret/Gun_1"] = "Gun_ZiS85",
+		["Turret/Top"] = "Top_DShK",
+		["Hull/MG_1"] = "MG_DT",
+	}),
+	tank("Churchill", {
+		Turret = "Turret_Churchill",
+		["Turret/Gun_1"] = "Gun_QF75",
+		["Turret/MG_1"] = "MG_Besa",
+		["Turret/Top"] = "Top_Calliope",
+		["Hull/MG_1"] = "MG_Besa",
+	}),
+	tank("Panther", {
+		Turret = "Turret_Panther",
+		["Turret/Gun_1"] = "Gun_KwK42_75",
+		["Turret/MG_1"] = "MG_MG34",
+		["Turret/Top"] = "Top_MG34AA",
+		["Hull/MG_1"] = "MG_MG34",
+	}),
+	tank("KV", {
+		Turret = "Turret_KV2",
+		["Turret/Gun_1"] = "Gun_M10_152",
+		["Turret/MG_1"] = "MG_DT",
+		["Hull/MG_1"] = "MG_DT",
+	}),
+	tank("Tiger", {
+		Turret = "Turret_Tiger",
+		["Turret/Gun_1"] = "Gun_KwK36_88",
+		["Turret/MG_1"] = "MG_MG34",
+		["Hull/MG_1"] = "MG_MG34",
+	}),
 }

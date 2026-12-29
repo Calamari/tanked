@@ -3,7 +3,7 @@ import bmesh, math
 from mathutils import Matrix, Vector, geometry
 from mathutils.bvhtree import BVHTree
 
-MATS = ['paint', 'steel', 'track', 'wood', 'rubber', 'dark', 'brass', 'canvas']
+MATS = ['paint', 'steel', 'track', 'wood', 'rubber', 'dark', 'brass', 'canvas', 'white']
 V = Vector
 
 

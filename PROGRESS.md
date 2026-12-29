@@ -1,11 +1,13 @@
 # Earning parts
 
 A player starts with a Renault FT, the Puteaux 37 gun and the Hotchkiss machine gun. Everything else is unlocked in the
-tech tree (T, D-pad up, or the button in the garage), from left to right. The whole tree costs 26,340 scrap.
+tech tree (T, D-pad up, or the button in the garage), from left to right. It has one page for each world war. The first
+WW2 parts need the last WW1 parts.
 
 | Tier | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| Wheels and hulls | free | 200 | 450 | 900 | 1800 |
+| WW1 wheels and hulls | free | 200 | 450 | 900 | 1800 |
+| WW2 wheels and hulls | 2000 | 2500 | 3000 | 3500 | |
 
 Turrets, side mounts, guns and machine guns cost less. A part can be paid in pieces, and what is paid is kept.
 
@@ -39,5 +41,6 @@ ones every 40 to 70 seconds, at least 60 studs from every tank. It stays for 100
 Data store `Progress`, key `User_<user id>`. Only the server that holds the lock may save, so two servers can't overwrite
 each other. If loading fails, the player plays on without saving and is told so. In Studio, saving needs
 Game Settings > Security > Enable Studio Access to API Services. `tools/tests/progress_test.luau` tests it all without that.
+`tools/tests/build_test.luau` checks that every part is in the tree and which parts fit together.
 
 To try all parts in Studio, set the attribute `UnlockAll` to true on `ServerScriptService`.

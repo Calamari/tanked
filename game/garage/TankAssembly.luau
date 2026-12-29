@@ -36,6 +36,10 @@ function TankAssembly.assemble(build: TankBuild.Build, kit: Instance, origin: CF
 				local riser = place(kit, slot.riser, host * CFrame.new(slot.riserPos), slot.id, tank.parts[slot.id])
 				riser.Name = "Riser"
 			end
+			if slot.adapterPos then
+				local ring = place(kit, TankBuild.ADAPTER, host * CFrame.new(slot.adapterPos), slot.id, tank.parts[slot.id])
+				ring.Name = "Adapter"
+			end
 		end
 	end
 	return tank

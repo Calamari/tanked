@@ -6,7 +6,7 @@ import json, struct
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SLOTS = ["Base", "Riser", "Hull", "Turret", "SponsonL", "SponsonR", "Gun", "MG"]
+SLOTS = ["Base", "Riser", "Hull", "Turret", "SponsonL", "SponsonR", "Gun", "MG", "Top", "Adapter"]
 TEXT = {  # title and one line for the parts menu
     "Base_RenaultFT": ("Renault FT", "Small and quick"),
     "Base_MarkIV": ("Mark IV", "Long, climbs trenches"),
@@ -57,6 +57,40 @@ TEXT = {  # title and one line for the parts menu
     "MG_Fiat14": ("Fiat 14", "Machine gun"),
     "MG_Browning": ("Browning", "Machine gun"),
     "MG_Schwarzlose": ("Schwarzlose", "Machine gun"),
+    "Base_Sherman": ("Sherman", "Quick and reliable"),
+    "Base_T34": ("T-34", "The quickest WW2 wheels"),
+    "Base_Panther": ("Panther", "Wide and quick"),
+    "Base_Churchill": ("Churchill", "Slow, all-round tracks"),
+    "Base_KV": ("KV", "Slow and heavy"),
+    "Base_Tiger": ("Tiger", "The toughest wheels"),
+    "Hull_Sherman": ("Sherman", "1 MG mount"),
+    "Hull_T34": ("T-34", "Low, 1 MG mount"),
+    "Hull_Panther": ("Panther", "Sloped, 1 MG mount"),
+    "Hull_Churchill": ("Churchill", "Narrow, 1 MG mount"),
+    "Hull_KV": ("KV", "1 MG mount"),
+    "Hull_Tiger": ("Tiger", "The toughest hull, 1 MG mount"),
+    "Turret_Sherman": ("Sherman", "1 gun, 1 MG, 1 roof gun"),
+    "Turret_T34_85": ("T-34-85", "1 gun, 1 roof gun"),
+    "Turret_Panther": ("Panther", "1 gun, 1 MG, 1 roof gun"),
+    "Turret_Churchill": ("Churchill", "1 gun, 1 MG, 1 roof gun"),
+    "Turret_KV2": ("KV-2", "Giant box: 1 gun, 1 rear MG, 1 roof gun"),
+    "Turret_Tiger": ("Tiger", "1 gun, 1 MG, 1 roof gun"),
+    "Gun_M3_75": ("M3 75", "Quick 75 mm gun"),
+    "Gun_QF75": ("QF 75", "75 mm gun"),
+    "Gun_ZiS85": ("ZiS 85", "85 mm gun"),
+    "Gun_KwK42_75": ("KwK 42", "Very long 75 mm gun"),
+    "Gun_17pdr": ("17-pounder", "Long 76 mm gun"),
+    "Gun_KwK36_88": ("KwK 36", "The famous 88"),
+    "Gun_D25_122": ("D-25", "122 mm gun"),
+    "Gun_M10_152": ("M-10", "152 mm howitzer, huge blast"),
+    "MG_DT": ("DT", "Machine gun"),
+    "MG_M1919": ("M1919", "Machine gun"),
+    "MG_Besa": ("Besa", "Machine gun"),
+    "MG_MG34": ("MG 34", "Very quick machine gun"),
+    "Top_MG34AA": ("MG 34 AA", "Roof machine gun"),
+    "Top_M2Browning": ("M2 Browning", "Heavy roof machine gun"),
+    "Top_DShK": ("DShK", "Heavy roof machine gun"),
+    "Top_Calliope": ("Calliope", "Rocket launcher"),
 }
 
 
@@ -98,6 +132,13 @@ def main():
                 out.append(f"\t{field} = {num(p[key])},")
         if p.get("sponsonFollowsHull"):
             out.append("\tsponsonFollowsHull = true,")
+        if p.get("era") == "WW2":
+            out.append('\tera = "WW2",')
+        for flag in ("wide", "wideRing"):
+            if p.get(flag):
+                out.append(f"\t{flag} = true,")
+        if "height" in p:
+            out.append(f"\theight = {num(p['height'])},")
         if p.get("riser"):
             out.append(f'\triser = "{p["riser"]}",')
         out.append("\tsockets = {")

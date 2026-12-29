@@ -19,6 +19,8 @@ unlocked ones first. Clicking a locked part opens the tech tree at that part.
 Order of assembly: wheels, hull, turret, side mounts, then guns and machine guns. The turret needs a hull, because the
 wheel bases have no turret mount. Machine guns also fit gun mounts, guns don't fit machine gun mounts.
 When a part is swapped, everything on it stays on if the new part has the same mount. The rest is dropped.
+WW1 and WW2 parts mix. A wide WW2 turret on a WW1 hull gets a ring under it (`Turret_Adapter`). WW2 turrets have a mount for
+a roof gun. A tank with two turrets (Char 2C hull) takes only WW1 turrets and guns: picking a WW2 one drops the second turret.
 
 ## Where things are in the place
 

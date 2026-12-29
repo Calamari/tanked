@@ -1,5 +1,5 @@
 --!strict
--- The tech tree: every part as a card, in the order it can be researched. A click on a card shows it in the bar at
+-- The tech tree: every part as a card, in the order it can be researched, on one page for each war. A click on a card shows it in the bar at
 -- the bottom, where scrap can be spent on it.
 local GuiService = game:GetService("GuiService")
 local UserInputService = game:GetService("UserInputService")
@@ -24,6 +24,7 @@ local LEFT, LANE_TOP, LANE_GAP = 20, 40, 22
 local HEAD, FOOT = 56, 112
 local LANE_WIDTH = 5 * WIDTH + 4 * GAP_X
 local BESIDE = 40 -- between two lanes side by side
+local ERAS = { { "WW1", "World War I" }, { "WW2", "World War II" } }
 local WIDE = LEFT * 2 + LANE_WIDTH * 2 + BESIDE + 12 -- a screen this wide shows two lanes side by side
 
 export type Tree = {
@@ -64,8 +65,11 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 	local research: TechTree.Research = {}
 	local selected = "Base_LKII"
 	local cards: { [string]: Card } = {}
-	local built = 0 -- for how many lanes side by side
+	local built = "" -- the page and the number of lanes side by side that the cards are laid out for
 	local across = 1
+	local era = "WW1"
+	local lanes: { number } = {} -- on this page
+	local tabs: { [string]: TextButton } = {}
 
 	local gui = make("ScreenGui", {
 		Name = "TechTreeGui",
@@ -82,9 +86,21 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 	text(32, PAPER, head, {
 		Text = "Tech tree",
 		Position = UDim2.fromOffset(120, 0), -- beside Roblox's own buttons
-		Size = UDim2.new(0, 200, 1, 0),
+		Size = UDim2.new(0, 120, 1, 0),
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
+	for index, page in ERAS do
+		local tab = make("TextButton", {
+			Position = UDim2.fromOffset(110 + index * 140, 8),
+			Size = UDim2.fromOffset(132, 40),
+			BackgroundColor3 = CARD,
+			FontFace = FONT,
+			Text = page[2],
+			TextSize = 20,
+		}, head)
+		round(tab, 6)
+		tabs[page[1]] = tab
+	end
 	local purse = text(24, ACCENT, head, {
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -76, 0, 0),
@@ -146,13 +162,13 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 	}, foot)
 	round(pay, 8)
 
-	-- Where a lane starts. Lanes in the same line are as high as the highest of them.
+	-- Where a lane of this page starts. Lanes in the same line are as high as the highest of them.
 	local function laneAt(index: number): (number, number)
 		local y = 0
 		for first = 1, index - (index - 1) % across - 1, across do
 			local rows = 0
-			for i = first, math.min(first + across - 1, #TechTree.lanes) do
-				rows = math.max(rows, TechTree.lanes[i].rows)
+			for i = first, math.min(first + across - 1, #lanes) do
+				rows = math.max(rows, TechTree.lanes[lanes[i]].rows)
 			end
 			y += LANE_TOP + rows * (HEIGHT + GAP_Y) + LANE_GAP
 		end
@@ -160,7 +176,7 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 	end
 
 	local function place(node: TechTree.Node): (number, number)
-		local x, y = laneAt(node.lane)
+		local x, y = laneAt(table.find(lanes, node.lane) :: number)
 		return x + (node.tier - 1) * (WIDTH + GAP_X), y + LANE_TOP + (node.row - 1) * (HEIGHT + GAP_Y)
 	end
 
@@ -194,6 +210,10 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 
 	local function draw()
 		purse.Text = `{scrap} scrap`
+		for page, tab in tabs do
+			tab.TextColor3 = if page == era then ACCENT else DIM
+			tab.BackgroundTransparency = if page == era then 0 else 0.6
+		end
 		for id, card in cards do
 			local node = TechTree.nodes[id]
 			local done, ready = TechTree.unlocked(research, id), TechTree.open(research, id)
@@ -215,10 +235,17 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 	end
 
 	local function build()
-		built = across
+		built = era .. across
 		field:ClearAllChildren()
 		table.clear(cards)
+		table.clear(lanes)
 		for index, lane in TechTree.lanes do
+			if lane.era == era then
+				table.insert(lanes, index)
+			end
+		end
+		for index, number in lanes do
+			local lane = TechTree.lanes[number]
 			local x, y = laneAt(index)
 			text(24, ACCENT, field, {
 				Text = lane.title,
@@ -227,13 +254,16 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 				TextXAlignment = Enum.TextXAlignment.Left,
 			})
 		end
-		local _, bottom = laneAt(math.ceil(#TechTree.lanes / across) * across + 1)
+		local _, bottom = laneAt(math.ceil(#lanes / across) * across + 1)
 		field.CanvasSize = UDim2.fromOffset(LEFT * 2 + across * LANE_WIDTH + (across - 1) * BESIDE, bottom)
 		for order, id in TechTree.order do
 			local node = TechTree.nodes[id]
+			if node.era ~= era then
+				continue
+			end
 			local x, y = place(node)
 			local lines = {}
-			if node.needs then
+			if node.needs and TechTree.nodes[node.needs].era == era then
 				-- right out of the card before it, down or up, and into this one
 				local fromX, fromY = place(TechTree.nodes[node.needs])
 				local x0, y0, y1 = fromX + WIDTH, fromY + HEIGHT / 2, y + HEIGHT / 2
@@ -297,7 +327,7 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 	resize()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		resize()
-		if gui.Enabled and built ~= across then
+		if gui.Enabled and built ~= era .. across then
 			build()
 			draw()
 		end
@@ -306,11 +336,12 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 	local tree = {} :: Tree
 
 	function tree.open(id)
-		if built ~= across then
-			build()
-		end
 		if id and TechTree.nodes[id] then
 			selected = id
+		end
+		era = TechTree.nodes[selected].era
+		if built ~= era .. across then
+			build()
 		end
 		draw()
 		gui.Enabled = true
@@ -341,6 +372,16 @@ function TreeScreen.new(kit: Instance, playerGui: Instance, spend: (string) -> (
 		end
 	end
 
+	for page, tab in tabs do
+		tab.Activated:Connect(function()
+			for _, id in TechTree.order do
+				if TechTree.nodes[id].era == page and page ~= era then
+					tree.open(id) -- the first card of that page
+					break
+				end
+			end
+		end)
+	end
 	close.Activated:Connect(tree.close)
 	pay.Activated:Connect(function()
 		if pay.Active then

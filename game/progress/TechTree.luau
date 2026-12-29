@@ -9,15 +9,19 @@ export type Node = {
 	parts: { string }, -- the left and right side mount are one node
 	title: string,
 	lane: number,
+	era: string, -- "WW1" or "WW2": its page in the tech tree
 	tier: number, -- column
 	row: number, -- within the lane
 	cost: number,
 	needs: string?, -- the node before it
 }
 
-local TIER_COST = { 0, 200, 450, 900, 1800 } -- the first tier is what everybody starts with
+local TIER_COST = {
+	WW1 = { 0, 200, 450, 900, 1800 }, -- the first tier is what everybody starts with
+	WW2 = { 2000, 2500, 3000, 3500 },
+}
 
--- share: how expensive this kind of part is. Each node: name, tier, row, what comes before it.
+-- share: how expensive this kind of part is. Each node: name, tier, row, what comes before it (WW1 if era is left out).
 local LANES = {
 	{ title = "Wheels", noun = "wheels", prefix = "Base_", share = 1, nodes = {
 		{ "RenaultFT", 1, 1 },
@@ -80,15 +84,62 @@ local LANES = {
 		{ "Browning", 4, 1, "Fiat14" },
 		{ "Schwarzlose", 4, 2, "MG08" },
 	} },
+	-- World War II starts where the first one ends
+	{ era = "WW2", title = "Wheels", noun = "wheels", prefix = "Base_", share = 1, nodes = {
+		{ "Sherman", 1, 1, "MarkVIII" },
+		{ "T34", 1, 2, "Char2C" },
+		{ "Churchill", 2, 1, "Sherman" },
+		{ "Panther", 2, 2, "T34" },
+		{ "KV", 3, 1, "Churchill" },
+		{ "Tiger", 3, 2, "Panther" },
+	} },
+	{ era = "WW2", title = "Hulls", noun = "hull", prefix = "Hull_", share = 1, nodes = {
+		{ "Sherman", 1, 1, "MarkVIII" },
+		{ "T34", 1, 2, "Char2C" },
+		{ "Churchill", 2, 1, "Sherman" },
+		{ "Panther", 2, 2, "T34" },
+		{ "KV", 3, 1, "Churchill" },
+		{ "Tiger", 3, 2, "Panther" },
+	} },
+	{ era = "WW2", title = "Turrets", noun = "turret", prefix = "Turret_", share = 0.8, nodes = {
+		{ "Sherman", 1, 1, "Fiat2000" },
+		{ "T34_85", 1, 2, "Char2C" },
+		{ "Churchill", 2, 1, "Sherman" },
+		{ "Panther", 2, 2, "T34_85" },
+		{ "KV2", 3, 1, "Churchill" },
+		{ "Tiger", 3, 2, "Panther" },
+	} },
+	{ era = "WW2", title = "Roof guns", noun = "roof gun", prefix = "Top_", share = 0.4, nodes = {
+		{ "MG34AA", 1, 1 },
+		{ "M2Browning", 2, 1, "MG34AA" },
+		{ "DShK", 3, 1, "M2Browning" },
+		{ "Calliope", 4, 1, "DShK" },
+	} },
+	{ era = "WW2", title = "Guns", noun = "gun", prefix = "Gun_", share = 0.8, nodes = {
+		{ "M3_75", 1, 1, "6pdr57" },
+		{ "ZiS85", 1, 2, "Krupp77" },
+		{ "QF75", 2, 1, "M3_75" },
+		{ "KwK42_75", 2, 2, "ZiS85" },
+		{ "17pdr", 3, 1, "QF75" },
+		{ "KwK36_88", 3, 2, "KwK42_75" },
+		{ "M10_152", 4, 1, "17pdr" },
+		{ "D25_122", 4, 2, "KwK36_88" },
+	} },
+	{ era = "WW2", title = "Machine guns", noun = "machine gun", prefix = "MG_", share = 0.4, nodes = {
+		{ "DT", 1, 1, "Browning" },
+		{ "M1919", 1, 2, "Schwarzlose" },
+		{ "Besa", 2, 1, "DT" },
+		{ "MG34", 2, 2, "M1919" },
+	} },
 } :: { any }
 
 local TechTree = {}
-TechTree.lanes = {} :: { { title: string, noun: string, rows: number } }
+TechTree.lanes = {} :: { { title: string, noun: string, rows: number, era: string } }
 TechTree.nodes = {} :: { [string]: Node }
 TechTree.order = {} :: { string } -- lane by lane, tier by tier
 
 for index, lane in LANES do
-	local rows = 1
+	local rows, era = 1, lane.era or "WW1"
 	for _, entry in lane.nodes do
 		local id = lane.prefix .. entry[1]
 		local parts = if lane.prefix == "Sponson_" then { id .. "_L", id .. "_R" } else { id }
@@ -98,14 +149,15 @@ for index, lane in LANES do
 			parts = parts,
 			title = Catalog[parts[1]].title,
 			lane = index,
+			era = era,
 			tier = entry[2],
 			row = entry[3],
-			cost = math.round(TIER_COST[entry[2]] * lane.share / 10) * 10,
+			cost = math.round(TIER_COST[era][entry[2]] * lane.share / 10) * 10,
 			needs = if entry[4] then lane.prefix .. entry[4] else nil,
 		}
 		table.insert(TechTree.order, id)
 	end
-	TechTree.lanes[index] = { title = lane.title, noun = lane.noun, rows = rows }
+	TechTree.lanes[index] = { title = lane.title, noun = lane.noun, rows = rows, era = era }
 end
 
 -- The node a part belongs to. Risers have none, they come with the wheels.

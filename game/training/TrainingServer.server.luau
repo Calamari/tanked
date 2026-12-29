@@ -300,7 +300,9 @@ shared_.Fire.OnServerEvent:Connect(function(player: Player, yaw: unknown, pitch:
 		params.FilterDescendantsInstances = { rig.model }
 		params.CollisionGroup = "Shells" -- flies through small debris
 		lastShell += 1
-		local velocity = muzzle.LookVector * weapon.speed
+		local off = weapon.spread or 0
+		local aim = muzzle * CFrame.Angles((math.random() * 2 - 1) * off, (math.random() * 2 - 1) * off, 0)
+		local velocity = aim.LookVector * weapon.speed
 		local start = TankStats.shellStart(muzzle, rig.chassis.Position)
 		table.insert(shells, {
 			id = lastShell,

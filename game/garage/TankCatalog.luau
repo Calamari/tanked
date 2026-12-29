@@ -37,6 +37,7 @@ C.Base_MarkIV = { slot = "Base", title = "Mark IV", blurb = "Long, climbs trench
 }
 C.Base_A7V = { slot = "Base", title = "A7V", blurb = "Wide armoured skirt",
 	wellWidth = 0,
+	sponsonFollowsHull = true,
 	sockets = {
 		{ "Hull_High", "Hull", { 0, 3.929, 0 }, 0 },
 		{ "Sponson_L", "SponsonL", { -5.429, 4, 0 }, 0 },
@@ -170,6 +171,183 @@ C.Base_Char2C = { slot = "Base", title = "Char 2C", blurb = "For the biggest tan
 		Base_Char2C_Track_R = { { 4.214, 3.684, 0.202 }, { 1.786, 7.368, 36.189 } },
 	},
 }
+C.Base_Tiger = { slot = "Base", title = "Tiger", blurb = "The toughest wheels",
+	wellWidth = 0,
+	sponsonFollowsHull = true,
+	era = "WW2",
+	sockets = {
+		{ "Hull_High", "Hull", { 0, 4.429, 0 }, 0 },
+		{ "Sponson_L", "SponsonL", { -6.357, 4.5, 0 }, 0 },
+		{ "Sponson_R", "SponsonR", { 6.357, 4.5, 0 }, 0 },
+	},
+	meshes = {
+		Base_Tiger_Body = { { 0, 2.96, 0 }, { 12.857, 2.955, 23.214 } },
+		Base_Tiger_Idler_L = { { -4.946, 2.286, 9.571 }, { 1.154, 2.16, 2.16 } },
+		Base_Tiger_Idler_R = { { 4.946, 2.286, 9.571 }, { 1.154, 2.16, 2.16 } },
+		Base_Tiger_Sprocket_L = { { -4.946, 2.649, -9.714 }, { 2.829, 2.809, 2.821 } },
+		Base_Tiger_Sprocket_R = { { 4.946, 2.649, -9.714 }, { 2.829, 2.809, 2.821 } },
+		Base_Tiger_Track_L = { { -4.946, 2.15, -0.164 }, { 2.571, 4.229, 22.315 } },
+		Base_Tiger_Track_R = { { 4.946, 2.15, -0.164 }, { 2.571, 4.229, 22.315 } },
+		Base_Tiger_Wheel_L1 = { { -5.554, 1.661, -7.214 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_L2 = { { -4.411, 1.661, -5.214 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_L3 = { { -5.554, 1.661, -3.214 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_L4 = { { -4.411, 1.661, -1.214 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_L5 = { { -5.554, 1.661, 0.786 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_L6 = { { -4.411, 1.661, 2.786 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_L7 = { { -5.554, 1.661, 4.786 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_L8 = { { -4.411, 1.661, 6.786 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_R1 = { { 5.554, 1.661, -7.214 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_R2 = { { 4.411, 1.661, -5.214 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_R3 = { { 5.554, 1.661, -3.214 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_R4 = { { 4.411, 1.661, -1.214 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_R5 = { { 5.554, 1.661, 0.786 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_R6 = { { 4.411, 1.661, 2.786 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_R7 = { { 5.554, 1.661, 4.786 }, { 0.943, 2.786, 2.786 } },
+		Base_Tiger_Wheel_R8 = { { 4.411, 1.661, 6.786 }, { 0.943, 2.786, 2.786 } },
+	},
+}
+C.Base_Panther = { slot = "Base", title = "Panther", blurb = "Wide and quick",
+	wellWidth = 0,
+	sponsonFollowsHull = true,
+	era = "WW2",
+	sockets = {
+		{ "Hull_High", "Hull", { 0, 4.607, 0 }, 0 },
+		{ "Sponson_L", "SponsonL", { -6, 4.679, 0 }, 0 },
+		{ "Sponson_R", "SponsonR", { 6, 4.679, 0 }, 0 },
+	},
+	meshes = {
+		Base_Panther_Body = { { 0, 3.102, -0.113 }, { 12.093, 3.026, 23.797 } },
+		Base_Panther_Idler_L = { { -4.607, 2.429, 9.714 }, { 1.058, 2.018, 2.018 } },
+		Base_Panther_Idler_R = { { 4.607, 2.429, 9.714 }, { 1.058, 2.018, 2.018 } },
+		Base_Panther_Sprocket_L = { { -4.607, 2.863, -10.071 }, { 2.593, 2.809, 2.821 } },
+		Base_Panther_Sprocket_R = { { 4.607, 2.863, -10.071 }, { 2.593, 2.809, 2.821 } },
+		Base_Panther_Track_L = { { -4.607, 2.256, -0.306 }, { 2.357, 4.441, 22.739 } },
+		Base_Panther_Track_R = { { 4.607, 2.256, -0.306 }, { 2.357, 4.441, 22.739 } },
+		Base_Panther_Wheel_L1 = { { -5.143, 1.768, -7.5 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_L2 = { { -4.107, 1.768, -5.482 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_L3 = { { -5.143, 1.768, -3.464 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_L4 = { { -4.107, 1.768, -1.446 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_L5 = { { -5.143, 1.768, 0.571 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_L6 = { { -4.107, 1.768, 2.589 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_L7 = { { -5.143, 1.768, 4.607 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_L8 = { { -4.107, 1.768, 6.625 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_R1 = { { 5.143, 1.768, -7.5 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_R2 = { { 4.107, 1.768, -5.482 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_R3 = { { 5.143, 1.768, -3.464 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_R4 = { { 4.107, 1.768, -1.446 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_R5 = { { 5.143, 1.768, 0.571 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_R6 = { { 4.107, 1.768, 2.589 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_R7 = { { 5.143, 1.768, 4.607 }, { 0.849, 3, 3 } },
+		Base_Panther_Wheel_R8 = { { 4.107, 1.768, 6.625 }, { 0.849, 3, 3 } },
+	},
+}
+C.Base_T34 = { slot = "Base", title = "T-34", blurb = "The quickest WW2 wheels",
+	wellWidth = 0,
+	sponsonFollowsHull = true,
+	era = "WW2",
+	sockets = {
+		{ "Hull_High", "Hull", { 0, 3.929, 0 }, 0 },
+		{ "Sponson_L", "SponsonL", { -5.357, 4, 0 }, 0 },
+		{ "Sponson_R", "SponsonR", { 5.357, 4, 0 }, 0 },
+	},
+	meshes = {
+		Base_T34_Body = { { 0, 2.662, 0 }, { 10.714, 2.55, 21.786 } },
+		Base_T34_Idler_L = { { -4.393, 2.5, -9.214 }, { 0.82, 1.821, 1.821 } },
+		Base_T34_Idler_R = { { 4.393, 2.5, -9.214 }, { 0.82, 1.821, 1.821 } },
+		Base_T34_Sprocket_L = { { -4.393, 2.344, 9 }, { 1.964, 2.384, 2.395 } },
+		Base_T34_Sprocket_R = { { 4.393, 2.344, 9 }, { 1.964, 2.384, 2.395 } },
+		Base_T34_Track_L = { { -4.393, 1.902, -0.033 }, { 1.786, 3.682, 20.791 } },
+		Base_T34_Track_R = { { 4.393, 1.902, -0.033 }, { 1.786, 3.682, 20.791 } },
+		Base_T34_Wheel_L1 = { { -4.393, 1.714, -6.964 }, { 1.603, 2.893, 2.893 } },
+		Base_T34_Wheel_L2 = { { -4.393, 1.714, -3.571 }, { 1.603, 2.893, 2.893 } },
+		Base_T34_Wheel_L3 = { { -4.393, 1.714, -0.429 }, { 1.603, 2.893, 2.893 } },
+		Base_T34_Wheel_L4 = { { -4.393, 1.714, 2.714 }, { 1.603, 2.893, 2.893 } },
+		Base_T34_Wheel_L5 = { { -4.393, 1.714, 5.857 }, { 1.603, 2.893, 2.893 } },
+		Base_T34_Wheel_R1 = { { 4.393, 1.714, -6.964 }, { 1.603, 2.893, 2.893 } },
+		Base_T34_Wheel_R2 = { { 4.393, 1.714, -3.571 }, { 1.603, 2.893, 2.893 } },
+		Base_T34_Wheel_R3 = { { 4.393, 1.714, -0.429 }, { 1.603, 2.893, 2.893 } },
+		Base_T34_Wheel_R4 = { { 4.393, 1.714, 2.714 }, { 1.603, 2.893, 2.893 } },
+		Base_T34_Wheel_R5 = { { 4.393, 1.714, 5.857 }, { 1.603, 2.893, 2.893 } },
+	},
+}
+C.Base_Sherman = { slot = "Base", title = "Sherman", blurb = "Quick and reliable",
+	wellWidth = 0,
+	sponsonFollowsHull = true,
+	era = "WW2",
+	sockets = {
+		{ "Hull_High", "Hull", { 0, 4.679, 0 }, 0 },
+		{ "Sponson_L", "SponsonL", { -4.679, 4.75, 0 }, 0 },
+		{ "Sponson_R", "SponsonR", { 4.679, 4.75, 0 }, 0 },
+	},
+	meshes = {
+		Base_Sherman_Body = { { 0, 2.852, 0.032 }, { 9.357, 3.669, 20.65 } },
+		Base_Sherman_Idler_L = { { -3.75, 2.429, 8.429 }, { 0.688, 1.75, 1.75 } },
+		Base_Sherman_Idler_R = { { 3.75, 2.429, 8.429 }, { 0.688, 1.75, 1.75 } },
+		Base_Sherman_Sprocket_L = { { -3.75, 3.076, -8.214 }, { 1.65, 2.384, 2.395 } },
+		Base_Sherman_Sprocket_R = { { 3.75, 3.076, -8.214 }, { 1.65, 2.384, 2.395 } },
+		Base_Sherman_Track_L = { { -3.75, 2.25, 0.013 }, { 1.643, 4.508, 19.287 } },
+		Base_Sherman_Track_R = { { 3.75, 2.25, 0.013 }, { 1.643, 4.508, 19.287 } },
+		Base_Sherman_Wheel_L1 = { { -3.75, 1.196, -6.357 }, { 1.037, 1.857, 1.857 } },
+		Base_Sherman_Wheel_L2 = { { -3.75, 1.196, -3.786 }, { 1.037, 1.857, 1.857 } },
+		Base_Sherman_Wheel_L3 = { { -3.75, 1.196, -1.357 }, { 1.037, 1.857, 1.857 } },
+		Base_Sherman_Wheel_L4 = { { -3.75, 1.196, 1.214 }, { 1.037, 1.857, 1.857 } },
+		Base_Sherman_Wheel_L5 = { { -3.75, 1.196, 3.643 }, { 1.037, 1.857, 1.857 } },
+		Base_Sherman_Wheel_L6 = { { -3.75, 1.196, 6.214 }, { 1.037, 1.857, 1.857 } },
+		Base_Sherman_Wheel_R1 = { { 3.75, 1.196, -6.357 }, { 1.037, 1.857, 1.857 } },
+		Base_Sherman_Wheel_R2 = { { 3.75, 1.196, -3.786 }, { 1.037, 1.857, 1.857 } },
+		Base_Sherman_Wheel_R3 = { { 3.75, 1.196, -1.357 }, { 1.037, 1.857, 1.857 } },
+		Base_Sherman_Wheel_R4 = { { 3.75, 1.196, 1.214 }, { 1.037, 1.857, 1.857 } },
+		Base_Sherman_Wheel_R5 = { { 3.75, 1.196, 3.643 }, { 1.037, 1.857, 1.857 } },
+		Base_Sherman_Wheel_R6 = { { 3.75, 1.196, 6.214 }, { 1.037, 1.857, 1.857 } },
+	},
+}
+C.Base_KV = { slot = "Base", title = "KV", blurb = "Slow and heavy",
+	wellWidth = 0,
+	sponsonFollowsHull = true,
+	era = "WW2",
+	sockets = {
+		{ "Hull_High", "Hull", { 0, 4.286, 0 }, 0 },
+		{ "Sponson_L", "SponsonL", { -5.946, 4.357, 0 }, 0 },
+		{ "Sponson_R", "SponsonR", { 5.946, 4.357, 0 }, 0 },
+	},
+	meshes = {
+		Base_KV_Body = { { 0, 3.134, 0.005 }, { 12.15, 4.018, 23.224 } },
+		Base_KV_Idler_L = { { -4.536, 2.714, -9.929 }, { 1.115, 2.036, 2.036 } },
+		Base_KV_Idler_R = { { 4.536, 2.714, -9.929 }, { 1.115, 2.036, 2.036 } },
+		Base_KV_Sprocket_L = { { -4.536, 2.648, 9.929 }, { 2.671, 2.597, 2.608 } },
+		Base_KV_Sprocket_R = { { 4.536, 2.648, 9.929 }, { 2.671, 2.597, 2.608 } },
+		Base_KV_Track_L = { { -4.536, 2.098, 0.077 }, { 2.429, 4.074, 22.653 } },
+		Base_KV_Track_R = { { 4.536, 2.098, 0.077 }, { 2.429, 4.074, 22.653 } },
+		Base_KV_Wheel_L1 = { { -4.536, 1.304, -7.214 }, { 1.98, 2.054, 2.054 } },
+		Base_KV_Wheel_L2 = { { -4.536, 1.304, -4.357 }, { 1.98, 2.054, 2.054 } },
+		Base_KV_Wheel_L3 = { { -4.536, 1.304, -1.5 }, { 1.98, 2.054, 2.054 } },
+		Base_KV_Wheel_L4 = { { -4.536, 1.304, 1.357 }, { 1.98, 2.054, 2.054 } },
+		Base_KV_Wheel_L5 = { { -4.536, 1.304, 4.214 }, { 1.98, 2.054, 2.054 } },
+		Base_KV_Wheel_L6 = { { -4.536, 1.304, 7.071 }, { 1.98, 2.054, 2.054 } },
+		Base_KV_Wheel_R1 = { { 4.536, 1.304, -7.214 }, { 1.98, 2.054, 2.054 } },
+		Base_KV_Wheel_R2 = { { 4.536, 1.304, -4.357 }, { 1.98, 2.054, 2.054 } },
+		Base_KV_Wheel_R3 = { { 4.536, 1.304, -1.5 }, { 1.98, 2.054, 2.054 } },
+		Base_KV_Wheel_R4 = { { 4.536, 1.304, 1.357 }, { 1.98, 2.054, 2.054 } },
+		Base_KV_Wheel_R5 = { { 4.536, 1.304, 4.214 }, { 1.98, 2.054, 2.054 } },
+		Base_KV_Wheel_R6 = { { 4.536, 1.304, 7.071 }, { 1.98, 2.054, 2.054 } },
+	},
+}
+C.Base_Churchill = { slot = "Base", title = "Churchill", blurb = "Slow, all-round tracks",
+	wellWidth = 6.286,
+	era = "WW2",
+	riser = "Riser_Churchill",
+	sockets = {
+		{ "Hull_Low", "Hull", { 0, 1.929, 0 }, 0 },
+		{ "Hull_High", "Hull", { 0, 5.786, 0 }, 0 },
+		{ "Sponson_L", "SponsonL", { -5.821, 3.786, -1.964 }, 0 },
+		{ "Sponson_R", "SponsonR", { 5.821, 3.786, -1.964 }, 0 },
+	},
+	meshes = {
+		Base_Churchill_Body = { { 0, 2.872, -0.232 }, { 13.214, 5.221, 25.607 } },
+		Base_Churchill_Track_L = { { -4.571, 2.685, 0.036 }, { 2, 5.392, 26.28 } },
+		Base_Churchill_Track_R = { { 4.571, 2.685, 0.036 }, { 2, 5.392, 26.28 } },
+	},
+}
 C.Riser_RenaultFT = { slot = "Riser", title = "Riser_RenaultFT", blurb = "",
 	sockets = {
 	},
@@ -212,6 +390,14 @@ C.Riser_Char2C = { slot = "Riser", title = "Riser_Char2C", blurb = "",
 		Riser_Char2C_Body = { { 0, 1.786, 0.179 }, { 6.357, 3.571, 27.857 } },
 	},
 }
+C.Riser_Churchill = { slot = "Riser", title = "Riser_Churchill", blurb = "",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		Riser_Churchill_Body = { { 0, 1.929, 0.536 }, { 6.5, 3.857, 20 } },
+	},
+}
 C.Hull_RenaultFT = { slot = "Hull", title = "Renault FT", blurb = "Narrow and low",
 	bottomWidth = 3.571,
 	sideX = 1.768,
@@ -226,7 +412,7 @@ C.Hull_MarkIV = { slot = "Hull", title = "Mark IV", blurb = "Cab with 1 MG mount
 	bottomWidth = 6.857,
 	sideX = 3.393,
 	sockets = {
-		{ "Turret", "Turret", { 0, 4.071, 1.964 }, 0 },
+		{ "Turret", "Turret", { 0, 4.429, 1.964 }, 0 },
 		{ "MG_1", "MG", { 0, 3.321, -8.679 }, 0 },
 	},
 	meshes = {
@@ -349,6 +535,84 @@ C.Hull_Char2C = { slot = "Hull", title = "Char 2C", blurb = "2 turrets, 3 MG mou
 		Hull_Char2C_Body = { { 0.055, 2.93, 0.357 }, { 6.539, 5.861, 34.714 } },
 	},
 }
+C.Hull_Tiger = { slot = "Hull", title = "Tiger", blurb = "The toughest hull, 1 MG mount",
+	bottomWidth = 11.143,
+	sideX = 6.357,
+	era = "WW2",
+	wideRing = true,
+	sockets = {
+		{ "Turret", "Turret", { 0, 2.571, 0.179 }, 0 },
+		{ "MG_1", "MG", { 2.214, 1.357, -7.071 }, 0 },
+	},
+	meshes = {
+		Hull_Tiger_Body = { { 0, 1.153, 0.799 }, { 11.552, 3.163, 22.687 } },
+	},
+}
+C.Hull_Panther = { slot = "Hull", title = "Panther", blurb = "Sloped, 1 MG mount",
+	bottomWidth = 11.786,
+	sideX = 6,
+	era = "WW2",
+	wideRing = true,
+	sockets = {
+		{ "Turret", "Turret", { 0, 2.643, -0.786 }, 0 },
+		{ "MG_1", "MG", { 2.071, 1.643, -10.286 }, 0 },
+	},
+	meshes = {
+		Hull_Panther_Body = { { -0.003, 1.258, 0.411 }, { 11.907, 3.16, 24.892 } },
+	},
+}
+C.Hull_T34 = { slot = "Hull", title = "T-34", blurb = "Low, 1 MG mount",
+	bottomWidth = 10.357,
+	sideX = 5.357,
+	era = "WW2",
+	wideRing = true,
+	sockets = {
+		{ "Turret", "Turret", { 0, 2.214, -1.5 }, 0 },
+		{ "MG_1", "MG", { 1.786, 1.143, -9.357 }, 0 },
+	},
+	meshes = {
+		Hull_T34_Body = { { -0.002, 1.128, -0.12 }, { 10.511, 2.324, 21.4 } },
+	},
+}
+C.Hull_Sherman = { slot = "Hull", title = "Sherman", blurb = "1 MG mount",
+	bottomWidth = 9.286,
+	sideX = 4.679,
+	era = "WW2",
+	wideRing = true,
+	sockets = {
+		{ "Turret", "Turret", { 0, 2.643, -0.357 }, 0 },
+		{ "MG_1", "MG", { 2.5, 1.5, -8.929 }, 0 },
+	},
+	meshes = {
+		Hull_Sherman_Body = { { -0.075, 1.343, 0.199 }, { 9.51, 2.75, 19.745 } },
+	},
+}
+C.Hull_KV = { slot = "Hull", title = "KV", blurb = "1 MG mount",
+	bottomWidth = 8,
+	sideX = 5.946,
+	era = "WW2",
+	wideRing = true,
+	sockets = {
+		{ "Turret", "Turret", { 0, 2.286, -1.071 }, 0 },
+		{ "MG_1", "MG", { -1.857, 1.286, -7.571 }, 0 },
+	},
+	meshes = {
+		Hull_KV_Body = { { 0, 1.289, -0.214 }, { 8.374, 2.588, 21.714 } },
+	},
+}
+C.Hull_Churchill = { slot = "Hull", title = "Churchill", blurb = "Narrow, 1 MG mount",
+	bottomWidth = 6.071,
+	sideX = 3.036,
+	era = "WW2",
+	wideRing = true,
+	sockets = {
+		{ "Turret", "Turret", { 0, 4.286, -1.964 }, 0 },
+		{ "MG_1", "MG", { -1.5, 2.643, -9.357 }, 0 },
+	},
+	meshes = {
+		Hull_Churchill_Body = { { 0, 2.222, 0.815 }, { 6.743, 4.501, 22.555 } },
+	},
+}
 C.Turret_RenaultFT = { slot = "Turret", title = "Renault FT", blurb = "1 gun mount",
 	sockets = {
 		{ "Gun_1", "Gun", { 0, 1.179, -2.339 }, 0 },
@@ -414,6 +678,77 @@ C.Turret_Girod = { slot = "Turret", title = "Girod", blurb = "1 gun mount",
 	},
 	meshes = {
 		Turret_Girod_Body = { { 0, 1.696, 0.093 }, { 5.479, 3.393, 5.664 } },
+	},
+}
+C.Turret_Tiger = { slot = "Turret", title = "Tiger", blurb = "1 gun, 1 MG, 1 roof gun",
+	era = "WW2",
+	wide = true,
+	sockets = {
+		{ "Gun_1", "Gun", { 0, 1.5, -5.071 }, 0 },
+		{ "MG_1", "MG", { 1.571, 1.571, -5.071 }, 0 },
+		{ "Top", "Top", { 0, 3.107, 1.071 }, 0 },
+	},
+	meshes = {
+		Turret_Tiger_Body = { { 0, 2.149, 0.482 }, { 8.921, 4.299, 11.107 } },
+	},
+}
+C.Turret_Panther = { slot = "Turret", title = "Panther", blurb = "1 gun, 1 MG, 1 roof gun",
+	era = "WW2",
+	wide = true,
+	sockets = {
+		{ "Gun_1", "Gun", { 0, 1.429, -5.214 }, 0 },
+		{ "MG_1", "MG", { 1.5, 1.5, -5.071 }, 0 },
+		{ "Top", "Top", { 0.179, 3, 0.893 }, 0 },
+	},
+	meshes = {
+		Turret_Panther_Body = { { -0.004, 2.024, -0.295 }, { 8.363, 4.049, 9.91 } },
+	},
+}
+C.Turret_T34_85 = { slot = "Turret", title = "T-34-85", blurb = "1 gun, 1 roof gun",
+	era = "WW2",
+	wide = true,
+	sockets = {
+		{ "Gun_1", "Gun", { 0, 1.357, -5.071 }, 0 },
+		{ "Top", "Top", { 0, 2.964, 0.643 }, 0 },
+	},
+	meshes = {
+		Turret_T34_85_Body = { { 0, 2.007, -0.006 }, { 7.892, 4.013, 10.131 } },
+	},
+}
+C.Turret_Sherman = { slot = "Turret", title = "Sherman", blurb = "1 gun, 1 MG, 1 roof gun",
+	era = "WW2",
+	wide = true,
+	sockets = {
+		{ "Gun_1", "Gun", { 0, 1.429, -4.536 }, 0 },
+		{ "MG_1", "MG", { 1.286, 1.429, -4.429 }, 0 },
+		{ "Top", "Top", { 0, 3, 1.143 }, 0 },
+	},
+	meshes = {
+		Turret_Sherman_Body = { { -0.071, 1.899, 0.179 }, { 7.535, 3.799, 9.357 } },
+	},
+}
+C.Turret_KV2 = { slot = "Turret", title = "KV-2", blurb = "Giant box: 1 gun, 1 rear MG, 1 roof gun",
+	era = "WW2",
+	wide = true,
+	sockets = {
+		{ "Gun_1", "Gun", { 0, 2.5, -5.071 }, 0 },
+		{ "MG_1", "MG", { -1.607, 2.929, 5 }, 180 },
+		{ "Top", "Top", { 0, 5.143, -0 }, 0 },
+	},
+	meshes = {
+		Turret_KV2_Body = { { 0, 2.714, 0.016 }, { 8.129, 5.429, 10.245 } },
+	},
+}
+C.Turret_Churchill = { slot = "Turret", title = "Churchill", blurb = "1 gun, 1 MG, 1 roof gun",
+	era = "WW2",
+	wide = true,
+	sockets = {
+		{ "Gun_1", "Gun", { 0, 1.5, -4.286 }, 0 },
+		{ "MG_1", "MG", { -1.214, 1.571, -4.143 }, 0 },
+		{ "Top", "Top", { 0, 3.107, 1.071 }, 0 },
+	},
+	meshes = {
+		Turret_Churchill_Body = { { 0, 1.989, 0.652 }, { 7.464, 3.977, 9.875 } },
 	},
 }
 C.Sponson_MarkIVMale_L = { slot = "SponsonL", title = "Mark IV Male", blurb = "1 gun, 1 MG",
@@ -578,6 +913,78 @@ C.Gun_Flamethrower = { slot = "Gun", title = "Flamethrower", blurb = "Short rang
 		Gun_Flamethrower_Body = { { 0, 0, -0.125 }, { 1.905, 1.905, 0.821 } },
 	},
 }
+C.Gun_KwK36_88 = { slot = "Gun", title = "KwK 36", blurb = "The famous 88",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		Gun_KwK36_88_Barrel = { { 0, 0, -7.179 }, { 1.094, 1.094, 13.643 } },
+		Gun_KwK36_88_Body = { { 0, 0, -0.518 }, { 1.909, 1.929, 1.607 } },
+	},
+}
+C.Gun_KwK42_75 = { slot = "Gun", title = "KwK 42", blurb = "Very long 75 mm gun",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		Gun_KwK42_75_Barrel = { { 0, 0, -6.518 }, { 0.885, 0.885, 12.321 } },
+		Gun_KwK42_75_Body = { { 0, 0, -0.375 }, { 1.768, 1.786, 1.321 } },
+	},
+}
+C.Gun_ZiS85 = { slot = "Gun", title = "ZiS 85", blurb = "85 mm gun",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		Gun_ZiS85_Barrel = { { 0, 0, -5.929 }, { 0.847, 0.847, 11.143 } },
+		Gun_ZiS85_Body = { { 0, 0, -0.518 }, { 1.555, 1.571, 1.607 } },
+	},
+}
+C.Gun_M3_75 = { slot = "Gun", title = "M3 75", blurb = "Quick 75 mm gun",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		Gun_M3_75_Barrel = { { 0, 0, -3.196 }, { 0.739, 0.75, 6.036 } },
+		Gun_M3_75_Body = { { 0, 0, -0.304 }, { 1.697, 1.714, 1.179 } },
+	},
+}
+C.Gun_M10_152 = { slot = "Gun", title = "M-10", blurb = "152 mm howitzer, huge blast",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		Gun_M10_152_Barrel = { { 0, 0, -3.5 }, { 1.555, 1.571, 6.286 } },
+		Gun_M10_152_Body = { { 0, 0, -0.446 }, { 1.909, 1.929, 1.464 } },
+	},
+}
+C.Gun_QF75 = { slot = "Gun", title = "QF 75", blurb = "75 mm gun",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		Gun_QF75_Barrel = { { 0, 0, -3.875 }, { 0.802, 0.814, 7.393 } },
+		Gun_QF75_Body = { { 0, 0, -0.232 }, { 1.485, 1.5, 1.036 } },
+	},
+}
+C.Gun_17pdr = { slot = "Gun", title = "17-pounder", blurb = "Long 76 mm gun",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		Gun_17pdr_Barrel = { { 0, 0, -6.25 }, { 0.988, 0.988, 11.786 } },
+		Gun_17pdr_Body = { { 0, 0, -0.446 }, { 1.697, 1.714, 1.464 } },
+	},
+}
+C.Gun_D25_122 = { slot = "Gun", title = "D-25", blurb = "122 mm gun",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		Gun_D25_122_Barrel = { { 0, 0, -6.875 }, { 1.273, 1.273, 13.036 } },
+		Gun_D25_122_Body = { { 0, 0, -0.482 }, { 1.909, 1.929, 1.536 } },
+	},
+}
 C.MG_Hotchkiss8 = { slot = "MG", title = "Hotchkiss", blurb = "8 mm machine gun",
 	sockets = {
 	},
@@ -632,6 +1039,87 @@ C.MG_Schwarzlose = { slot = "MG", title = "Schwarzlose", blurb = "Machine gun",
 	meshes = {
 		MG_Schwarzlose_Barrel = { { 0, 0, -1.411 }, { 0.546, 0.786, 2.464 } },
 		MG_Schwarzlose_Body = { { 0, 0, -0.068 }, { 1.32, 1.32, 0.707 } },
+	},
+}
+C.MG_MG34 = { slot = "MG", title = "MG 34", blurb = "Very quick machine gun",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		MG_MG34_Barrel = { { 0, 0, -1.554 }, { 0.292, 0.3, 2.393 } },
+		MG_MG34_Body = { { 0, 0, -0.125 }, { 1.196, 1.214, 0.821 } },
+	},
+}
+C.MG_DT = { slot = "MG", title = "DT", blurb = "Machine gun",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		MG_DT_Barrel = { { 0, -0.038, -1.5 }, { 0.32, 0.404, 2.286 } },
+		MG_DT_Body = { { 0, 0, -0.125 }, { 1.266, 1.286, 0.821 } },
+	},
+}
+C.MG_M1919 = { slot = "MG", title = "M1919", blurb = "Machine gun",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		MG_M1919_Barrel = { { 0, 0, -1.429 }, { 0.275, 0.275, 2.143 } },
+		MG_M1919_Body = { { 0, 0, -0.125 }, { 1.196, 1.214, 0.821 } },
+	},
+}
+C.MG_Besa = { slot = "MG", title = "Besa", blurb = "Machine gun",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		MG_Besa_Barrel = { { 0, 0, -1.536 }, { 0.348, 0.357, 2.357 } },
+		MG_Besa_Body = { { 0, 0, -0.125 }, { 1.266, 1.286, 0.821 } },
+	},
+}
+C.Top_M2Browning = { slot = "Top", title = "M2 Browning", blurb = "Heavy roof machine gun",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		Top_M2Browning_Barrel = { { -0.297, 1.518, -1.192 }, { 1.335, 0.679, 6.759 } },
+		Top_M2Browning_Body = { { 0, 0.625, 0 }, { 0.828, 1.393, 0.828 } },
+	},
+}
+C.Top_MG34AA = { slot = "Top", title = "MG 34 AA", blurb = "Roof machine gun",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		Top_MG34AA_Barrel = { { -0.236, 1.509, -0.339 }, { 0.765, 0.589, 5.107 } },
+		Top_MG34AA_Body = { { 0, 0.661, 0 }, { 0.828, 1.464, 0.828 } },
+	},
+}
+C.Top_DShK = { slot = "Top", title = "DShK", blurb = "Heavy roof machine gun",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		Top_DShK_Barrel = { { 0.154, 1.464, -1.227 }, { 1.407, 0.714, 7.26 } },
+		Top_DShK_Body = { { 0, 0.625, 0 }, { 0.828, 1.393, 0.828 } },
+	},
+}
+C.Top_Calliope = { slot = "Top", title = "Calliope", blurb = "Rocket launcher",
+	era = "WW2",
+	sockets = {
+	},
+	meshes = {
+		Top_Calliope_Barrel = { { 0, 2.723, -0.018 }, { 8.286, 2.232, 8.25 } },
+		Top_Calliope_Body = { { 0, 0.839, 0.578 }, { 4.106, 1.845, 2.584 } },
+	},
+}
+C.Turret_Adapter = { slot = "Adapter", title = "Turret_Adapter", blurb = "",
+	era = "WW2",
+	height = 1.071,
+	sockets = {
+	},
+	meshes = {
+		Turret_Adapter_Body = { { 0, 0.536, 0 }, { 6.895, 1.071, 6.895 } },
 	},
 }
 return C
