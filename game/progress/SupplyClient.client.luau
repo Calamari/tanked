@@ -8,7 +8,7 @@ local TweenService = game:GetService("TweenService")
 local SPEED = 9 -- studs per second on the way down
 local SEEN_FROM = 1200 -- the other maps are further away
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
-local ORANGE = Color3.fromRGB(255, 122, 40)
+local ORANGE = Color3.fromRGB(226, 84, 24)
 local CLOTH = { Color3.fromRGB(226, 214, 184), Color3.fromRGB(196, 92, 44) }
 local CRATE = Vector3.new(5, 4, 5)
 local PANELS, RINGS, RADIUS, FLAT = 12, 4, 10, 0.75 -- of the parachute
@@ -26,6 +26,7 @@ type Shown = {
 	landed: boolean,
 }
 
+local playerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
 local folder = workspace:WaitForChild("SupplyCrates")
 local shown: { [Instance]: Shown } = {}
 
@@ -74,8 +75,7 @@ local function buildChute(parent: Instance): Model
 			-- As wide as the panel is at its lower edge. The rings overlap like the cloth of a real one.
 			local width = 2 * math.cos(low) * RADIUS * math.tan(math.pi / PANELS) + 0.1
 			local at = CFrame.fromMatrix((a + b) / 2, side, up)
-			local cloth = block("Cloth", Vector3.new(width, (b - a).Magnitude + 0.25, 0.15), at, CLOTH[i % 2 + 1], Enum.Material.Fabric, chute)
-			cloth.CastShadow = ring == 1
+			block("Cloth", Vector3.new(width, (b - a).Magnitude + 0.25, 0.15), at, CLOTH[i % 2 + 1], Enum.Material.Fabric, chute)
 		end
 		if i % 2 == 0 then
 			local from = Vector3.new(math.cos(turn) * CRATE.X * 0.4, CRATE.Y, math.sin(turn) * CRATE.Z * 0.4)
@@ -93,6 +93,7 @@ local function buildSign(host: BasePart): (BillboardGui, TextLabel)
 	local sign = Instance.new("BillboardGui")
 	sign.Name = "SupplySign"
 	sign.AlwaysOnTop = true
+	sign.Enabled = false
 	sign.LightInfluence = 0
 	sign.Size = UDim2.fromOffset(110, 24)
 	sign.StudsOffsetWorldSpace = Vector3.new(0, 7, 0)
@@ -105,7 +106,8 @@ local function buildSign(host: BasePart): (BillboardGui, TextLabel)
 	text.TextStrokeTransparency = 0.4
 	text.TextSize = 18
 	text.Parent = sign
-	sign.Parent = host
+	sign.ResetOnSpawn = false
+	sign.Parent = playerGui
 	return sign, text
 end
 
@@ -135,9 +137,8 @@ local function add(item: Instance)
 	flare.Parent = box
 	local smoke = Instance.new("ParticleEmitter")
 	smoke.Texture = SMOKE
-	smoke.Color = ColorSequence.new(ORANGE, Color3.fromRGB(255, 170, 110))
-	smoke.LightEmission = 0.25
-	smoke.LightInfluence = 0.7
+	smoke.Color = ColorSequence.new(ORANGE, Color3.fromRGB(226, 140, 96))
+	smoke.LightInfluence = 1
 	smoke.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0.35),
 		NumberSequenceKeypoint.new(0.6, 0.6),
@@ -210,6 +211,7 @@ local function remove(item: Instance)
 	if crate then
 		shown[item] = nil
 		crate.model:Destroy()
+		crate.sign:Destroy()
 	end
 end
 
@@ -225,6 +227,7 @@ RunService.PreRender:Connect(function()
 	for item, crate in shown do
 		local far = (crate.spot - eye).Magnitude
 		crate.model.Parent = if far < SEEN_FROM then workspace else nil
+		crate.sign.Enabled = far < SEEN_FROM
 		if far >= SEEN_FROM then
 			continue
 		end
