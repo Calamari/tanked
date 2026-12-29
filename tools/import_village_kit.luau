@@ -7,7 +7,7 @@ local ASSETS: { [string]: number } = {
 }
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Catalog = require(game:GetService("ServerScriptService").Training.VillageCatalog)
+local Catalog = require(game:GetService("ServerScriptService").Training.VillageCatalog:Clone())
 local kit = ReplicatedStorage:FindFirstChild("VillageKit")
 if not kit then
 	kit = Instance.new("Folder")

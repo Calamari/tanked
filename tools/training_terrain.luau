@@ -1,6 +1,6 @@
 -- Builds the sand of the training ground and the invisible walls around it. They are saved in the place.
 -- Run it in Studio's command bar (edit mode), again only after the terrain in DesertMap or TrainingGround has changed.
-local training = game:GetService("ServerScriptService").Training
+local training = game:GetService("ServerScriptService").Training:Clone() -- a copy, because Studio keeps old versions of required modules
 local MapBuilder = require(training.MapBuilder)
 local Map = require(training.DesertMap)
 local Ground = require(training.TrainingGround)
