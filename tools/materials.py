@@ -9,6 +9,13 @@ SCHEMES = {  # base paint, camo patch A, camo patch B, outline between patches
  'french': dict(paint='A08A5C', a='58623F', b='5E4330', line='1E1B16', scale=.95),
  'british': dict(paint='71643F', a=None, b=None, line=None, scale=1),
  'german': dict(paint='7F8468', a='8A5A35', b='B39A5F', line=None, scale=.7),
+ 'buntfarben': dict(paint='8B8455', a='4F5B3A', b='7C4A2E', line='17150F', scale=.85),
+ 'ochre': dict(paint='A98F58', a='6B7050', b='7A5335', line=None, scale=.6),
+ 'frenchearly': dict(paint='7F8784', a='A48A4E', b='5C4736', line='1E1B16', scale=.75),
+ 'italian': dict(paint='6F7560', a=None, b=None, line=None, scale=1),
+ 'american': dict(paint='5C5B39', a=None, b=None, line=None, scale=1),
+ 'char': dict(paint='646B4C', a='8A7649', b='4A3B2A', line=None, scale=.5),
+ 'pennant': dict(paint='A3261E', a=None, b=None, line=None, scale=1),
 }
 KIND = {  # colour, roughness, metalness, variation
  'steel': ('55534F', .48, .85, .25), 'track': ('4C443B', .6, .75, .45), 'wood': ('7D5F3C', .85, 0, .4), 'rubber': ('26241F', .9, 0, .2),

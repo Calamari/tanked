@@ -9,27 +9,28 @@ Figures are from each tank's Wikipedia article. "Brings to the kit" is our desig
 | **Renault FT** (FR) | 1917 | 5.00 (with tail) × 1.74 × 2.14 | 6.5 t | 37 mm Puteaux *or* 8 mm Hotchkiss | Small fast base, narrow hull, classic riveted turret |
 | **Mark IV** (UK) | 1917 | 8.05 × 4.12 × 2.49* | 28 t | 2× 6-pdr + 3 Lewis (Male), 5 Lewis (Female) | Rhomboid base, cab hull, side sponsons, unditching beam |
 | **A7V** (DE) | 1918 | 7.34 × 3.1 × 3.3 | 31.5 t | 57 mm Maxim-Nordenfelt + 6 MG08 | Armoured-box hull with 1 gun and 6 MG slots, skirted base, command cupola |
+| **Saint-Chamond** (FR) | 1917 | 8.9 × 2.7 × 2.4 | 23 t | 75 mm field gun, 4 MG | Hull with a huge overhanging nose, long 75 mm gun |
+| **Schneider CA1** (FR) | 1916 | 6.32 × 2.05 × 2.30 | 13.6 t | 75 mm, 2 MG | Boat-prow hull with an offset gun, wire cutter |
+| **Whippet** (UK) | 1917 | 6.10 × 2.62 × 2.74 | 14 t | 4 MG | Low base with big mud chutes, hull with a rear cab and 4 MG slots |
+| **Fiat 2000** (IT) | 1918 | 7.4 × 3.1 × 3.81 | 40 t | 65 mm, 7 MG | Dome turret, heaviest box hull with 7 MG slots |
+| **LK II** (DE) | 1918 | 5.1 × 1.9 × 2.5 | 8.75 t | 37 or 57 mm, or MG | Light base with armoured sides, narrow hull, round turret |
+| **Mark VIII** (UK/US) | 1918 | 10.41 × 3.56 × 3.12 | 38 t | 2× 6-pdr, 5-7 MG | Longest rhomboid base, casemate hull, sleek sponsons |
+| **Char 2C** (FR) | 1921 (designed 1917) | 10.27 × 3 × 4.09 | 69 t | 75 mm, 4 MG | The boss tank: the only hull with two turret rings |
+| **Mark I** (UK) | 1916 | as Mark IV, plus steering tail | 28 t | 2× 6-pdr, MG | Our Mark IV parts with the steering wheels and grenade roof added |
 
 \* The article gives no height; 2.49 m is from memory and should be checked.
 
-## Next candidates, in suggested order
+## Next candidate
 
 | Tank | Year | Size L×W×H (m) | Weight | Armament | Why add it |
 |---|---|---|---|---|---|
-| Saint-Chamond (FR) | 1917 | 8.9 × 2.7 × 2.4 | 23 t | 75 mm field gun, 4 MG | Huge overhanging nose, first 75 mm gun |
-| Whippet (UK) | 1917 | 6.10 × 2.62 × 2.74 | 14 t | 4 MG | Fast base, rear-mounted fighting cab, MG-heavy builds |
-| Fiat 2000 (IT) | 1918 | 7.4 × 3.1 × 3.81 | 40 t | 65 mm in a domed turret, 7 MG | Dome turret, heavy hull |
-| Schneider CA1 (FR) | 1916 | 6.32 × 2.05 × 2.30 | 13.6 t | 75 mm, 2 MG | Boat-prow hull, offset gun |
-| Mark V (UK) | 1917 | 8 × 4.1 × 2.64 | 29 t | 2× 6-pdr, 4 MG | Cheap: Mark IV variant with a rear cab |
-| LK II (DE) | 1918 | 5.1 × 1.9 × 2.5 | 8.75 t | 37 or 57 mm, or MG | German light base |
-| Mark VIII (UK/US) | 1918 | 10.41 × 3.56 × 3.12 | 38 t | 2× 6-pdr, 5-7 MG | Longest rhomboid base |
+| Mark V (UK) | 1917 | 8 × 4.1 × 2.64 | 29 t | 2× 6-pdr, 4 MG | Cheap: only needs a hull with a rear cab |
 
 ## Rare or "boss" parts
 
 | Tank | Size L×W×H (m) | Weight | Note |
 |---|---|---|---|
-| Char 2C (FR) | 10.27 × 3 × 4.09 | 69 t | Designed 1917, delivered 1921. Two turrets |
-| K-Wagen (DE) | 13 × 6 × 3 | 120 t | 4× 77 mm, 7 MG. Never finished |
+| K-Wagen (DE) | 13 × 6 × 3 | 120 t | 4× 77 mm, 7 MG. Never finished. `Sponson_KWagen` and `Gun_Krupp77` are already in the kit |
 | Tsar Tank (RU) | 18 × 12 × 9 | ~60 t | 9 m wheels instead of tracks |
 | Little Willie (UK) | 5.87 × 2.87 × 3.10 | 16.5 t | Our `Turret_Lincoln` is based on its dummy turret |
 
@@ -39,3 +40,9 @@ Figures are from each tank's Wikipedia article. "Brings to the kit" is our desig
 - The A7V's cupola was not a gun turret. Ours has a gun mount that the historical preset leaves empty.
 - `Sponson_A7VU` is a free interpretation of the A7V-U variant.
 - Shapes are game-ready approximations made from published dimensions, not from blueprints.
+- The Saint-Chamond, Schneider, Whippet and Mark VIII had no turret. Their roof ring takes one; the historical presets leave it empty.
+- The Mark VIII's sponsons and the K-Wagen sponson are simplified. The real Mark VIII could swing its sponsons in; ours are fixed.
+- The Mark I preset is a Mark IV with Mark I equipment, not a separate model.
+- `Turret_Char2C` carries our 75 mm field gun and the rear turret an MG, as on the real tank.
+- `Extra_Ram` and `Extra_Searchlight` on a tank are invented. Tank-mounted trench mortars and flamethrowers are too.
+- Camouflage colours are period-flavoured, not matched to a particular vehicle.
