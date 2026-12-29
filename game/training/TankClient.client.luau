@@ -310,10 +310,12 @@ local function enterTank()
 	GuiService.TouchControlsEnabled = false
 
 	local params = RaycastParams.new()
+	params.IgnoreWater = true
 	params.FilterDescendantsInstances = { model }
 	params.CollisionGroup = "Tanks"
 	params.RespectCanCollide = true
 	local sight = RaycastParams.new()
+	sight.IgnoreWater = true
 	sight.FilterDescendantsInstances = { model }
 	sight.CollisionGroup = "Shells"
 	mine = {

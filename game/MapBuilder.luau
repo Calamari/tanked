@@ -21,18 +21,24 @@ local function toSegment(x: number, z: number, x0: number, z0: number, x1: numbe
 	return math.sqrt((x - x0 - t * dx) ^ 2 + (z - z0 - t * dz) ^ 2)
 end
 
+-- how far it is to the middle of the stream, huge where the stream is out of reach
+local function toStream(s, x: number, z: number): number
+	local near, reach = math.huge, s.bed + s.bank + 4
+	for i = 1, #s.points - 1 do
+		local a, b = s.points[i], s.points[i + 1]
+		if x > math.min(a[1], b[1]) - reach and x < math.max(a[1], b[1]) + reach then
+			near = math.min(near, toSegment(x, z, a[1], a[2], b[1], b[2]))
+		end
+	end
+	return near
+end
+
 -- how far stream bed and craters lie below the plain ground, and whether the spot is muddy
 local function cutAt(ground, x: number, z: number): (number, boolean)
 	local cut, mud = 0, false
 	local s = ground.stream
 	if s then
-		local near, reach = math.huge, s.bed + s.bank
-		for i = 1, #s.points - 1 do
-			local a, b = s.points[i], s.points[i + 1]
-			if x > math.min(a[1], b[1]) - reach and x < math.max(a[1], b[1]) + reach then
-				near = math.min(near, toSegment(x, z, a[1], a[2], b[1], b[2]))
-			end
-		end
+		local near = toStream(s, x, z)
 		local t = math.clamp((near - s.bed) / s.bank, 0, 1)
 		cut = s.depth * (1 - t * t * (3 - 2 * t))
 		mud = t < 0.6
@@ -79,24 +85,10 @@ local function heightAt(x: number, z: number, mapName: string?, plain: boolean?)
 end
 MapBuilder.heightAt = heightAt
 
--- The stream is a row of plain parts instead of terrain water, so tanks ford it without floating.
-local function addWater(stream, parent: Instance, middle: CFrame)
-	for i = 1, #stream.points - 1 do
-		local a, b = stream.points[i], stream.points[i + 1]
-		local dx, dz = b[1] - a[1], b[2] - a[2]
-		local p = Instance.new("Part")
-		p.Name = "Water"
-		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
-		p.Material, p.Color, p.Transparency = Enum.Material.Glass, Color3.fromRGB(70, 104, 96), 0 -- see-through parts would show where they overlap
-		p.Size = Vector3.new((stream.bed + stream.bank * 0.7) * 2, 0.4, math.sqrt(dx * dx + dz * dz) + 6) -- longer than needed, so bends have no gaps
-		p.CFrame = middle * CFrame.new((a[1] + b[1]) / 2, stream.water - 0.2, (a[2] + b[2]) / 2) * CFrame.Angles(0, math.atan2(dx, dz), 0)
-		p.Parent = parent
-	end
-end
-
 -- Roblox draws the surface this much above the height the cells are filled to. Measured in Studio.
 MapBuilder.SURFACE = 2
 
+-- Writes the ground and the water of the stream. The water is shallow, tanks ford it.
 -- origin: where the middle of the map goes, in steps of 4 studs.
 function MapBuilder.terrain(mapName: string?, origin: Vector3?)
 	local middle = origin or Vector3.new(0, 0, 0)
@@ -108,11 +100,11 @@ function MapBuilder.terrain(mapName: string?, origin: Vector3?)
 	for x0 = -half, half - 1, tile do
 		for z0 = -half, half - 1, tile do
 			local x1, z1 = math.min(x0 + tile, half), math.min(z0 + tile, half)
-			local mats, occ = {}, {}
+			local mats, occ, wet = {}, {}, {}
 			for i = 1, (x1 - x0) / 4 do
-				mats[i], occ[i] = {}, {}
+				mats[i], occ[i], wet[i] = {}, {}, {}
 				for j = 1, (high - low) / 4 do
-					mats[i][j], occ[i][j] = {}, {}
+					mats[i][j], occ[i][j], wet[i][j] = {}, {}, {}
 				end
 				for k = 1, (z1 - z0) / 4 do
 					local x, z = x0 + i * 4 - 2, z0 + k * 4 - 2
@@ -122,14 +114,22 @@ function MapBuilder.terrain(mapName: string?, origin: Vector3?)
 						local _, mud = cutAt(ground, x, z)
 						material = Enum.Material[if mud then "Mud" else paintAt(ground, x, z)]
 					end
+					local stream = ground and ground.stream
+					local water = low -- the banks hide the water beyond them
+					if stream and toStream(stream, x, z) < stream.bed + stream.bank + 4 then
+						water = stream.water - MapBuilder.SURFACE
+					end
 					for j = 1, (high - low) / 4 do
-						local fill = math.clamp((h - (low + (j - 1) * 4)) / 4, 0, 1)
+						local bottom = low + (j - 1) * 4
+						local fill = math.clamp((h - bottom) / 4, 0, 1)
+						wet[i][j][k] = if fill < 1 then math.clamp((water - bottom) / 4, 0, 1) else 0
 						occ[i][j][k] = fill
 						mats[i][j][k] = if fill > 0 then material else Enum.Material.Air
 					end
 				end
 			end
-			workspace.Terrain:WriteVoxels(Region3.new(middle + Vector3.new(x0, low, z0), middle + Vector3.new(x1, high, z1)), 4, mats, occ)
+			local region = Region3.new(middle + Vector3.new(x0, low, z0), middle + Vector3.new(x1, high, z1))
+			workspace.Terrain:WriteVoxelChannels(region, 4, { SolidMaterial = mats, SolidOccupancy = occ, LiquidOccupancy = wet })
 			task.wait()
 		end
 	end
@@ -201,9 +201,6 @@ function MapBuilder.build(templates: Instance, parent: Instance, mapName: string
 	folder.Name = (mapName or "Desert") .. "Map"
 	folder.Parent = parent
 	prepare(templates, mapName or "Desert")
-	if map.ground and map.ground.stream then
-		addWater(map.ground.stream, folder, middle)
-	end
 	for i, item in map.items do
 		local cf = middle * CFrame.new(item[2], item[3], item[4]) * CFrame.Angles(0, math.rad(item[5]), 0)
 		MapBuilder.place(templates, folder, item[1], cf, respawn)

@@ -208,16 +208,23 @@ for _, item in Map.items do
 end
 expect(flying == 0, "assets must stand on the ground")
 local writes, used = 0, {}
-env.workspace.Terrain = { WriteVoxels = function(_, _, _, mats, occ)
+local wet = 0
+env.workspace.Terrain = { WriteVoxelChannels = function(_, _, _, cells)
 	writes += 1
-	for _, a in mats do for _, b in a do for _, m in b do used[m] = (used[m] or 0) + 1 end end end
+	for _, a in cells.SolidMaterial do for _, b in a do for _, m in b do used[m] = (used[m] or 0) + 1 end end end
+	for i, a in cells.LiquidOccupancy do for j, b in a do for k, w in b do
+		if w > 0 then wet += 1 end
+		if cells.SolidOccupancy[i][j][k] == 1 and w > 0 then fails += 1; print("water inside solid ground") end
+	end end end
 end }
 MB.terrain(KIT)
 local list = {}
 for m, c in used do table.insert(list, m .. " " .. c) end
 table.sort(list)
 print("terrain blocks " .. writes .. ": " .. table.concat(list, ", "))
+if KIT == "Desert" then expect(wet == 0, "no water in the desert") end
 if KIT == "Village" then
+	expect(wet > 1000, "the stream has water, cells: " .. wet)
 	expect(used.Cobblestone and used.Mud and used.Grass and used.Ground and not used.Sand, "village ground materials")
 	expect(math.abs(MB.heightAt(0, 0, KIT) + 5.71) < 0.1, "stream bed under the main bridge")
 	expect(math.abs(MB.heightAt(0, 60, KIT)) < 0.01, "main street is level")

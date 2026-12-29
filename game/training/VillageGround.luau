@@ -17,6 +17,7 @@ end
 
 local function onGround(at: Vector3): Vector3
 	local params = RaycastParams.new()
+	params.IgnoreWater = true
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { workspace.Terrain }
 	local hit = workspace:Raycast(at + Vector3.new(0, 80, 0), Vector3.new(0, -160, 0), params)

@@ -28,6 +28,7 @@ end
 function TrainingGround.target(): CFrame
 	local at = TrainingGround.ORIGIN + Vector3.new(-48, 0, 385)
 	local params = RaycastParams.new()
+	params.IgnoreWater = true
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { workspace.Terrain }
 	local hit = workspace:Raycast(at + Vector3.new(0, 60, 0), Vector3.new(0, -120, 0), params)

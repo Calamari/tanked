@@ -251,6 +251,7 @@ shared_.Fire.OnServerEvent:Connect(function(player: Player, yaw: unknown, pitch:
 		gun.readyAt = now + weapon.reload * RELOAD_SLACK
 		local muzzle = TankFactory.muzzle(rig, gun, turn, lift)
 		local params = RaycastParams.new()
+		params.IgnoreWater = true
 		params.FilterDescendantsInstances = { rig.model }
 		params.CollisionGroup = "Shells" -- flies through small debris
 		lastShell += 1
