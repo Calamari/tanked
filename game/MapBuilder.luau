@@ -89,6 +89,7 @@ MapBuilder.heightAt = heightAt
 MapBuilder.SURFACE = 2
 
 -- Writes the ground and the water of the stream. The water is shallow, tanks ford it.
+-- Studio only shows water in cells without any ground in them, so the surface needs to be in the layer above the bed.
 -- origin: where the middle of the map goes, in steps of 4 studs.
 function MapBuilder.terrain(mapName: string?, origin: Vector3?)
 	local middle = origin or Vector3.new(0, 0, 0)
@@ -117,7 +118,7 @@ function MapBuilder.terrain(mapName: string?, origin: Vector3?)
 					local stream = ground and ground.stream
 					local water = low -- the banks hide the water beyond them
 					if stream and toStream(stream, x, z) < stream.bed + stream.bank + 4 then
-						water = stream.water - MapBuilder.SURFACE
+						water = stream.water -- drawn where it is, unlike the ground
 					end
 					for j = 1, (high - low) / 4 do
 						local bottom = low + (j - 1) * 4
