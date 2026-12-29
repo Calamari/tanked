@@ -83,8 +83,8 @@ local function say(text: string, color: Color3): TextLabel
 	return item
 end
 
-local function letGo(item: TextLabel)
-	task.delay(STAY, function()
+local function letGo(item: TextLabel, after: number?)
+	task.delay(after or STAY, function()
 		local tween = TweenService:Create(item, TweenInfo.new(0.5), { TextTransparency = 1, BackgroundTransparency = 1 })
 		tween:Play()
 		tween.Completed:Wait()
@@ -195,7 +195,7 @@ player:GetAttributeChangedSignal("Research"):Connect(refresh)
 
 local function warnUnsaved()
 	if player:GetAttribute("ProgressSaved") == false then
-		letGo(say("Your progress can't be saved right now", Color3.fromRGB(255, 130, 90)))
+		letGo(say("Your progress can't be saved right now", Color3.fromRGB(255, 130, 90)), 15) -- long enough to be seen after loading
 	end
 end
 player:GetAttributeChangedSignal("ProgressSaved"):Connect(warnUnsaved)
